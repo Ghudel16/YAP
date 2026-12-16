@@ -1,0 +1,382 @@
+'use strict';
+
+/**
+ * YAP — anonymous random voice calls (MVP)
+ *
+ * What this server does:
+ *  - Serves the static frontend in ./public
+ *  - Runs a random 1-to-1 matchmaking queue over Socket.IO
+ *  - Relays WebRTC signaling (offer / answer / ICE) between matched peers
+ *  - Handles skip / end / report and a lightweight anti-spam cooldown
+ *
+ * What this server deliberately does NOT do:
+ *  - No accounts, no usernames, no emails, no phone numbers
+ *  - No call recording, no chat history, no database
+ *  - Session state lives in memory only and is deleted when a call ends
+ *
+ * Honest privacy note: like any web service, the hosting provider, network
+ * and TURN relay can process IP addresses and connection metadata. With pure
+ * STUN (no TURN), matched peers can also see each other's IP address via
+ * WebRTC. Configure TURN (see .env.example) and force relay in production
+ * if you want to reduce peer IP exposure.
+ */
+
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const { Server } = require('socket.io');
+
+const PORT = process.env.PORT || 3000;
+const PUBLIC_DIR = path.join(__dirname, 'public');
+
+// ---------------------------------------------------------------------------
+// Static file serving (no framework needed for an MVP this small)
+// ---------------------------------------------------------------------------
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.ico': 'image/x-icon',
+};
+
+function iceServers() {
+  const servers = [{ urls: 'stun:stun.l.google.com:19302' }];
+  if (process.env.TURN_URLS) {
+    servers.push({
+      urls: process.env.TURN_URLS.split(',').map((u) => u.trim()),
+      username: process.env.TURN_USERNAME || undefined,
+      credential: process.env.TURN_CREDENTIAL || undefined,
+    });
+  }
+  return servers;
+}
+
+const server = http.createServer((req, res) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader(
+    'Permissions-Policy',
+    'microphone=(self), camera=(), geolocation=()'
+  );
+
+  if (req.url === '/config.json') {
+    res.writeHead(200, { 'Content-Type': MIME['.json'] });
+    res.end(
+      JSON.stringify({
+        iceServers: iceServers(),
+        // Set ICE_TRANSPORT_POLICY=relay (with TURN configured) to hide
+        // peer IP addresses from each other.
+        iceTransportPolicy: process.env.ICE_TRANSPORT_POLICY || 'all',
+      })
+    );
+    return;
+  }
+
+  if (req.url === '/healthz') {
+    res.writeHead(200, { 'Content-Type': 'text/plain' });
+    res.end('ok');
+    return;
+  }
+
+  const urlPath = req.url === '/' ? '/index.html' : req.url.split('?')[0];
+  const filePath = path.normalize(path.join(PUBLIC_DIR, urlPath));
+  if (!filePath.startsWith(PUBLIC_DIR)) {
+    res.writeHead(403);
+    res.end('Forbidden');
+    return;
+  }
+
+  fs.readFile(filePath, (err, data) => {
+    if (err) {
+      res.writeHead(404, { 'Content-Type': 'text/plain' });
+      res.end('Not found');
+      return;
+    }
+    res.writeHead(200, {
+      'Content-Type': MIME[path.extname(filePath)] || 'application/octet-stream',
+      'Cache-Control': 'no-cache',
+    });
+    res.end(data);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Matchmaking
+// ---------------------------------------------------------------------------
+const io = new Server(server, {
+  cors: { origin: process.env.CORS_ORIGIN || false },
+  maxHttpBufferSize: 1e5, // signaling messages are small; cap abuse
+});
+
+const queue = []; // socket ids waiting for a partner
+const partnerOf = new Map(); // socket id -> partner socket id
+const lastPartnerOf = new Map(); // socket id -> { id, at } (avoid instant rematch after skip)
+const joinTimes = new Map(); // socket id -> timestamps of recent queue joins
+const prefsOf = new Map(); // socket id -> { language, region, country, countryRegion, joinedAt }
+const chatTimes = new Map(); // socket id -> timestamps of recent chat messages
+
+// Preferences are self-declared by the user (never derived from IP location):
+// the country/language a partner sees is exactly what the user picked, and
+// nothing more precise than country level is ever shared.
+const LANGUAGES = ['id', 'en', 'ja', 'ko', 'zh', 'es', 'pt', 'fr', 'de', 'ar', 'hi', 'ru', 'th', 'vi', 'tl'];
+const REGIONS = ['global', 'asia', 'europe', 'north-america', 'south-america', 'africa', 'oceania', 'middle-east'];
+const COUNTRY_REGION = {
+  ID: 'asia', MY: 'asia', SG: 'asia', TH: 'asia', VN: 'asia', PH: 'asia', JP: 'asia',
+  KR: 'asia', CN: 'asia', TW: 'asia', HK: 'asia', IN: 'asia', PK: 'asia', BD: 'asia',
+  LK: 'asia', NP: 'asia', MM: 'asia', KH: 'asia', LA: 'asia', BN: 'asia', MN: 'asia',
+  GB: 'europe', IE: 'europe', FR: 'europe', DE: 'europe', ES: 'europe', PT: 'europe',
+  IT: 'europe', NL: 'europe', BE: 'europe', CH: 'europe', AT: 'europe', PL: 'europe',
+  SE: 'europe', NO: 'europe', DK: 'europe', FI: 'europe', CZ: 'europe', GR: 'europe',
+  RO: 'europe', UA: 'europe', RU: 'europe', HU: 'europe',
+  US: 'north-america', CA: 'north-america', MX: 'north-america', GT: 'north-america',
+  CU: 'north-america', DO: 'north-america', PA: 'north-america', CR: 'north-america',
+  BR: 'south-america', AR: 'south-america', CL: 'south-america', CO: 'south-america',
+  PE: 'south-america', VE: 'south-america', EC: 'south-america', UY: 'south-america',
+  NG: 'africa', ZA: 'africa', KE: 'africa', GH: 'africa', EG: 'africa', MA: 'africa',
+  DZ: 'africa', TN: 'africa', ET: 'africa', TZ: 'africa', AO: 'africa',
+  AU: 'oceania', NZ: 'oceania', FJ: 'oceania', PG: 'oceania',
+  AE: 'middle-east', SA: 'middle-east', QA: 'middle-east', KW: 'middle-east',
+  IL: 'middle-east', TR: 'middle-east', IQ: 'middle-east', IR: 'middle-east',
+  JO: 'middle-east', LB: 'middle-east', OM: 'middle-east', BH: 'middle-east',
+};
+
+function sanitizePrefs(data) {
+  const d = data && typeof data === 'object' ? data : {};
+  const language = LANGUAGES.includes(d.language) ? d.language : 'en';
+  const region = REGIONS.includes(d.region) ? d.region : 'global';
+  const country = typeof d.country === 'string' && COUNTRY_REGION[d.country] ? d.country : 'ID';
+  return { language, region, country, countryRegion: COUNTRY_REGION[country] };
+}
+
+// Report handling: counts live in memory only, keyed by a salted hash so we
+// never keep raw IPs around. Entries expire on their own.
+const reportSalt = crypto.randomBytes(16).toString('hex');
+const reports = new Map(); // hash -> { reporters: Set<hash>, cooldownUntil }
+
+function hashId(value) {
+  return crypto
+    .createHash('sha256')
+    .update(reportSalt + String(value))
+    .digest('hex')
+    .slice(0, 24);
+}
+
+function clientHash(socket) {
+  const forwarded = socket.handshake.headers['x-forwarded-for'];
+  const ip = (forwarded ? String(forwarded).split(',')[0] : socket.handshake.address) || socket.id;
+  return hashId(ip.trim());
+}
+
+function broadcastOnline() {
+  io.emit('online_count', io.engine.clientsCount);
+}
+
+function removeFromQueue(socketId) {
+  const i = queue.indexOf(socketId);
+  if (i !== -1) queue.splice(i, 1);
+}
+
+function endPairing(socket, { notifyPartner = true, reason = 'partner_left' } = {}) {
+  const partnerId = partnerOf.get(socket.id);
+  removeFromQueue(socket.id);
+  if (!partnerId) return null;
+  partnerOf.delete(socket.id);
+  partnerOf.delete(partnerId);
+  lastPartnerOf.set(socket.id, { id: partnerId, at: Date.now() });
+  lastPartnerOf.set(partnerId, { id: socket.id, at: Date.now() });
+  if (notifyPartner) io.to(partnerId).emit(reason);
+  return partnerId;
+}
+
+function publicPartnerInfo(socketId) {
+  const p = prefsOf.get(socketId);
+  if (!p) return { country: null, language: null };
+  // Country + language only. Never city, address, or precise location.
+  return { country: p.country, language: p.language };
+}
+
+function pairUp(aId, bId) {
+  removeFromQueue(aId);
+  removeFromQueue(bId);
+  partnerOf.set(aId, bId);
+  partnerOf.set(bId, aId);
+  // aId was waiting first, so aId creates the WebRTC offer.
+  io.to(aId).emit('matched', { initiator: true, partner: publicPartnerInfo(bId) });
+  io.to(bId).emit('matched', { initiator: false, partner: publicPartnerInfo(aId) });
+}
+
+function matchScore(a, b, now) {
+  // Higher is better; -1 means "not compatible yet".
+  // Search widens over time so a small user base still finds someone:
+  //   0-8s:   same language + preferred region
+  //   8-18s:  same language, any region
+  //   18s+:   anyone (same language still preferred by score)
+  const sameLanguage = a.language === b.language;
+  const regionOk =
+    (a.region === 'global' || b.countryRegion === a.region) &&
+    (b.region === 'global' || a.countryRegion === b.region);
+  const waited = Math.max(now - a.joinedAt, now - b.joinedAt);
+  if (sameLanguage && regionOk) return 3;
+  if (sameLanguage && waited > 8000) return 2;
+  if (waited > 18000) return sameLanguage ? 2 : 1;
+  return -1;
+}
+
+function findPartnerFor(socketId, now) {
+  const me = prefsOf.get(socketId);
+  if (!me) return null;
+  let best = null;
+  for (const id of queue) {
+    if (id === socketId || partnerOf.has(id)) continue;
+    if (!io.sockets.sockets.has(id)) continue;
+    const last = lastPartnerOf.get(socketId);
+    if (last && last.id === id && now - last.at < 15000) continue;
+    const score = matchScore(me, prefsOf.get(id), now);
+    if (score < 0) continue;
+    if (!best || score > best.score) best = { id, score };
+    if (best.score === 3) break; // queue is oldest-first; first perfect match wins
+  }
+  return best;
+}
+
+function tryMatch(socket) {
+  const now = Date.now();
+  const prefs = prefsOf.get(socket.id) || { ...sanitizePrefs(null), joinedAt: now };
+  prefs.joinedAt = now;
+  prefsOf.set(socket.id, prefs);
+
+  const found = findPartnerFor(socket.id, now);
+  if (!found) {
+    if (!queue.includes(socket.id)) queue.push(socket.id);
+    socket.emit('waiting');
+    return;
+  }
+  pairUp(found.id, socket.id);
+}
+
+// Periodically re-check the queue: as people wait, their search widens.
+setInterval(() => {
+  const now = Date.now();
+  for (const id of [...queue]) {
+    if (!queue.includes(id) || partnerOf.has(id)) continue;
+    const found = findPartnerFor(id, now);
+    if (found) pairUp(id, found.id);
+  }
+}, 1500).unref();
+
+io.on('connection', (socket) => {
+  broadcastOnline();
+
+  socket.on('join_queue', (data) => {
+    if (partnerOf.has(socket.id)) return;
+    prefsOf.set(socket.id, { ...sanitizePrefs(data), joinedAt: Date.now() });
+
+    // Anti-spam: at most 20 queue joins per minute per connection.
+    const now = Date.now();
+    const times = (joinTimes.get(socket.id) || []).filter((t) => now - t < 60000);
+    if (times.length >= 20) {
+      socket.emit('rate_limited');
+      return;
+    }
+    times.push(now);
+    joinTimes.set(socket.id, times);
+
+    // Cooldown after reports from 3+ different people within an hour.
+    const record = reports.get(clientHash(socket));
+    if (record && record.cooldownUntil > now) {
+      socket.emit('cooldown', { until: record.cooldownUntil });
+      return;
+    }
+
+    tryMatch(socket);
+  });
+
+  socket.on('signal', (data) => {
+    const partnerId = partnerOf.get(socket.id);
+    if (!partnerId || !data || typeof data !== 'object') return;
+    // Only relay the three WebRTC signaling shapes we expect.
+    if (!['offer', 'answer', 'ice'].includes(data.type)) return;
+    io.to(partnerId).emit('signal', data);
+  });
+
+  socket.on('chat', (data) => {
+    // Ephemeral in-call text chat: relayed to the partner, never stored.
+    const partnerId = partnerOf.get(socket.id);
+    if (!partnerId || !data || typeof data.text !== 'string') return;
+    const text = data.text.trim().slice(0, 500);
+    if (!text) return;
+    const now = Date.now();
+    const times = (chatTimes.get(socket.id) || []).filter((t) => now - t < 60000);
+    if (times.length >= 30) return;
+    times.push(now);
+    chatTimes.set(socket.id, times);
+    io.to(partnerId).emit('chat', { text });
+  });
+
+  socket.on('skip', () => {
+    endPairing(socket, { reason: 'partner_left' });
+    tryMatch(socket);
+  });
+
+  socket.on('end_call', () => {
+    endPairing(socket, { reason: 'partner_left' });
+  });
+
+  socket.on('leave_queue', () => {
+    removeFromQueue(socket.id);
+  });
+
+  socket.on('report', (data) => {
+    const partnerId = partnerOf.get(socket.id);
+    if (partnerId) {
+      const partner = io.sockets.sockets.get(partnerId);
+      if (partner) {
+        const targetHash = clientHash(partner);
+        const reporterHash = clientHash(socket);
+        if (targetHash !== reporterHash) {
+          const now = Date.now();
+          let record = reports.get(targetHash);
+          if (!record) {
+            record = { reporters: new Set(), cooldownUntil: 0, firstAt: now };
+            reports.set(targetHash, record);
+          }
+          if (now - record.firstAt > 60 * 60 * 1000) {
+            record.reporters.clear();
+            record.firstAt = now;
+          }
+          record.reporters.add(reporterHash);
+          if (record.reporters.size >= 3) {
+            record.cooldownUntil = now + 30 * 60 * 1000;
+          }
+          // Reason is accepted for future moderation tooling but, by design,
+          // nothing about the call itself is stored.
+          void (data && data.reason);
+        }
+      }
+    }
+    endPairing(socket, { reason: 'partner_left' });
+  });
+
+  socket.on('disconnect', () => {
+    endPairing(socket, { reason: 'partner_left' });
+    removeFromQueue(socket.id);
+    joinTimes.delete(socket.id);
+    chatTimes.delete(socket.id);
+    prefsOf.delete(socket.id);
+    lastPartnerOf.delete(socket.id);
+    broadcastOnline();
+  });
+});
+
+if (require.main === module) {
+  server.listen(PORT, () => {
+    console.log(`YAP listening on http://localhost:${PORT}`);
+    console.log('Note: browsers only allow microphone access on HTTPS (or localhost).');
+  });
+}
+
+module.exports = { server, io };

@@ -1,0 +1,559 @@
+'use strict';
+
+/* YAP frontend: random anonymous voice matching over WebRTC.
+   Audio flows peer-to-peer (or via TURN relay if configured);
+   the server only relays signaling + ephemeral chat, never audio. */
+
+const $ = (id) => document.getElementById(id);
+const screens = { home: $('screen-home'), finding: $('screen-finding'), call: $('screen-call') };
+
+// ---------------------------------------------------------------------------
+// Data: languages, regions, countries (country is self-declared by the user)
+// ---------------------------------------------------------------------------
+const LANGUAGE_NAMES = {
+  id: 'Bahasa Indonesia', en: 'English', ja: '日本語', ko: '한국어', zh: '中文',
+  es: 'Español', pt: 'Português', fr: 'Français', de: 'Deutsch', ar: 'العربية',
+  hi: 'हिन्दी', ru: 'Русский', th: 'ไทย', vi: 'Tiếng Việt', tl: 'Filipino',
+};
+const COUNTRIES = [
+  'ID','MY','SG','TH','VN','PH','JP','KR','CN','TW','HK','IN','PK','BD','LK','NP',
+  'MM','KH','LA','BN','MN','GB','IE','FR','DE','ES','PT','IT','NL','BE','CH','AT',
+  'PL','SE','NO','DK','FI','CZ','GR','RO','UA','RU','HU','US','CA','MX','GT','CU',
+  'DO','PA','CR','BR','AR','CL','CO','PE','VE','EC','UY','NG','ZA','KE','GH','EG',
+  'MA','DZ','TN','ET','TZ','AO','AU','NZ','FJ','PG','AE','SA','QA','KW','IL','TR',
+  'IQ','IR','JO','LB','OM','BH',
+];
+const REGION_KEYS = ['global','asia','europe','north-america','south-america','africa','oceania','middle-east'];
+
+const I18N = {
+  en: {
+    online: 'online', eyebrow: 'Two strangers. One voice. No identity.',
+    title: 'TALK TO<br />A STRANGER.',
+    sub: 'Open the site. Find a stranger. Start talking.<br />No account. No profile. No recording.',
+    prefLanguage: 'Language', prefRegion: 'Region', prefCountry: 'Your country',
+    prefsNote: 'Your partner only sees your country flag and language — never your exact location.',
+    start: 'START TALKING', agePrefix: 'I am 18 or older and agree to the',
+    terms: 'Terms', and: 'and', privacy: 'Privacy Policy',
+    free: 'Free', noSignup: 'No sign-up', voiceOnly: 'Voice + chat', noHistory: 'No history',
+    finding: 'FINDING SOMEONE…', cancel: 'CANCEL', connected: 'CONNECTED',
+    skip: 'SKIP', endCall: 'END CALL', report: 'REPORT', mute: 'MUTE', unmute: 'UNMUTE',
+    hint: 'Say hi. Be kind. Skip anytime.', connecting: 'Connecting…',
+    chatNote: 'Chat disappears when the call ends. Nothing is stored.',
+    chatPlaceholder: 'Type a message…', send: 'SEND',
+    chatEmpty: 'Say hi in chat, too 👋',
+    stranger: 'Stranger', privacyShort: 'Privacy', termsShort: 'Terms',
+    regions: { global: '🌍 Global', asia: 'Asia', europe: 'Europe', 'north-america': 'North America',
+      'south-america': 'South America', africa: 'Africa', oceania: 'Oceania', 'middle-east': 'Middle East' },
+    scopeStrict: 'Looking for {lang} speakers in {region}…',
+    scopeGlobal: 'Looking for {lang} speakers worldwide…',
+    scopeAny: 'Expanding search to any language…',
+    micError: 'Microphone access is needed to talk. Please allow it and try again.',
+    rateLimited: 'Slow down a little — try again in a minute.',
+    cooldown: 'You are temporarily paused after multiple reports. Please try again later.',
+    disconnected: 'Connection lost. Please try again.',
+    reported: 'Thanks for reporting. That call has ended.',
+    hiccup: 'Connection hiccup — try Skip if you cannot hear them.',
+  },
+  id: {
+    online: 'online', eyebrow: 'Dua orang asing. Satu suara. Tanpa identitas.',
+    title: 'NGOBROL DENGAN<br />ORANG ASING.',
+    sub: 'Buka situsnya. Temukan orang asing. Mulai ngobrol.<br />Tanpa akun. Tanpa profil. Tanpa rekaman.',
+    prefLanguage: 'Bahasa', prefRegion: 'Wilayah', prefCountry: 'Negaramu',
+    prefsNote: 'Lawan bicaramu hanya melihat bendera negara dan bahasamu — tidak pernah lokasi persismu.',
+    start: 'MULAI NGOBROL', agePrefix: 'Saya berusia 18 tahun ke atas dan menyetujui',
+    terms: 'Ketentuan', and: 'dan', privacy: 'Kebijakan Privasi',
+    free: 'Gratis', noSignup: 'Tanpa daftar', voiceOnly: 'Suara + chat', noHistory: 'Tanpa riwayat',
+    finding: 'MENCARI SESEORANG…', cancel: 'BATAL', connected: 'TERHUBUNG',
+    skip: 'LEWATI', endCall: 'AKHIRI', report: 'LAPOR', mute: 'BISU', unmute: 'SUARA',
+    hint: 'Sapa dia. Bersikap baik. Lewati kapan saja.', connecting: 'Menghubungkan…',
+    chatNote: 'Chat hilang saat panggilan berakhir. Tidak ada yang disimpan.',
+    chatPlaceholder: 'Ketik pesan…', send: 'KIRIM',
+    chatEmpty: 'Sapa juga lewat chat 👋',
+    stranger: 'Orang asing', privacyShort: 'Privasi', termsShort: 'Ketentuan',
+    regions: { global: '🌍 Global', asia: 'Asia', europe: 'Eropa', 'north-america': 'Amerika Utara',
+      'south-america': 'Amerika Selatan', africa: 'Afrika', oceania: 'Oseania', 'middle-east': 'Timur Tengah' },
+    scopeStrict: 'Mencari penutur {lang} di {region}…',
+    scopeGlobal: 'Mencari penutur {lang} di seluruh dunia…',
+    scopeAny: 'Memperluas pencarian ke bahasa apa pun…',
+    micError: 'Akses mikrofon diperlukan untuk ngobrol. Izinkan lalu coba lagi.',
+    rateLimited: 'Pelan-pelan sedikit — coba lagi semenit lagi.',
+    cooldown: 'Kamu dijeda sementara setelah beberapa laporan. Coba lagi nanti.',
+    disconnected: 'Koneksi terputus. Coba lagi.',
+    reported: 'Terima kasih atas laporannya. Panggilan itu sudah berakhir.',
+    hiccup: 'Koneksi tersendat — coba Lewati kalau tidak terdengar.',
+  },
+  ja: {
+    online: 'オンライン', eyebrow: '二人の他人。一つの声。身元なし。',
+    title: '知らない人と<br />話そう。',
+    sub: 'サイトを開いて、相手を見つけて、話し始めよう。<br />アカウントなし。プロフィールなし。録音なし。',
+    prefLanguage: '言語', prefRegion: '地域', prefCountry: 'あなたの国',
+    prefsNote: '相手に見えるのはあなたの国の旗と言語だけです。正確な場所は表示されません。',
+    start: '話し始める', agePrefix: '私は18歳以上で、以下に同意します：',
+    terms: '利用規約', and: 'と', privacy: 'プライバシーポリシー',
+    free: '無料', noSignup: '登録不要', voiceOnly: '音声＋チャット', noHistory: '履歴なし',
+    finding: '相手を探しています…', cancel: 'キャンセル', connected: '接続中',
+    skip: 'スキップ', endCall: '終了', report: '報告', mute: 'ミュート', unmute: '解除',
+    hint: '挨拶しよう。優しく。いつでもスキップOK。', connecting: '接続しています…',
+    chatNote: 'チャットは通話終了時に消えます。保存されません。',
+    chatPlaceholder: 'メッセージを入力…', send: '送信',
+    chatEmpty: 'チャットでも挨拶しよう 👋',
+    stranger: '知らない人', privacyShort: 'プライバシー', termsShort: '規約',
+    regions: { global: '🌍 世界中', asia: 'アジア', europe: 'ヨーロッパ', 'north-america': '北米',
+      'south-america': '南米', africa: 'アフリカ', oceania: 'オセアニア', 'middle-east': '中東' },
+    scopeStrict: '{region}で{lang}を話す人を探しています…',
+    scopeGlobal: '世界中で{lang}を話す人を探しています…',
+    scopeAny: '検索をすべての言語に広げています…',
+    micError: '話すにはマイクの許可が必要です。許可して再試行してください。',
+    rateLimited: '少しゆっくり — 1分後に再試行してください。',
+    cooldown: '複数の報告のため一時停止中です。後でもう一度お試しください。',
+    disconnected: '接続が切れました。再試行してください。',
+    reported: '報告ありがとうございました。通話は終了しました。',
+    hiccup: '接続が不安定です — 聞こえない場合はスキップしてください。',
+  },
+  ko: {
+    online: '온라인', eyebrow: '두 명의 낯선 사람. 하나의 목소리. 신원 없음.',
+    title: '낯선 사람과<br />이야기하세요.',
+    sub: '사이트를 열고, 상대를 찾고, 대화를 시작하세요.<br />계정 없음. 프로필 없음. 녹음 없음.',
+    prefLanguage: '언어', prefRegion: '지역', prefCountry: '내 국가',
+    prefsNote: '상대에게는 국가 국기와 언어만 보입니다. 정확한 위치는 절대 보이지 않습니다.',
+    start: '대화 시작', agePrefix: '저는 18세 이상이며 다음에 동의합니다:',
+    terms: '이용약관', and: '및', privacy: '개인정보 처리방침',
+    free: '무료', noSignup: '가입 불필요', voiceOnly: '음성 + 채팅', noHistory: '기록 없음',
+    finding: '상대를 찾는 중…', cancel: '취소', connected: '연결됨',
+    skip: '건너뛰기', endCall: '종료', report: '신고', mute: '음소거', unmute: '해제',
+    hint: '인사해 보세요. 친절하게. 언제든 건너뛸 수 있어요.', connecting: '연결 중…',
+    chatNote: '채팅은 통화가 끝나면 사라집니다. 아무것도 저장되지 않습니다.',
+    chatPlaceholder: '메시지를 입력하세요…', send: '보내기',
+    chatEmpty: '채팅으로도 인사해 보세요 👋',
+    stranger: '낯선 사람', privacyShort: '개인정보', termsShort: '약관',
+    regions: { global: '🌍 전 세계', asia: '아시아', europe: '유럽', 'north-america': '북미',
+      'south-america': '남미', africa: '아프리카', oceania: '오세아니아', 'middle-east': '중동' },
+    scopeStrict: '{region}에서 {lang} 사용자를 찾는 중…',
+    scopeGlobal: '전 세계에서 {lang} 사용자를 찾는 중…',
+    scopeAny: '모든 언어로 검색을 넓히는 중…',
+    micError: '대화하려면 마이크 권한이 필요합니다. 허용 후 다시 시도하세요.',
+    rateLimited: '조금 천천히 — 1분 후 다시 시도하세요.',
+    cooldown: '여러 신고로 인해 일시 정지되었습니다. 나중에 다시 시도하세요.',
+    disconnected: '연결이 끊겼습니다. 다시 시도하세요.',
+    reported: '신고해 주셔서 감사합니다. 통화가 종료되었습니다.',
+    hiccup: '연결이 불안정합니다 — 들리지 않으면 건너뛰기를 눌러보세요.',
+  },
+};
+
+function uiLang() {
+  const lang = $('prefLanguage').value;
+  return I18N[lang] ? lang : 'en';
+}
+function t(key) {
+  return (I18N[uiLang()] && I18N[uiLang()][key]) || I18N.en[key] || key;
+}
+function flagEmoji(code) {
+  if (!code || code.length !== 2) return '🌍';
+  return String.fromCodePoint(...[...code].map((c) => 127397 + c.charCodeAt(0)));
+}
+function countryName(code) {
+  try {
+    return new Intl.DisplayNames([uiLang()], { type: 'region' }).of(code) || code;
+  } catch (_) {
+    return code;
+  }
+}
+function prefs() {
+  return {
+    language: $('prefLanguage').value,
+    region: $('prefRegion').value,
+    country: $('prefCountry').value,
+  };
+}
+
+function populateCountries() {
+  const select = $('prefCountry');
+  const current = select.value;
+  const names = COUNTRIES.map((code) => ({ code, name: countryName(code) }))
+    .sort((a, b) => a.name.localeCompare(b.name, uiLang()));
+  select.innerHTML = '';
+  for (const { code, name } of names) {
+    const opt = document.createElement('option');
+    opt.value = code;
+    opt.textContent = `${flagEmoji(code)} ${name}`;
+    select.appendChild(opt);
+  }
+  select.value = COUNTRIES.includes(current) ? current : 'ID';
+}
+
+function applyI18n() {
+  document.documentElement.lang = uiLang();
+  document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-html]').forEach((el) => { el.innerHTML = t(el.dataset.i18nHtml); });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+    el.placeholder = t(el.dataset.i18nPlaceholder);
+  });
+  [...$('prefRegion').options].forEach((opt) => {
+    opt.textContent = t('regions')[opt.value] || opt.value;
+  });
+  populateCountries();
+  updateMuteUI();
+  if (state === 'in-call') $('callHint').textContent = t('hint');
+  renderChatEmpty();
+}
+
+function savePrefs() {
+  try { localStorage.setItem('yap-prefs', JSON.stringify(prefs())); } catch (_) { /* private mode */ }
+}
+function loadPrefs() {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem('yap-prefs')); } catch (_) { /* ignore */ }
+  const browserLang = (navigator.language || 'en').slice(0, 2);
+  const browserCountry = (navigator.language || '').split('-')[1];
+  $('prefLanguage').value =
+    (saved && LANGUAGE_NAMES[saved.language] && saved.language) ||
+    (LANGUAGE_NAMES[browserLang] ? browserLang : 'en');
+  $('prefRegion').value = (saved && REGION_KEYS.includes(saved.region) && saved.region) || 'global';
+  populateCountries();
+  $('prefCountry').value =
+    (saved && COUNTRIES.includes(saved.country) && saved.country) ||
+    (COUNTRIES.includes(browserCountry) ? browserCountry : 'ID');
+}
+
+// ---------------------------------------------------------------------------
+// Call state
+// ---------------------------------------------------------------------------
+let socket = null;
+let localStream = null;
+let pc = null;
+let pendingIce = [];
+let state = 'idle'; // idle | finding | connecting | in-call
+let muted = false;
+let timerInterval = null;
+let callStartedAt = null;
+let findingSince = null;
+let findingInterval = null;
+let audioCtx = null;
+let analyser = null;
+let levelRaf = null;
+let rtcConfig = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+
+function show(name) {
+  Object.entries(screens).forEach(([key, el]) => el.classList.toggle('active', key === name));
+}
+function setError(msg) { $('homeError').textContent = msg || ''; }
+
+async function loadConfig() {
+  try {
+    const res = await fetch('/config.json');
+    if (res.ok) rtcConfig = await res.json();
+  } catch (_) { /* fall back to default STUN */ }
+}
+
+function updateFindingScope() {
+  const elapsed = (Date.now() - findingSince) / 1000;
+  const lang = LANGUAGE_NAMES[prefs().language] || prefs().language;
+  const region = t('regions')[prefs().region];
+  let text;
+  if (elapsed > 18) text = t('scopeAny');
+  else if (elapsed > 8 || prefs().region === 'global') text = t('scopeGlobal').replace('{lang}', lang);
+  else text = t('scopeStrict').replace('{lang}', lang).replace('{region}', region);
+  $('findingScope').textContent = text;
+}
+function startFinding() {
+  state = 'finding';
+  findingSince = Date.now();
+  show('finding');
+  updateFindingScope();
+  clearInterval(findingInterval);
+  findingInterval = setInterval(updateFindingScope, 1000);
+}
+function stopFinding() { clearInterval(findingInterval); }
+
+function showPartner(partner) {
+  const country = partner && partner.country;
+  const language = partner && partner.language;
+  $('partnerFlag').textContent = flagEmoji(country);
+  $('partnerCountry').textContent = country ? countryName(country) : t('stranger');
+  $('partnerLanguage').textContent = language ? (LANGUAGE_NAMES[language] || language) : '';
+}
+
+// ---------------------------------------------------------------------------
+// Chat (ephemeral, in-call only)
+// ---------------------------------------------------------------------------
+function renderChatEmpty() {
+  const box = $('chatMessages');
+  if (box.children.length === 0 || box.querySelector('.chat-empty')) {
+    box.innerHTML = '';
+    const div = document.createElement('div');
+    div.className = 'chat-empty';
+    div.textContent = t('chatEmpty');
+    box.appendChild(div);
+  }
+}
+function addChatBubble(text, mine) {
+  const box = $('chatMessages');
+  const empty = box.querySelector('.chat-empty');
+  if (empty) empty.remove();
+  const div = document.createElement('div');
+  div.className = 'bubble ' + (mine ? 'mine' : 'theirs');
+  div.textContent = text;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+function clearChat() {
+  $('chatMessages').innerHTML = '';
+  $('chatInput').value = '';
+  renderChatEmpty();
+}
+function sendChat() {
+  const input = $('chatInput');
+  const text = input.value.trim().slice(0, 500);
+  if (!text || (state !== 'in-call' && state !== 'connecting')) return;
+  socket.emit('chat', { text });
+  addChatBubble(text, true);
+  input.value = '';
+  input.focus();
+}
+
+// ---------------------------------------------------------------------------
+// Socket + WebRTC
+// ---------------------------------------------------------------------------
+function joinQueue() { socket.emit('join_queue', prefs()); }
+
+function connectSocket() {
+  socket = io({ transports: ['websocket', 'polling'] });
+
+  socket.on('online_count', (n) => { $('onlineCount').textContent = n; });
+
+  socket.on('waiting', () => {
+    if (state === 'finding' || state === 'connecting') show('finding');
+  });
+
+  socket.on('matched', async ({ initiator, partner }) => {
+    stopFinding();
+    state = 'connecting';
+    clearChat();
+    showPartner(partner);
+    show('call');
+    $('callHint').textContent = t('connecting');
+    await startPeerConnection(initiator);
+  });
+
+  socket.on('chat', ({ text }) => {
+    if (typeof text === 'string') addChatBubble(text.slice(0, 500), false);
+  });
+
+  socket.on('signal', async (data) => {
+    if (!pc) return;
+    try {
+      if (data.type === 'offer') {
+        await pc.setRemoteDescription(data.sdp);
+        await flushIce();
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+        socket.emit('signal', { type: 'answer', sdp: pc.localDescription });
+      } else if (data.type === 'answer') {
+        await pc.setRemoteDescription(data.sdp);
+        await flushIce();
+      } else if (data.type === 'ice' && data.candidate) {
+        if (pc.remoteDescription) await pc.addIceCandidate(data.candidate);
+        else pendingIce.push(data.candidate);
+      }
+    } catch (err) {
+      console.error('signaling error', err);
+    }
+  });
+
+  socket.on('partner_left', () => {
+    closePeerConnection();
+    if (state === 'in-call' || state === 'connecting') {
+      startFinding();
+      joinQueue();
+    }
+  });
+
+  socket.on('rate_limited', () => goHome(t('rateLimited')));
+  socket.on('cooldown', () => goHome(t('cooldown')));
+  socket.on('disconnect', () => {
+    if (state !== 'idle') goHome(t('disconnected'));
+  });
+}
+
+async function flushIce() {
+  for (const candidate of pendingIce) {
+    try { await pc.addIceCandidate(candidate); } catch (_) { /* stale candidate */ }
+  }
+  pendingIce = [];
+}
+
+async function startPeerConnection(initiator) {
+  closePeerConnection();
+  pendingIce = [];
+  pc = new RTCPeerConnection(rtcConfig);
+  localStream.getTracks().forEach((track) => pc.addTrack(track, localStream));
+
+  pc.onicecandidate = (event) => {
+    if (event.candidate) socket.emit('signal', { type: 'ice', candidate: event.candidate });
+  };
+  pc.ontrack = (event) => {
+    const [remoteStream] = event.streams;
+    $('remoteAudio').srcObject = remoteStream;
+    watchLevels(remoteStream);
+    onConnected();
+  };
+  pc.onconnectionstatechange = () => {
+    if (!pc) return;
+    if (pc.connectionState === 'connected') onConnected();
+    if (['failed', 'disconnected', 'closed'].includes(pc.connectionState) && state === 'in-call') {
+      $('callHint').textContent = t('hiccup');
+    }
+  };
+
+  if (initiator) {
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    socket.emit('signal', { type: 'offer', sdp: pc.localDescription });
+  }
+}
+
+function onConnected() {
+  if (state === 'in-call') return;
+  state = 'in-call';
+  $('callHint').textContent = t('hint');
+  callStartedAt = Date.now();
+  clearInterval(timerInterval);
+  timerInterval = setInterval(updateTimer, 500);
+  updateTimer();
+}
+function updateTimer() {
+  const s = Math.floor((Date.now() - callStartedAt) / 1000);
+  $('callTimer').textContent =
+    String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+}
+
+function watchLevels(remoteStream) {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const source = audioCtx.createMediaStreamSource(remoteStream);
+    analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 256;
+    source.connect(analyser);
+    const data = new Uint8Array(analyser.frequencyBinCount);
+    const bars = document.querySelectorAll('.bars span');
+    const orb = $('voiceOrb');
+    const tick = () => {
+      if (!analyser) return;
+      analyser.getByteFrequencyData(data);
+      const level = data.reduce((a, b) => a + b, 0) / data.length / 255;
+      orb.classList.toggle('speaking', level > 0.06);
+      bars.forEach((bar, i) => {
+        const v = data[Math.floor((i + 1) * data.length / 8)] / 255;
+        bar.style.height = Math.max(14, v * 56) + 'px';
+      });
+      levelRaf = requestAnimationFrame(tick);
+    };
+    tick();
+  } catch (_) { /* level meter is decorative */ }
+}
+
+function closePeerConnection() {
+  if (pc) { pc.close(); pc = null; }
+  pendingIce = [];
+  $('remoteAudio').srcObject = null;
+  clearInterval(timerInterval);
+  $('callTimer').textContent = '00:00';
+  if (levelRaf) cancelAnimationFrame(levelRaf);
+  analyser = null;
+  $('voiceOrb').classList.remove('speaking');
+}
+
+function stopMic() {
+  if (localStream) {
+    localStream.getTracks().forEach((track) => track.stop());
+    localStream = null;
+  }
+  muted = false;
+  updateMuteUI();
+}
+
+function goHome(message) {
+  state = 'idle';
+  stopFinding();
+  closePeerConnection();
+  clearChat();
+  stopMic();
+  show('home');
+  setError(message || '');
+}
+
+async function startTalking() {
+  setError('');
+  savePrefs();
+  try {
+    localStream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      video: false,
+    });
+  } catch (_) {
+    setError(t('micError'));
+    return;
+  }
+  startFinding();
+  joinQueue();
+}
+
+function updateMuteUI() {
+  $('btnMute').setAttribute('aria-pressed', String(muted));
+  $('muteLabel').textContent = muted ? t('unmute') : t('mute');
+  $('muteIcon').textContent = muted ? '🔇' : '🎙';
+}
+
+// --- UI wiring -------------------------------------------------------------
+loadPrefs();
+applyI18n();
+
+['prefLanguage', 'prefRegion', 'prefCountry'].forEach((id) => {
+  $(id).addEventListener('change', () => { savePrefs(); applyI18n(); });
+});
+$('ageCheck').addEventListener('change', (e) => { $('btnStart').disabled = !e.target.checked; });
+$('btnStart').addEventListener('click', startTalking);
+$('btnCancel').addEventListener('click', () => { socket.emit('leave_queue'); goHome(''); });
+$('btnMute').addEventListener('click', () => {
+  if (!localStream) return;
+  muted = !muted;
+  localStream.getAudioTracks().forEach((track) => { track.enabled = !muted; });
+  updateMuteUI();
+});
+$('btnSkip').addEventListener('click', () => {
+  closePeerConnection();
+  clearChat();
+  startFinding();
+  socket.emit('skip');
+});
+$('btnEnd').addEventListener('click', () => { socket.emit('end_call'); goHome(''); });
+$('btnReport').addEventListener('click', () => { $('reportModal').hidden = false; });
+$('reportCancel').addEventListener('click', () => { $('reportModal').hidden = true; });
+document.querySelectorAll('.report-reasons button').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    $('reportModal').hidden = true;
+    socket.emit('report', { reason: btn.dataset.reason });
+    goHome(t('reported'));
+  });
+});
+$('btnSendChat').addEventListener('click', sendChat);
+$('chatInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); sendChat(); }
+});
+document.querySelectorAll('[data-open]').forEach((btn) => {
+  btn.addEventListener('click', (e) => {
+    e.preventDefault();
+    $(btn.dataset.open + 'Modal').hidden = false;
+  });
+});
+document.querySelectorAll('[data-close]').forEach((btn) => {
+  btn.addEventListener('click', () => { btn.closest('.modal-backdrop').hidden = true; });
+});
+document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
+  backdrop.addEventListener('click', (e) => {
+    if (e.target === backdrop) backdrop.hidden = true;
+  });
+});
+window.addEventListener('beforeunload', () => { if (socket) socket.disconnect(); });
+
+loadConfig().then(connectSocket);

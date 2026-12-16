@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>YAP — Talk to a Stranger</title>
+  <meta name="description" content="Two strangers. One voice. No identity. Anonymous random voice calls — no account, no profile, no recording." />
+  <meta name="theme-color" content="#0a0a0b" />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="logo"><img src="/logo.svg" alt="YAP logo" /><span>YAP</span></div>
+    <div class="online" aria-live="polite"><span class="dot"></span><span id="onlineCount">—</span>&nbsp;<span data-i18n="online">online</span></div>
+  </header>
+
+  <main>
+    <!-- HOME -->
+    <section id="screen-home" class="screen active">
+      <p class="eyebrow" data-i18n="eyebrow">Two strangers. One voice. No identity.</p>
+      <h1 data-i18n-html="title">TALK TO<br />A STRANGER.</h1>
+      <p class="sub" data-i18n-html="sub">Open the site. Find a stranger. Start talking.<br />No account. No profile. No recording.</p>
+
+      <div class="prefs">
+        <label class="pref">
+          <span data-i18n="prefLanguage">Language</span>
+          <select id="prefLanguage">
+            <option value="id">🇮🇩 Bahasa Indonesia</option>
+            <option value="en">🇬🇧 English</option>
+            <option value="ja">🇯🇵 日本語</option>
+            <option value="ko">🇰🇷 한국어</option>
+            <option value="zh">🇨🇳 中文</option>
+            <option value="es">🇪🇸 Español</option>
+            <option value="pt">🇵🇹 Português</option>
+            <option value="fr">🇫🇷 Français</option>
+            <option value="de">🇩🇪 Deutsch</option>
+            <option value="ar">🇸🇦 العربية</option>
+            <option value="hi">🇮🇳 हिन्दी</option>
+            <option value="ru">🇷🇺 Русский</option>
+            <option value="th">🇹🇭 ไทย</option>
+            <option value="vi">🇻🇳 Tiếng Việt</option>
+            <option value="tl">🇵🇭 Filipino</option>
+          </select>
+        </label>
+        <label class="pref">
+          <span data-i18n="prefRegion">Region</span>
+          <select id="prefRegion">
+            <option value="global">🌍 Global</option>
+            <option value="asia">Asia</option>
+            <option value="europe">Europe</option>
+            <option value="north-america">North America</option>
+            <option value="south-america">South America</option>
+            <option value="africa">Africa</option>
+            <option value="oceania">Oceania</option>
+            <option value="middle-east">Middle East</option>
+          </select>
+        </label>
+        <label class="pref">
+          <span data-i18n="prefCountry">Your country</span>
+          <select id="prefCountry"></select>
+        </label>
+      </div>
+      <p class="prefs-note" data-i18n="prefsNote">Your partner only sees your country flag and language — never your exact location.</p>
+
+      <button id="btnStart" class="btn-primary" disabled data-i18n="start">START TALKING</button>
+
+      <label class="age-gate">
+        <input type="checkbox" id="ageCheck" />
+        <span><span data-i18n="agePrefix">I am 18 or older and agree to the</span>
+          <button type="button" class="link" data-open="terms" data-i18n="terms">Terms</button>
+          <span data-i18n="and">and</span>
+          <button type="button" class="link" data-open="privacy" data-i18n="privacy">Privacy Policy</button>.</span>
+      </label>
+
+      <ul class="principles">
+        <li data-i18n="free">Free</li>
+        <li data-i18n="noSignup">No sign-up</li>
+        <li data-i18n="voiceOnly">Voice + chat</li>
+        <li data-i18n="noHistory">No history</li>
+      </ul>
+      <p id="homeError" class="error" role="alert"></p>
+    </section>
+
+    <!-- FINDING -->
+    <section id="screen-finding" class="screen">
+      <div class="radar" aria-hidden="true">
+        <span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span>
+        <span class="radar-core"><img src="/logo.svg" alt="" /></span>
+      </div>
+      <h2 class="status-title" data-i18n="finding">FINDING SOMEONE…</h2>
+      <p class="sub" id="findingScope">Hang tight. The next voice you hear is a stranger.</p>
+      <button id="btnCancel" class="btn-ghost" data-i18n="cancel">CANCEL</button>
+    </section>
+
+    <!-- CALL -->
+    <section id="screen-call" class="screen">
+      <div class="partner-header">
+        <span class="partner-flag" id="partnerFlag">🌍</span>
+        <div class="partner-meta">
+          <div class="partner-country" id="partnerCountry">Stranger</div>
+          <div class="partner-language" id="partnerLanguage"></div>
+        </div>
+        <span class="connected-label"><span class="dot"></span><span data-i18n="connected">CONNECTED</span></span>
+      </div>
+
+      <div class="voice-orb" id="voiceOrb" aria-hidden="true">
+        <div class="bars"><span></span><span></span><span></span><span></span><span></span></div>
+      </div>
+      <p class="timer" id="callTimer">00:00</p>
+      <p class="sub small" id="callHint">Say hi. Be kind. Skip anytime.</p>
+
+      <div class="controls">
+        <button id="btnMute" class="control" aria-pressed="false">
+          <span class="control-icon" id="muteIcon">🎙</span><span id="muteLabel">MUTE</span>
+        </button>
+        <button id="btnSkip" class="control control-skip">
+          <span class="control-icon">⏭</span><span data-i18n="skip">SKIP</span>
+        </button>
+        <button id="btnEnd" class="control control-end">
+          <span class="control-icon">✕</span><span data-i18n="endCall">END CALL</span>
+        </button>
+        <button id="btnReport" class="control">
+          <span class="control-icon">⚑</span><span data-i18n="report">REPORT</span>
+        </button>
+      </div>
+
+      <div class="chat">
+        <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
+        <p class="chat-note" data-i18n="chatNote">Chat disappears when the call ends. Nothing is stored.</p>
+        <div class="chat-input-row">
+          <input id="chatInput" type="text" maxlength="500" autocomplete="off"
+                 placeholder="Type a message…" data-i18n-placeholder="chatPlaceholder" />
+          <button id="btnSendChat" class="btn-send" data-i18n="send">SEND</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>YAP — JUST TALK.</span>
+    <span class="footer-links">
+      <button type="button" class="link" data-open="privacy" data-i18n="privacyShort">Privacy</button>
+      <button type="button" class="link" data-open="terms" data-i18n="termsShort">Terms</button>
+    </span>
+  </footer>
+
+  <!-- REPORT MODAL -->
+  <div class="modal-backdrop" id="reportModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+      <h3 id="reportTitle">Report this stranger?</h3>
+      <p>The call will end. We don't store recordings or transcripts — your report only helps us limit repeat abuse.</p>
+      <div class="report-reasons">
+        <button data-reason="harassment">Harassment / abuse</button>
+        <button data-reason="spam">Spam / scam</button>
+        <button data-reason="sexual">Unwanted sexual content</button>
+        <button data-reason="other">Something else</button>
+      </div>
+      <button class="btn-ghost" id="reportCancel">Keep talking</button>
+    </div>
+  </div>
+
+  <!-- PRIVACY MODAL -->
+  <div class="modal-backdrop" id="privacyModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true">
+      <h3>Privacy, honestly</h3>
+      <p>YAP does not ask for your name, email, phone number, or profile. Calls are not recorded, in-call chat is not stored, and there is no call history. Session data exists only in server memory while you are connected and is deleted when the call ends.</p>
+      <p>The country flag and language your partner sees are the ones you picked yourself — we do not detect or share your precise location. That said, you do not leave no trace at all: our hosting provider, your network, and any TURN relay we use can process IP addresses and connection metadata, as with any website. If a call connects directly (peer-to-peer), the other person's device can see your IP address. We minimize what we collect and never sell data.</p>
+      <button class="btn-ghost" data-close>Close</button>
+    </div>
+  </div>
+
+  <!-- TERMS MODAL -->
+  <div class="modal-backdrop" id="termsModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true">
+      <h3>Terms</h3>
+      <p>YAP is for adults (18+) only. You are matched with strangers at random; we cannot control what they say. Do not share personal information. Harassment, threats, spam, scams, and illegal content are prohibited and may lead to being blocked from the service. Use Skip, End Call, and Report whenever you need them. The service is provided as-is, without guarantees.</p>
+      <button class="btn-ghost" data-close>Close</button>
+    </div>
+  </div>
+
+  <audio id="remoteAudio" autoplay playsinline></audio>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

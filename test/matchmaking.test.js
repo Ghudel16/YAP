@@ -1,0 +1,97 @@
+'use strict';
+
+/* Smoke test: boots the real server, connects fake users, and checks
+   language/region-aware matchmaking, partner country/language info,
+   signaling relay, in-call chat, skip, and partner_left behavior. */
+
+const assert = require('assert');
+const { io: clientIo } = require('socket.io-client');
+const { server } = require('../server');
+
+function once(socket, event, timeoutMs = 3000) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(`timeout waiting for ${event}`)), timeoutMs);
+    socket.once(event, (data) => { clearTimeout(timer); resolve(data); });
+  });
+}
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+(async () => {
+  await new Promise((r) => server.listen(0, r));
+  const port = server.address().port;
+  const url = `http://localhost:${port}`;
+
+  const res = await fetch(url + '/');
+  assert.strictEqual(res.status, 200);
+  assert.ok((await res.text()).includes('prefLanguage'), 'homepage should have language picker');
+
+  const a = clientIo(url); // Indonesian, Asia, Indonesia
+  const b = clientIo(url); // Japanese, Asia, Japan
+  const c = clientIo(url); // Indonesian, Global, Malaysia
+  const d = clientIo(url); // Indonesian, Asia, Singapore
+  await Promise.all([a, b, c, d].map((s) => once(s, 'connect')));
+
+  // A waits; B (different language) joins and must NOT match A yet.
+  a.emit('join_queue', { language: 'id', region: 'asia', country: 'ID' });
+  await once(a, 'waiting');
+  let bMatchedEarly = false;
+  b.once('matched', () => { bMatchedEarly = true; });
+  b.emit('join_queue', { language: 'ja', region: 'asia', country: 'JP' });
+  await once(b, 'waiting');
+  await sleep(400);
+  assert.strictEqual(bMatchedEarly, false, 'different language should not match immediately');
+  console.log('✓ language preference respected');
+
+  // C (same language as A) joins -> A and C match, with partner info.
+  const aMatched = once(a, 'matched');
+  const cMatched = once(c, 'matched');
+  c.emit('join_queue', { language: 'id', region: 'global', country: 'MY' });
+  const aInfo = await aMatched;
+  const cInfo = await cMatched;
+  assert.strictEqual(aInfo.initiator, true);
+  assert.deepStrictEqual(aInfo.partner, { country: 'MY', language: 'id' });
+  assert.deepStrictEqual(cInfo.partner, { country: 'ID', language: 'id' });
+  console.log('✓ matching + partner country/language info works');
+
+  // Signaling relay A -> C
+  const gotSignal = once(c, 'signal');
+  a.emit('signal', { type: 'offer', sdp: { type: 'offer', sdp: 'fake' } });
+  assert.strictEqual((await gotSignal).type, 'offer');
+  console.log('✓ WebRTC signaling relay works');
+
+  // In-call chat A -> C and C -> A
+  const cChat = once(c, 'chat');
+  a.emit('chat', { text: 'halo dari Indonesia!' });
+  assert.strictEqual((await cChat).text, 'halo dari Indonesia!');
+  const aChat = once(a, 'chat');
+  c.emit('chat', { text: 'halo juga!' });
+  assert.strictEqual((await aChat).text, 'halo juga!');
+  console.log('✓ in-call chat relay works');
+
+  // D waits (Indonesian/Asia). A skips C -> C gets partner_left, A matches D
+  // (not B, whose language differs).
+  d.emit('join_queue', { language: 'id', region: 'asia', country: 'SG' });
+  await once(d, 'waiting');
+  const cLeft = once(c, 'partner_left');
+  const aRematched = once(a, 'matched');
+  const dMatched = once(d, 'matched');
+  a.emit('skip');
+  await cLeft;
+  assert.strictEqual((await aRematched).partner.country, 'SG');
+  await dMatched;
+  console.log('✓ skip + rematch within language works');
+
+  // A ends call -> D gets partner_left
+  const dLeft = once(d, 'partner_left');
+  a.emit('end_call');
+  await dLeft;
+  console.log('✓ end call works');
+
+  [a, b, c, d].forEach((s) => s.disconnect());
+  server.close();
+  console.log('\nAll tests passed.');
+  process.exit(0);
+})().catch((err) => {
+  console.error('TEST FAILED:', err.message);
+  process.exit(1);
+});
