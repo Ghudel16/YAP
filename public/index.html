@@ -12,16 +12,155 @@
 <body>
   <header class="topbar">
     <div class="logo"><img src="/logo.svg" alt="YAP logo" /><span>YAP</span></div>
-    <div class="online" aria-live="polite"><span class="dot"></span><span id="onlineCount">—</span>&nbsp;<span data-i18n="online">online</span></div>
+    <nav class="top-nav">
+      <a href="#faq">FAQ</a>
+      <button type="button" class="link" data-open="privacy">Privacy</button>
+      <button type="button" class="link" data-open="terms">Terms</button>
+    </nav>
+    <div class="top-actions">
+      <div class="online" aria-live="polite"><span class="dot"></span><span id="onlineCount">—</span>&nbsp;<span data-i18n="online">online</span></div>
+      <button id="btnSettings" class="icon-btn" aria-label="Settings" title="Settings">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
   </header>
 
   <main>
     <!-- HOME -->
     <section id="screen-home" class="screen active">
+      <div class="hero-orb" aria-hidden="true"><span class="hero-ring"></span><img src="/logo.svg" alt="" /></div>
       <p class="eyebrow" data-i18n="eyebrow">Two strangers. One voice. No identity.</p>
-      <h1 data-i18n-html="title">TALK TO<br />A STRANGER.</h1>
+      <h1 data-i18n-html="title">TALK TO<br />A <span class="accent">STRANGER.</span></h1>
       <p class="sub" data-i18n-html="sub">Open the site. Find a stranger. Start talking.<br />No account. No profile. No recording.</p>
 
+      <button id="prefSummary" class="pref-summary" type="button"></button>
+
+      <button id="btnStart" class="btn-primary" data-i18n="start">START TALKING</button>
+
+      <p class="consent"><span data-i18n="consent">By tapping Start, you confirm you're 18+ and agree to our</span>
+        <button type="button" class="link" data-open="terms" data-i18n="terms">Terms</button>
+        <span data-i18n="and">and</span>
+        <button type="button" class="link" data-open="privacy" data-i18n="privacy">Privacy Policy</button>.</p>
+
+      <ul class="principles">
+        <li data-i18n="free">Free</li>
+        <li data-i18n="noSignup">No sign-up</li>
+        <li data-i18n="voiceOnly">Voice + chat</li>
+        <li data-i18n="noHistory">No history</li>
+      </ul>
+      <p id="homeError" class="error" role="alert"></p>
+
+      <div class="features">
+        <div class="feature"><span class="feature-icon">🎙</span><b>Voice first</b><p>Real 1-to-1 voice calls with a random stranger, plus text chat while you talk.</p></div>
+        <div class="feature"><span class="feature-icon">🕶</span><b>No identity</b><p>No account, no profile, no followers, no likes. Just a voice.</p></div>
+        <div class="feature"><span class="feature-icon">🌍</span><b>Global matching</b><p>Pick your language and region in Settings. See only their country and language.</p></div>
+        <div class="feature"><span class="feature-icon">🔒</span><b>Nothing stored</b><p>No recordings, no transcripts, no call history. Chat vanishes when the call ends.</p></div>
+      </div>
+
+      <h2 class="section-title">How it works</h2>
+      <ol class="steps">
+        <li><b>Tap Start.</b> Allow your microphone — that's the only permission we ask for.</li>
+        <li><b>Meet a stranger.</b> We match you with someone online, preferring your language and region.</li>
+        <li><b>Just talk.</b> Mute, skip to someone new, end the call, or report — anytime.</li>
+      </ol>
+
+      <h2 class="section-title" id="faq">FAQ</h2>
+      <div class="faq">
+        <details><summary>Is YAP free?</summary><p>Yes. Basic calls are free and will never require holding any token.</p></details>
+        <details><summary>Do I need an account?</summary><p>No. No sign-up, no email, no phone number, no profile. Open the site and start talking.</p></details>
+        <details><summary>Are calls recorded?</summary><p>No. Calls are not recorded, chat is not stored, and there is no call history. Session data lives only in server memory while you are connected.</p></details>
+        <details><summary>What does the other person see?</summary><p>Only the country flag and language you picked in Settings — never your name or exact location. Like any website, hosting and network providers can process IP addresses and connection metadata; our Privacy Policy explains this honestly.</p></details>
+        <details><summary>Who will I be matched with?</summary><p>A random stranger who is online right now. We first look for your language and region, then widen the search so you are not waiting forever.</p></details>
+        <details><summary>What if someone is rude or inappropriate?</summary><p>Tap Skip or End Call to leave instantly, or Report them — repeat offenders get limited. YAP is for adults (18+) only, and you should never share personal information.</p></details>
+        <details><summary>Why is the first load sometimes slow?</summary><p>Our free hosting sleeps when nobody is using it, so the first visit can take up to a minute to wake up. After that it is fast.</p></details>
+      </div>
+    </section>
+
+    <!-- FINDING -->
+    <section id="screen-finding" class="screen">
+      <div class="radar" aria-hidden="true">
+        <span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span>
+        <span class="radar-core"><img src="/logo.svg" alt="" /></span>
+      </div>
+      <h2 class="status-title" data-i18n="finding">FINDING SOMEONE…</h2>
+      <p class="sub" id="findingScope">Hang tight. The next voice you hear is a stranger.</p>
+      <button id="btnCancel" class="btn-ghost" data-i18n="cancel">CANCEL</button>
+    </section>
+
+    <!-- CALL -->
+    <section id="screen-call" class="screen">
+      <div class="partner-header">
+        <span class="partner-flag" id="partnerFlag">🌍</span>
+        <div class="partner-meta">
+          <div class="partner-country" id="partnerCountry">Stranger</div>
+          <div class="partner-language" id="partnerLanguage"></div>
+        </div>
+        <span class="connected-label"><span class="dot"></span><span data-i18n="connected">CONNECTED</span></span>
+      </div>
+
+      <div class="call-avatars" aria-hidden="true">
+        <div class="avatar you"><img src="/logo.svg" alt="" /><span>You</span></div>
+        <div class="avatar partner"><span class="avatar-flag" id="partnerFlagBig">🌍</span><span id="partnerCountryBig">Stranger</span></div>
+      </div>
+      <div class="voice-orb" id="voiceOrb" aria-hidden="true">
+        <div class="bars"><span></span><span></span><span></span><span></span><span></span></div>
+      </div>
+      <p class="timer" id="callTimer">00:00</p>
+      <p class="sub small" id="callHint">Say hi. Be kind. Skip anytime.</p>
+
+      <div class="controls">
+        <button id="btnMute" class="control" aria-pressed="false">
+          <span class="control-icon" id="muteIcon">🎙</span><span id="muteLabel">MUTE</span>
+        </button>
+        <button id="btnSkip" class="control control-skip">
+          <span class="control-icon">⏭</span><span data-i18n="skip">SKIP</span>
+        </button>
+        <button id="btnEnd" class="control control-end">
+          <span class="control-icon">✕</span><span data-i18n="endCall">END CALL</span>
+        </button>
+        <button id="btnReport" class="control">
+          <span class="control-icon">⚑</span><span data-i18n="report">REPORT</span>
+        </button>
+      </div>
+
+      <div class="chat">
+        <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
+        <p class="chat-note" data-i18n="chatNote">Chat disappears when the call ends. Nothing is stored.</p>
+        <div class="chat-input-row">
+          <input id="chatInput" type="text" maxlength="500" autocomplete="off"
+                 placeholder="Type a message…" data-i18n-placeholder="chatPlaceholder" />
+          <button id="btnSendChat" class="btn-send" data-i18n="send">SEND</button>
+        </div>
+      </div>
+    </section>
+    <!-- ENDED -->
+    <section id="screen-ended" class="screen">
+      <div class="ended-check" aria-hidden="true">✓</div>
+      <h2 class="status-title">Call Ended</h2>
+      <p class="sub">Thanks for chatting! Ready to meet someone new?</p>
+      <div class="ended-stats">
+        <div><b id="endedDuration">00:00</b><span>Duration</span></div>
+        <div><b id="endedCountry">—</b><span>Country</span></div>
+        <div><b id="endedLanguage">—</b><span>Language</span></div>
+      </div>
+      <button id="btnAgain" class="btn-primary">FIND ANOTHER STRANGER →</button>
+      <button id="btnHome" class="btn-ghost">Back to home</button>
+    </section>
+  </main>
+
+  <footer>
+    <span>YAP — JUST TALK.</span>
+    <span class="footer-links">
+      <a class="link" href="#faq">FAQ</a>
+      <button type="button" class="link" data-open="privacy" data-i18n="privacyShort">Privacy</button>
+      <button type="button" class="link" data-open="terms" data-i18n="termsShort">Terms</button>
+    </span>
+  </footer>
+
+  <!-- SETTINGS MODAL -->
+  <div class="modal-backdrop" id="settingsModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <h3 id="settingsTitle">Settings</h3>
       <div class="prefs">
         <label class="pref">
           <span data-i18n="prefLanguage">Language</span>
@@ -62,88 +201,9 @@
         </label>
       </div>
       <p class="prefs-note" data-i18n="prefsNote">Your partner only sees your country flag and language — never your exact location.</p>
-
-      <button id="btnStart" class="btn-primary" disabled data-i18n="start">START TALKING</button>
-
-      <label class="age-gate">
-        <input type="checkbox" id="ageCheck" />
-        <span><span data-i18n="agePrefix">I am 18 or older and agree to the</span>
-          <button type="button" class="link" data-open="terms" data-i18n="terms">Terms</button>
-          <span data-i18n="and">and</span>
-          <button type="button" class="link" data-open="privacy" data-i18n="privacy">Privacy Policy</button>.</span>
-      </label>
-
-      <ul class="principles">
-        <li data-i18n="free">Free</li>
-        <li data-i18n="noSignup">No sign-up</li>
-        <li data-i18n="voiceOnly">Voice + chat</li>
-        <li data-i18n="noHistory">No history</li>
-      </ul>
-      <p id="homeError" class="error" role="alert"></p>
-    </section>
-
-    <!-- FINDING -->
-    <section id="screen-finding" class="screen">
-      <div class="radar" aria-hidden="true">
-        <span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span>
-        <span class="radar-core"><img src="/logo.svg" alt="" /></span>
-      </div>
-      <h2 class="status-title" data-i18n="finding">FINDING SOMEONE…</h2>
-      <p class="sub" id="findingScope">Hang tight. The next voice you hear is a stranger.</p>
-      <button id="btnCancel" class="btn-ghost" data-i18n="cancel">CANCEL</button>
-    </section>
-
-    <!-- CALL -->
-    <section id="screen-call" class="screen">
-      <div class="partner-header">
-        <span class="partner-flag" id="partnerFlag">🌍</span>
-        <div class="partner-meta">
-          <div class="partner-country" id="partnerCountry">Stranger</div>
-          <div class="partner-language" id="partnerLanguage"></div>
-        </div>
-        <span class="connected-label"><span class="dot"></span><span data-i18n="connected">CONNECTED</span></span>
-      </div>
-
-      <div class="voice-orb" id="voiceOrb" aria-hidden="true">
-        <div class="bars"><span></span><span></span><span></span><span></span><span></span></div>
-      </div>
-      <p class="timer" id="callTimer">00:00</p>
-      <p class="sub small" id="callHint">Say hi. Be kind. Skip anytime.</p>
-
-      <div class="controls">
-        <button id="btnMute" class="control" aria-pressed="false">
-          <span class="control-icon" id="muteIcon">🎙</span><span id="muteLabel">MUTE</span>
-        </button>
-        <button id="btnSkip" class="control control-skip">
-          <span class="control-icon">⏭</span><span data-i18n="skip">SKIP</span>
-        </button>
-        <button id="btnEnd" class="control control-end">
-          <span class="control-icon">✕</span><span data-i18n="endCall">END CALL</span>
-        </button>
-        <button id="btnReport" class="control">
-          <span class="control-icon">⚑</span><span data-i18n="report">REPORT</span>
-        </button>
-      </div>
-
-      <div class="chat">
-        <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
-        <p class="chat-note" data-i18n="chatNote">Chat disappears when the call ends. Nothing is stored.</p>
-        <div class="chat-input-row">
-          <input id="chatInput" type="text" maxlength="500" autocomplete="off"
-                 placeholder="Type a message…" data-i18n-placeholder="chatPlaceholder" />
-          <button id="btnSendChat" class="btn-send" data-i18n="send">SEND</button>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <span>YAP — JUST TALK.</span>
-    <span class="footer-links">
-      <button type="button" class="link" data-open="privacy" data-i18n="privacyShort">Privacy</button>
-      <button type="button" class="link" data-open="terms" data-i18n="termsShort">Terms</button>
-    </span>
-  </footer>
+      <button class="btn-primary btn-done" data-close>Done</button>
+    </div>
+  </div>
 
   <!-- REPORT MODAL -->
   <div class="modal-backdrop" id="reportModal" hidden>

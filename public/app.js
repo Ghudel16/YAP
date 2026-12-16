@@ -5,7 +5,7 @@
    the server only relays signaling + ephemeral chat, never audio. */
 
 const $ = (id) => document.getElementById(id);
-const screens = { home: $('screen-home'), finding: $('screen-finding'), call: $('screen-call') };
+const screens = { home: $('screen-home'), finding: $('screen-finding'), call: $('screen-call'), ended: $('screen-ended') };
 
 // ---------------------------------------------------------------------------
 // Data: languages, regions, countries (country is self-declared by the user)
@@ -32,7 +32,7 @@ const I18N = {
     sub: 'Open the site. Find a stranger. Start talking.<br />No account. No profile. No recording.',
     prefLanguage: 'Language', prefRegion: 'Region', prefCountry: 'Your country',
     prefsNote: 'Your partner only sees your country flag and language — never your exact location.',
-    start: 'START TALKING', agePrefix: 'I am 18 or older and agree to the',
+    start: 'START TALKING', consent: "By tapping Start, you confirm you're 18+ and agree to our",
     terms: 'Terms', and: 'and', privacy: 'Privacy Policy',
     free: 'Free', noSignup: 'No sign-up', voiceOnly: 'Voice + chat', noHistory: 'No history',
     finding: 'FINDING SOMEONE…', cancel: 'CANCEL', connected: 'CONNECTED',
@@ -60,7 +60,7 @@ const I18N = {
     sub: 'Buka situsnya. Temukan orang asing. Mulai ngobrol.<br />Tanpa akun. Tanpa profil. Tanpa rekaman.',
     prefLanguage: 'Bahasa', prefRegion: 'Wilayah', prefCountry: 'Negaramu',
     prefsNote: 'Lawan bicaramu hanya melihat bendera negara dan bahasamu — tidak pernah lokasi persismu.',
-    start: 'MULAI NGOBROL', agePrefix: 'Saya berusia 18 tahun ke atas dan menyetujui',
+    start: 'MULAI NGOBROL', consent: 'Dengan mengetuk Mulai, kamu menyatakan berusia 18+ dan menyetujui',
     terms: 'Ketentuan', and: 'dan', privacy: 'Kebijakan Privasi',
     free: 'Gratis', noSignup: 'Tanpa daftar', voiceOnly: 'Suara + chat', noHistory: 'Tanpa riwayat',
     finding: 'MENCARI SESEORANG…', cancel: 'BATAL', connected: 'TERHUBUNG',
@@ -88,7 +88,7 @@ const I18N = {
     sub: 'サイトを開いて、相手を見つけて、話し始めよう。<br />アカウントなし。プロフィールなし。録音なし。',
     prefLanguage: '言語', prefRegion: '地域', prefCountry: 'あなたの国',
     prefsNote: '相手に見えるのはあなたの国の旗と言語だけです。正確な場所は表示されません。',
-    start: '話し始める', agePrefix: '私は18歳以上で、以下に同意します：',
+    start: '話し始める', consent: '開始をタップすると、18歳以上であることと以下への同意を確認したことになります：',
     terms: '利用規約', and: 'と', privacy: 'プライバシーポリシー',
     free: '無料', noSignup: '登録不要', voiceOnly: '音声＋チャット', noHistory: '履歴なし',
     finding: '相手を探しています…', cancel: 'キャンセル', connected: '接続中',
@@ -116,7 +116,7 @@ const I18N = {
     sub: '사이트를 열고, 상대를 찾고, 대화를 시작하세요.<br />계정 없음. 프로필 없음. 녹음 없음.',
     prefLanguage: '언어', prefRegion: '지역', prefCountry: '내 국가',
     prefsNote: '상대에게는 국가 국기와 언어만 보입니다. 정확한 위치는 절대 보이지 않습니다.',
-    start: '대화 시작', agePrefix: '저는 18세 이상이며 다음에 동의합니다:',
+    start: '대화 시작', consent: '시작을 누르면 18세 이상이며 다음에 동의함을 확인합니다:',
     terms: '이용약관', and: '및', privacy: '개인정보 처리방침',
     free: '무료', noSignup: '가입 불필요', voiceOnly: '음성 + 채팅', noHistory: '기록 없음',
     finding: '상대를 찾는 중…', cancel: '취소', connected: '연결됨',
@@ -271,6 +271,8 @@ function showPartner(partner) {
   $('partnerFlag').textContent = flagEmoji(country);
   $('partnerCountry').textContent = country ? countryName(country) : t('stranger');
   $('partnerLanguage').textContent = language ? (LANGUAGE_NAMES[language] || language) : '';
+  $('partnerFlagBig').textContent = flagEmoji(country);
+  $('partnerCountryBig').textContent = country ? countryName(country) : t('stranger');
 }
 
 // ---------------------------------------------------------------------------
@@ -511,7 +513,16 @@ applyI18n();
 ['prefLanguage', 'prefRegion', 'prefCountry'].forEach((id) => {
   $(id).addEventListener('change', () => { savePrefs(); applyI18n(); });
 });
-$('ageCheck').addEventListener('change', (e) => { $('btnStart').disabled = !e.target.checked; });
+function updatePrefSummary() {
+  const lang = $('prefLanguage').selectedOptions[0]?.textContent || '';
+  const region = $('prefRegion').selectedOptions[0]?.textContent || '';
+  $('prefSummary').textContent = `${lang} · ${region}  ⚙`;
+}
+['prefLanguage', 'prefRegion', 'prefCountry'].forEach((id) =>
+  $(id).addEventListener('change', updatePrefSummary));
+updatePrefSummary();
+$('btnSettings').addEventListener('click', () => { $('settingsModal').hidden = false; });
+$('prefSummary').addEventListener('click', () => { $('settingsModal').hidden = false; });
 $('btnStart').addEventListener('click', startTalking);
 $('btnCancel').addEventListener('click', () => { socket.emit('leave_queue'); goHome(''); });
 $('btnMute').addEventListener('click', () => {
@@ -526,7 +537,16 @@ $('btnSkip').addEventListener('click', () => {
   startFinding();
   socket.emit('skip');
 });
-$('btnEnd').addEventListener('click', () => { socket.emit('end_call'); goHome(''); });
+$('btnEnd').addEventListener('click', () => {
+  socket.emit('end_call');
+  $('endedDuration').textContent = $('callTimer').textContent;
+  $('endedCountry').textContent = $('partnerCountry').textContent;
+  $('endedLanguage').textContent = $('partnerLanguage').textContent || '—';
+  state = 'idle'; stopFinding(); closePeerConnection(); clearChat(); stopMic();
+  show('ended');
+});
+$('btnAgain').addEventListener('click', startTalking);
+$('btnHome').addEventListener('click', () => goHome(''));
 $('btnReport').addEventListener('click', () => { $('reportModal').hidden = false; });
 $('reportCancel').addEventListener('click', () => { $('reportModal').hidden = true; });
 document.querySelectorAll('.report-reasons button').forEach((btn) => {
