@@ -6,6 +6,20 @@
   <title>YAP — Talk to a Stranger</title>
   <meta name="description" content="Two strangers. One voice. No identity. Anonymous random voice calls — no account, no profile, no recording." />
   <meta name="theme-color" content="#0a0a0b" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="YAP" />
+  <meta property="og:title" content="YAP — Talk to a Stranger" />
+  <meta property="og:description" content="Two strangers. One voice. No identity. Anonymous random voice calls — no account, no profile, no recording." />
+  <meta property="og:url" content="https://yap-i3gd.onrender.com/" />
+  <meta property="og:image" content="https://yap-i3gd.onrender.com/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="YAP — Talk to a Stranger" />
+  <meta name="twitter:description" content="Two strangers. One voice. No identity. Anonymous random voice calls — no account, no profile, no recording." />
+  <meta name="twitter:image" content="https://yap-i3gd.onrender.com/og-image.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
   <link rel="icon" type="image/svg+xml" href="/logo.svg" />
 </head>
@@ -28,7 +42,7 @@
   <main>
     <!-- HOME -->
     <section id="screen-home" class="screen active">
-      <div class="hero-orb" aria-hidden="true"><span class="hero-ring"></span><img src="/logo.svg" alt="" /></div>
+      <div class="hero-grid"><div class="hero-copy"><div class="hero-orb" aria-hidden="true"><span class="hero-ring"></span><img src="/logo.svg" alt="" /></div>
       <p class="eyebrow" data-i18n="eyebrow">Two strangers. One voice. No identity.</p>
       <h1 data-i18n-html="title">TALK TO<br />A <span class="accent">STRANGER.</span></h1>
       <p class="sub" data-i18n-html="sub">Open the site. Find a stranger. Start talking.<br />No account. No profile. No recording.</p>
@@ -41,6 +55,18 @@
         <button type="button" class="link" data-open="terms" data-i18n="terms">Terms</button>
         <span data-i18n="and">and</span>
         <button type="button" class="link" data-open="privacy" data-i18n="privacy">Privacy Policy</button>.</p>
+      </div>
+      <div class="call-mock" aria-hidden="true">
+        <div class="mock-head"><img src="/logo.svg" alt="" /><b>YAP</b><span class="mock-live">● LIVE</span></div>
+        <div class="mock-avatars">
+          <div class="avatar you"><img src="/logo.svg" alt="" /><span>You</span></div>
+          <div class="mock-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="avatar partner"><span class="avatar-flag">🇺🇸</span><span>United States</span></div>
+        </div>
+        <div class="mock-chat"><span class="bubble them">Hello! 👋</span><span class="bubble me">Hey! Nice to meet you.</span></div>
+        <div class="mock-controls"><span>🎙 Mute</span><span>⏭ Next</span><span class="end">📞 End</span></div>
+      </div>
+      </div>
 
       <ul class="principles">
         <li data-i18n="free">Free</li>
@@ -51,10 +77,10 @@
       <p id="homeError" class="error" role="alert"></p>
 
       <div class="features">
-        <div class="feature"><span class="feature-icon">🎙</span><b>Voice first</b><p>Real 1-to-1 voice calls with a random stranger, plus text chat while you talk.</p></div>
-        <div class="feature"><span class="feature-icon">🕶</span><b>No identity</b><p>No account, no profile, no followers, no likes. Just a voice.</p></div>
-        <div class="feature"><span class="feature-icon">🌍</span><b>Global matching</b><p>Pick your language and region in Settings. See only their country and language.</p></div>
-        <div class="feature"><span class="feature-icon">🔒</span><b>Nothing stored</b><p>No recordings, no transcripts, no call history. Chat vanishes when the call ends.</p></div>
+        <div class="feature"><span class="feature-icon"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><b>Voice first</b><p>Real 1-to-1 voice calls with a random stranger, plus text chat while you talk.</p></div>
+        <div class="feature"><span class="feature-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg></span><b>No identity</b><p>No account, no profile, no followers, no likes. Just a voice.</p></div>
+        <div class="feature"><span class="feature-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg></span><b>Global matching</b><p>Pick your language and region in Settings. See only their country and language.</p></div>
+        <div class="feature"><span class="feature-icon"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><b>Nothing stored</b><p>No recordings, no transcripts, no call history. Chat vanishes when the call ends.</p></div>
       </div>
 
       <h2 class="section-title">How it works</h2>
