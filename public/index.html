@@ -26,14 +26,14 @@
 <body>
 <div id="skeleton" aria-hidden="true"><div class="skel-wrap">
 <div class="skel skel-nav"></div><div class="skel skel-title"></div><div class="skel skel-title2"></div>
-<div class="skel skel-line"></div><div class="skel skel-line" style="width:min(380px,64%)"></div>
+<div class="skel skel-line"></div><div class="skel skel-line skel-line-short"></div>
 <div class="skel skel-btn"></div></div></div>
   <header class="topbar"><div class="topbar-inner">
     <div class="logo"><img src="/logo.svg" alt="YAP logo" /><span>YAP</span></div>
     <nav class="top-nav">
       <a href="#faq">FAQ</a>
-      <button type="button" class="link" data-open="privacy">Privacy</button>
-      <button type="button" class="link" data-open="terms">Terms</button>
+      <button type="button" class="link" data-open="privacy" data-i18n="privacyShort">Privacy</button>
+      <button type="button" class="link" data-open="terms" data-i18n="termsShort">Terms</button>
     </nav>
     <div class="top-actions">
       <div class="online" aria-live="polite"><span class="dot"></span><span id="onlineCount">—</span>&nbsp;<span data-i18n="online">online</span></div>
@@ -98,7 +98,7 @@
       </div>
 
       <div class="call-avatars" aria-hidden="true">
-        <div class="avatar you"><img src="/logo.svg" alt="" /><span>You</span></div>
+        <div class="avatar you"><img src="/logo.svg" alt="" /><span data-i18n="you">You</span></div>
         <div class="avatar partner"><span class="avatar-flag" id="partnerFlagBig">🌍</span><span id="partnerCountryBig">Stranger</span></div>
       </div>
       <div class="voice-orb" id="voiceOrb" aria-hidden="true">
@@ -140,41 +140,40 @@
     <!-- ENDED -->
     <section id="screen-ended" class="screen">
       <div class="ended-check" aria-hidden="true">✓</div>
-      <h2 class="status-title" id="endedTitle">Call Ended</h2>
-      <p class="sub" id="endedSub">Thanks for chatting. Ready to meet someone new?</p>
+      <h2 class="status-title" id="endedTitle" data-i18n="endedTitle">Call Ended</h2>
+      <p class="sub" id="endedSub" data-i18n="endedSub">Thanks for chatting. Ready to meet someone new?</p>
       <div class="rate" id="rateBox">
         <p data-i18n="rateQ">How was that call?</p>
         <div class="rate-btns">
           <button type="button" class="rate-btn" id="rateUp" aria-label="Good call">👍</button>
           <button type="button" class="rate-btn" id="rateDown" aria-label="Bad call">👎</button>
         </div>
-        <p class="rate-thanks" id="rateThanks" hidden>Thanks for the feedback.</p>
+        <p class="rate-thanks" id="rateThanks" hidden data-i18n="rateThanks">Thanks for the feedback.</p>
       </div>
       <div class="ended-stats">
-        <div><b id="endedDuration">00:00</b><span>Duration</span></div>
-        <div><b id="endedCountry">—</b><span>Country</span></div>
-        <div><b id="endedLanguage">—</b><span>Language</span></div>
+        <div><b id="endedDuration">00:00</b><span data-i18n="statDuration">Duration</span></div>
+        <div><b id="endedCountry">—</b><span data-i18n="statCountry">Country</span></div>
+        <div><b id="endedLanguage">—</b><span data-i18n="statLanguage">Language</span></div>
       </div>
-      <button id="btnAddPartner" class="btn-ghost" hidden>＋ Add as friend</button>
+      <button id="btnAddPartner" class="btn-ghost" hidden data-i18n="addFriend">＋ Add as friend</button>
       <button id="btnAgain" class="btn-primary" data-i18n="findAnother">FIND ANOTHER STRANGER</button>
       <button id="btnHome" class="btn-ghost" data-i18n="backHome">Back to home</button>
     </section>
   </main>
   <div class="invite" id="inviteBox" hidden>
     <p id="inviteText">A friend is calling you…</p>
-    <div><button class="btn-primary" id="inviteAccept">Accept</button>
-    <button class="btn-ghost" id="inviteDecline">Decline</button></div>
+    <div><button class="btn-primary" id="inviteAccept" data-i18n="accept">Accept</button>
+    <button class="btn-ghost" id="inviteDecline" data-i18n="decline">Decline</button></div>
   </div>
 
   <footer><div class="footer-center">
       <p class="footer-tag" data-i18n="footerTag">YAP · be kind to the person on the other side.</p>
-      <p class="footer-about">YAP is a free anonymous voice chat with real strangers.
-        No account, no profile, no recording. Just talk.</p>
+      <p class="footer-about" data-i18n="footerAbout">YAP is a free anonymous voice chat with real strangers. No account, no profile, no recording. Just talk.</p>
       <nav class="footer-row">
         <a href="#faq">FAQ</a>
-        <button type="button" class="link" data-open="privacy">Privacy Policy</button>
-        <button type="button" class="link" data-open="terms">Terms of Use</button>
-        <button type="button" class="link" id="btnShare">Share YAP</button>
+        <button type="button" class="link" data-open="privacy" data-i18n="privacy">Privacy Policy</button>
+        <button type="button" class="link" data-open="terms" data-i18n="termsOfUse">Terms of Use</button>
+        <button type="button" class="link" id="btnShare" data-i18n="shareYAP">Share YAP</button>
       </nav>
       <p class="footer-keys">Talk to strangers&nbsp;&nbsp;&nbsp;Random voice chat&nbsp;&nbsp;&nbsp;Anonymous chat</p>
       <p class="footer-keys">Omegle alternative</p>
@@ -186,9 +185,9 @@
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="interestsTitle">
       <button type="button" class="modal-x" data-close aria-label="Close">✕</button>
       <h3 id="interestsTitle" data-i18n="pickTitle">Pick your interests</h3>
-      <p class="prefs-note" style="margin:0 0 18px">We will try to match you with strangers who like the same things. Pick up to five.</p>
+      <p class="prefs-note pick-note" data-i18n="pickNote">We will try to match you with strangers who like the same things. Pick up to five.</p>
       <div class="chips" id="interestChipsHome"></div>
-      <button class="btn-primary btn-done" data-close style="margin-top:26px" data-i18n="done">Done</button>
+      <button class="btn-primary btn-done btn-done-fx" data-close data-i18n="done">Done</button>
     </div>
   </div>
 
@@ -250,21 +249,21 @@
         <div class="chips" id="interestChips"></div></div>
       <div class="pref"><span data-i18n="appearance">Appearance</span>
         <div class="chips" id="themeChips">
-          <button type="button" class="chip" data-theme="dark">🌙 Dark</button>
-          <button type="button" class="chip" data-theme="light">☀️ Light</button>
+          <button type="button" class="chip" data-theme="dark" data-i18n="dark">🌙 Dark</button>
+          <button type="button" class="chip" data-theme="light" data-i18n="light">☀️ Light</button>
         </div></div>
       <div class="pref"><span data-i18n="soundLabel">Sound when connected</span>
         <div class="chips" id="soundChips">
-          <button type="button" class="chip" data-sound="on">🔔 On</button>
-          <button type="button" class="chip" data-sound="off">🔕 Off</button>
+          <button type="button" class="chip" data-sound="on" data-i18n="soundOn">🔔 On</button>
+          <button type="button" class="chip" data-sound="off" data-i18n="soundOff">🔕 Off</button>
         </div></div>
       <div class="pref"><span data-i18n="friendsLabel">Friends</span>
-        <p class="friend-code">Your code: <b id="myCode">—</b>
-          <button type="button" class="link" id="copyCode">Copy</button></p>
-        <div class="friend-add"><input id="friendCodeInput" placeholder="Friend code, e.g. YAP-8K2P" maxlength="12">
-          <button type="button" class="btn-send" id="btnAddFriend">Add</button></div>
+        <p class="friend-code"><span data-i18n="yourCode">Your code:</span> <b id="myCode">—</b>
+          <button type="button" class="link" id="copyCode" data-i18n="copy">Copy</button></p>
+        <div class="friend-add"><input id="friendCodeInput" placeholder="Friend code, e.g. YAP-8K2P" data-i18n-placeholder="friendCodePlaceholder" maxlength="12">
+          <button type="button" class="btn-send" id="btnAddFriend" data-i18n="add">Add</button></div>
         <div id="friendsList" class="friends-list"></div>
-        <p class="prefs-note">Talk with someone for over a minute and you can add each other as friends, then call back whenever they have YAP open. Your code and friend list stay in this browser only.</p>
+        <p class="prefs-note" data-i18n="friendsNote">Talk with someone for over a minute and you can add each other as friends, then call back whenever they have YAP open. Your code and friend list stay in this browser only.</p>
       </div>
       <p class="prefs-note" data-i18n="prefsNote">Your partner only sees your country flag and language — never your exact location.</p>
     </div>
@@ -273,35 +272,35 @@
   <!-- REPORT MODAL -->
   <div class="modal-backdrop" id="reportModal" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
-      <h3 id="reportTitle">Report this stranger?</h3>
-      <p>The call will end. We don't store recordings or transcripts — your report only helps us limit repeat abuse.</p>
+      <h3 id="reportTitle" data-i18n="reportTitle">Report this stranger?</h3>
+      <p data-i18n="reportBody">The call will end. We don't store recordings or transcripts — your report only helps us limit repeat abuse.</p>
       <div class="report-reasons">
-        <button data-reason="harassment">Harassment / abuse</button>
-        <button data-reason="spam">Spam / scam</button>
-        <button data-reason="sexual">Unwanted sexual content</button>
-        <button data-reason="other">Something else</button>
+        <button data-reason="harassment" data-i18n="reasonHarassment">Harassment / abuse</button>
+        <button data-reason="spam" data-i18n="reasonSpam">Spam / scam</button>
+        <button data-reason="sexual" data-i18n="reasonSexual">Unwanted sexual content</button>
+        <button data-reason="other" data-i18n="reasonOther">Something else</button>
       </div>
-      <button class="btn-ghost" id="reportCancel">Keep talking</button>
+      <button class="btn-ghost" id="reportCancel" data-i18n="keepTalking">Keep talking</button>
     </div>
   </div>
 
   <!-- PRIVACY MODAL -->
   <div class="modal-backdrop" id="privacyModal" hidden>
     <div class="modal" role="dialog" aria-modal="true">
-      <h3>Privacy, honestly</h3>
-      <p>YAP does not ask for your name, email, phone number, or profile. Calls are not recorded, in-call chat is not stored, and there is no call history. Session data exists only in server memory while you are connected and is deleted when the call ends.</p>
-      <p>Friends are optional: your friend code and friend list are stored only in your own browser. Your code is shared with the other person only after you have talked for over a minute, and the server keeps it in memory only while you have YAP open so a friend can call you back. Anyone who knows your code can try to call you while YAP is open — you can always decline.</p>
-      <p>The country flag and language your partner sees are the ones you picked yourself — we do not detect or share your precise location. That said, you do not leave no trace at all: our hosting provider, your network, and any TURN relay we use can process IP addresses and connection metadata, as with any website. If a call connects directly (peer-to-peer), the other person's device can see your IP address. We minimize what we collect and never sell data.</p>
-      <button class="btn-ghost" data-close>Close</button>
+      <h3 data-i18n="privacyTitle">Privacy, honestly</h3>
+      <p data-i18n="privacyP1">YAP does not ask for your name, email, phone number, or profile. Calls are not recorded, in-call chat is not stored, and there is no call history. Session data exists only in server memory while you are connected and is deleted when the call ends.</p>
+      <p data-i18n="privacyP2">Friends are optional: your friend code and friend list are stored only in your own browser. Your code is shared with the other person only after you have talked for over a minute, and the server keeps it in memory only while you have YAP open so a friend can call you back. Anyone who knows your code can try to call you while YAP is open — you can always decline.</p>
+      <p data-i18n="privacyP3">The country flag and language your partner sees are the ones you picked yourself — we do not detect or share your precise location. That said, you do not leave no trace at all: our hosting provider, your network, and any TURN relay we use can process IP addresses and connection metadata, as with any website. If a call connects directly (peer-to-peer), the other person's device can see your IP address. We minimize what we collect and never sell data.</p>
+      <button class="btn-ghost" data-close data-i18n="close">Close</button>
     </div>
   </div>
 
   <!-- TERMS MODAL -->
   <div class="modal-backdrop" id="termsModal" hidden>
     <div class="modal" role="dialog" aria-modal="true">
-      <h3>Terms</h3>
-      <p>YAP is for adults (18+) only. You are matched with strangers at random; we cannot control what they say. Do not share personal information. Harassment, threats, spam, scams, and illegal content are prohibited and may lead to being blocked from the service. Use Skip, End Call, and Report whenever you need them. The service is provided as-is, without guarantees.</p>
-      <button class="btn-ghost" data-close>Close</button>
+      <h3 data-i18n="terms">Terms</h3>
+      <p data-i18n="termsBody">YAP is for adults (18+) only. You are matched with strangers at random; we cannot control what they say. Do not share personal information. Harassment, threats, spam, scams, and illegal content are prohibited and may lead to being blocked from the service. Use Skip, End Call, and Report whenever you need them. The service is provided as-is, without guarantees.</p>
+      <button class="btn-ghost" data-close data-i18n="close">Close</button>
     </div>
   </div>
 

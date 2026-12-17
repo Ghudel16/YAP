@@ -73,6 +73,37 @@ const I18N = {
     faq5a: "A random stranger who is online right now. We first look for your language and region, then widen the search so you are not waiting forever.",
     faq6q: "What if someone is rude or inappropriate?",
     faq6a: "Tap Skip or End Call to leave instantly, or Report them — repeat offenders get limited. YAP is for adults (18+) only, and you should never share personal information.",
+    footerAbout: "YAP is a free anonymous voice chat with real strangers. No account, no profile, no recording. Just talk.",
+    shareYAP: "Share YAP", termsOfUse: "Terms of Use",
+    pickNote: "We will try to match you with strangers who like the same things. Pick up to five.",
+    dark: "🌙 Dark", light: "☀️ Light", soundOn: "🔔 On", soundOff: "🔕 Off",
+    yourCode: "Your code:", copy: "Copy", add: "Add",
+    friendCodePlaceholder: "Friend code, e.g. YAP-8K2P",
+    friendsNote: "Talk with someone for over a minute and you can add each other as friends, then call back whenever they have YAP open. Your code and friend list stay in this browser only.",
+    reportTitle: "Report this stranger?",
+    reportBody: "The call will end. We don't store recordings or transcripts — your report only helps us limit repeat abuse.",
+    reasonHarassment: "Harassment / abuse", reasonSpam: "Spam / scam",
+    reasonSexual: "Unwanted sexual content", reasonOther: "Something else",
+    keepTalking: "Keep talking",
+    privacyTitle: "Privacy, honestly",
+    privacyP1: "YAP does not ask for your name, email, phone number, or profile. Calls are not recorded, in-call chat is not stored, and there is no call history. Session data exists only in server memory while you are connected and is deleted when the call ends.",
+    privacyP2: "Friends are optional: your friend code and friend list are stored only in your own browser. Your code is shared with the other person only after you have talked for over a minute, and the server keeps it in memory only while you have YAP open so a friend can call you back. Anyone who knows your code can try to call you while YAP is open — you can always decline.",
+    privacyP3: "The country flag and language your partner sees are the ones you picked yourself — we do not detect or share your precise location. That said, you do not leave no trace at all: our hosting provider, your network, and any TURN relay we use can process IP addresses and connection metadata, as with any website. If a call connects directly (peer-to-peer), the other person's device can see your IP address. We minimize what we collect and never sell data.",
+    termsBody: "YAP is for adults (18+) only. You are matched with strangers at random; we cannot control what they say. Do not share personal information. Harassment, threats, spam, scams, and illegal content are prohibited and may lead to being blocked from the service. Use Skip, End Call, and Report whenever you need them. The service is provided as-is, without guarantees.",
+    close: "Close", rateThanks: "Thanks for the feedback.",
+    statDuration: "Duration", statCountry: "Country", statLanguage: "Language",
+    addFriend: "＋ Add as friend", friendAdded: "✓ Friend added",
+    accept: "Accept", decline: "Decline",
+    inviteCalling: "{code} is calling you…",
+    friendOffline: "Your friend is not online right now. They need YAP open to receive your call.",
+    friendBusy: "Your friend is busy right now. Try again in a bit.",
+    friendDeclined: "Your friend declined the call.",
+    linkCopied: "Link copied: ",
+    noFriends: "No friends yet. Talk for over a minute to add one.",
+    callBtn: "Call", remove: "Remove", callingFriend: "Calling your friend…",
+    you: "You", endedTitle: "Call Ended",
+    endedSub: "Thanks for chatting. Ready to meet someone new?",
+    interests: { music: "🎵 Music", gaming: "🎮 Gaming", movies: "🎬 Movies", sports: "⚽ Sports", tech: "💻 Tech", travel: "✈️ Travel", food: "🍜 Food", books: "📚 Books", crypto: "🪙 Crypto", life: "💬 Life" },
   },
   id: {
     online: 'online', eyebrow: 'Dua orang asing. Satu suara. Tanpa identitas.',
@@ -125,6 +156,37 @@ const I18N = {
     faq5a: "Orang asing acak yang sedang online sekarang. Kami cari dulu bahasa dan wilayahmu, lalu memperluas pencarian supaya kamu tidak menunggu selamanya.",
     faq6q: "Kalau ada yang kasar atau tidak pantas?",
     faq6a: "Ketuk Lewati atau Akhiri untuk pergi seketika, atau Laporkan — pelanggar berulang akan dibatasi. YAP hanya untuk dewasa (18+), dan jangan pernah bagikan informasi pribadi.",
+    footerAbout: "YAP adalah obrolan suara anonim gratis dengan orang asing sungguhan. Tanpa akun, tanpa profil, tanpa rekaman. Ngobrol aja.",
+    shareYAP: "Bagikan YAP", termsOfUse: "Ketentuan Penggunaan",
+    pickNote: "Kami akan mencarikan orang asing yang suka hal yang sama denganmu. Pilih sampai lima.",
+    dark: "🌙 Gelap", light: "☀️ Terang", soundOn: "🔔 Nyala", soundOff: "🔕 Mati",
+    yourCode: "Kodemu:", copy: "Salin", add: "Tambah",
+    friendCodePlaceholder: "Kode teman, mis. YAP-8K2P",
+    friendsNote: "Ngobrol dengan seseorang lebih dari semenit dan kalian bisa saling menambahkan sebagai teman, lalu telepon balik kapan pun dia membuka YAP. Kodemu dan daftar temanmu hanya tersimpan di browser ini.",
+    reportTitle: "Laporkan orang asing ini?",
+    reportBody: "Panggilan akan berakhir. Kami tidak menyimpan rekaman atau transkrip — laporanmu hanya membantu kami membatasi pelanggaran berulang.",
+    reasonHarassment: "Pelecehan / kekerasan", reasonSpam: "Spam / penipuan",
+    reasonSexual: "Konten seksual yang tidak diinginkan", reasonOther: "Lainnya",
+    keepTalking: "Lanjut ngobrol",
+    privacyTitle: "Privasi, dengan jujur",
+    privacyP1: "YAP tidak meminta nama, email, nomor HP, atau profilmu. Panggilan tidak direkam, chat selama panggilan tidak disimpan, dan tidak ada riwayat panggilan. Data sesi hanya ada di memori server selama kamu terhubung dan dihapus saat panggilan berakhir.",
+    privacyP2: "Fitur teman itu opsional: kode teman dan daftar temanmu hanya tersimpan di browsermu sendiri. Kodemu dibagikan ke lawan bicara hanya setelah kalian ngobrol lebih dari semenit, dan server menyimpannya di memori hanya selama kamu membuka YAP supaya teman bisa menelepon balik. Siapa pun yang tahu kodemu bisa mencoba meneleponmu saat YAP terbuka — kamu selalu bisa menolak.",
+    privacyP3: "Bendera negara dan bahasa yang dilihat lawan bicaramu adalah pilihanmu sendiri — kami tidak mendeteksi atau membagikan lokasi persismu. Meski begitu, kamu tidak benar-benar tanpa jejak: penyedia hosting kami, jaringanmu, dan relay TURN yang kami pakai dapat memproses alamat IP dan metadata koneksi, seperti situs apa pun. Kalau panggilan terhubung langsung (peer-to-peer), perangkat lawan bicara bisa melihat alamat IP-mu. Kami meminimalkan data yang dikumpulkan dan tidak pernah menjual data.",
+    termsBody: "YAP hanya untuk dewasa (18+). Kamu dipasangkan dengan orang asing secara acak; kami tidak bisa mengendalikan ucapan mereka. Jangan bagikan informasi pribadi. Pelecehan, ancaman, spam, penipuan, dan konten ilegal dilarang dan bisa membuatmu diblokir dari layanan. Gunakan Lewati, Akhiri, dan Laporkan kapan pun perlu. Layanan disediakan apa adanya, tanpa jaminan.",
+    close: "Tutup", rateThanks: "Makasih masukannya.",
+    statDuration: "Durasi", statCountry: "Negara", statLanguage: "Bahasa",
+    addFriend: "＋ Tambah sebagai teman", friendAdded: "✓ Teman ditambahkan",
+    accept: "Terima", decline: "Tolak",
+    inviteCalling: "{code} sedang meneleponmu…",
+    friendOffline: "Temanmu sedang tidak online. Dia harus membuka YAP untuk menerima teleponmu.",
+    friendBusy: "Temanmu sedang sibuk. Coba lagi sebentar lagi.",
+    friendDeclined: "Temanmu menolak panggilan itu.",
+    linkCopied: "Link tersalin: ",
+    noFriends: "Belum ada teman. Ngobrol lebih dari semenit untuk menambahkan.",
+    callBtn: "Telepon", remove: "Hapus", callingFriend: "Menelepon temanmu…",
+    you: "Kamu", endedTitle: "Panggilan Berakhir",
+    endedSub: "Makasih sudah ngobrol. Siap ketemu orang baru?",
+    interests: { music: "🎵 Musik", gaming: "🎮 Game", movies: "🎬 Film", sports: "⚽ Olahraga", tech: "💻 Teknologi", travel: "✈️ Traveling", food: "🍜 Makanan", books: "📚 Buku", crypto: "🪙 Kripto", life: "💬 Kehidupan" },
   },
   ja: {
     online: 'オンライン', eyebrow: '二人の他人。一つの声。身元なし。',
@@ -177,6 +239,37 @@ const I18N = {
     faq5a: "今オンラインのランダムな相手です。まず言語と地域で探し、待ち時間が長くならないよう検索を広げます。",
     faq6q: "失礼な人がいたら？",
     faq6a: "スキップか終了ですぐに離れるか、報告してください。繰り返す人は制限されます。YAPは18歳以上専用です。個人情報は共有しないでください。",
+    footerAbout: "YAPは、実際の知らない人と話せる無料の匿名ボイスチャットです。アカウントなし、プロフィールなし、録音なし。ただ話そう。",
+    shareYAP: "YAPを共有", termsOfUse: "利用規約",
+    pickNote: "同じものが好きな相手とマッチするよう努めます。最大5つまで選べます。",
+    dark: "🌙 ダーク", light: "☀️ ライト", soundOn: "🔔 オン", soundOff: "🔕 オフ",
+    yourCode: "あなたのコード:", copy: "コピー", add: "追加",
+    friendCodePlaceholder: "友達コード（例: YAP-8K2P）",
+    friendsNote: "1分以上話すと互いに友達として追加でき、相手がYAPを開いているときにいつでもかけ直せます。コードと友達リストはこのブラウザだけに保存されます。",
+    reportTitle: "この相手を報告しますか？",
+    reportBody: "通話は終了します。録音や文字起こしは保存しません。報告は繰り返しの悪用を制限するためだけに使われます。",
+    reasonHarassment: "嫌がらせ / 暴言", reasonSpam: "スパム / 詐欺",
+    reasonSexual: "望まない性的コンテンツ", reasonOther: "その他",
+    keepTalking: "話を続ける",
+    privacyTitle: "プライバシーについて、正直に",
+    privacyP1: "YAPは名前、メール、電話番号、プロフィールを求めません。通話は録音されず、通話中のチャットも保存されず、履歴もありません。セッションデータは接続中のみサーバーメモリに存在し、通話終了時に削除されます。",
+    privacyP2: "友達機能は任意です。友達コードと友達リストはあなたのブラウザだけに保存されます。コードが相手に共有されるのは1分以上話した後だけで、サーバーはあなたがYAPを開いている間だけメモリに保持し、友達がかけ直せるようにします。コードを知っている人は、YAPを開いている間に電話をかけてくる可能性があります。いつでも拒否できます。",
+    privacyP3: "相手に見える国の旗と言語はあなた自身が選んだものです。正確な場所を検出したり共有したりしません。とはいえ、痕跡がまったくないわけではありません。他のサイト同様、ホスティング事業者、あなたのネットワーク、使用するTURNリレーはIPアドレスや接続メタデータを処理する場合があります。直接接続（ピアツーピア）の場合、相手の端末にあなたのIPアドレスが見えることがあります。収集は最小限にし、データを販売することは決してありません。",
+    termsBody: "YAPは18歳以上専用です。相手はランダムにマッチし、その発言を管理することはできません。個人情報を共有しないでください。嫌がらせ、脅迫、スパム、詐欺、違法コンテンツは禁止され、サービスからブロックされる場合があります。必要に応じてスキップ、終了、報告を使ってください。サービスは保証なしの現状有姿で提供されます。",
+    close: "閉じる", rateThanks: "フィードバックありがとうございます。",
+    statDuration: "時間", statCountry: "国", statLanguage: "言語",
+    addFriend: "＋ 友達として追加", friendAdded: "✓ 友達に追加しました",
+    accept: "応答", decline: "拒否",
+    inviteCalling: "{code} から電話がかかっています…",
+    friendOffline: "友達は今オンラインではありません。電話を受けるにはYAPを開いている必要があります。",
+    friendBusy: "友達は今話し中です。少ししてから再試行してください。",
+    friendDeclined: "友達が通話を拒否しました。",
+    linkCopied: "リンクをコピーしました: ",
+    noFriends: "まだ友達がいません。1分以上話して追加しましょう。",
+    callBtn: "電話", remove: "削除", callingFriend: "友達に電話しています…",
+    you: "あなた", endedTitle: "通話終了",
+    endedSub: "話してくれてありがとう。次の相手に会う準備はいいですか？",
+    interests: { music: "🎵 音楽", gaming: "🎮 ゲーム", movies: "🎬 映画", sports: "⚽ スポーツ", tech: "💻 テクノロジー", travel: "✈️ 旅行", food: "🍜 食べ物", books: "📚 本", crypto: "🪙 暗号資産", life: "💬 日常" },
   },
   ko: {
     online: '온라인', eyebrow: '두 명의 낯선 사람. 하나의 목소리. 신원 없음.',
@@ -229,6 +322,37 @@ const I18N = {
     faq5a: "지금 온라인인 무작위 낯선 사람입니다. 먼저 언어와 지역으로 찾고, 오래 기다리지 않도록 검색을 넓힙니다.",
     faq6q: "무례한 사람이 있으면요?",
     faq6a: "건너뛰기나 종료로 즉시 나가거나 신고하세요. 반복 위반자는 제한됩니다. YAP은 성인(18+) 전용이며 개인정보를 공유하지 마세요.",
+    footerAbout: "YAP은 실제 낯선 사람과 이야기하는 무료 익명 음성 채팅입니다. 계정 없음, 프로필 없음, 녹음 없음. 그냥 이야기하세요.",
+    shareYAP: "YAP 공유", termsOfUse: "이용약관",
+    pickNote: "같은 것을 좋아하는 낯선 사람과 매칭해 드릴게요. 최대 다섯 개까지 고르세요.",
+    dark: "🌙 다크", light: "☀️ 라이트", soundOn: "🔔 켜짐", soundOff: "🔕 꺼짐",
+    yourCode: "내 코드:", copy: "복사", add: "추가",
+    friendCodePlaceholder: "친구 코드, 예: YAP-8K2P",
+    friendsNote: "누군가와 1분 넘게 이야기하면 서로 친구로 추가할 수 있고, 상대가 YAP을 열어 둘 때 언제든 다시 전화할 수 있어요. 코드와 친구 목록은 이 브라우저에만 저장됩니다.",
+    reportTitle: "이 낯선 사람을 신고할까요?",
+    reportBody: "통화가 종료됩니다. 녹음이나 기록은 저장하지 않으며, 신고는 반복적인 악용을 제한하는 데만 사용됩니다.",
+    reasonHarassment: "괴롭힘 / 폭언", reasonSpam: "스팸 / 사기",
+    reasonSexual: "원치 않는 성적 콘텐츠", reasonOther: "기타",
+    keepTalking: "계속 이야기하기",
+    privacyTitle: "개인정보, 솔직하게",
+    privacyP1: "YAP은 이름, 이메일, 전화번호, 프로필을 묻지 않습니다. 통화는 녹음되지 않고, 통화 중 채팅도 저장되지 않으며, 통화 기록도 없습니다. 세션 데이터는 연결 중에만 서버 메모리에 존재하고 통화가 끝나면 삭제됩니다.",
+    privacyP2: "친구 기능은 선택 사항입니다. 친구 코드와 친구 목록은 본인 브라우저에만 저장됩니다. 코드는 1분 넘게 이야기한 뒤에만 상대에게 공유되며, 서버는 YAP을 열어 둔 동안에만 메모리에 보관해 친구가 다시 전화할 수 있게 합니다. 코드를 아는 사람은 YAP이 열려 있는 동안 전화를 시도할 수 있으며, 언제든 거절할 수 있습니다.",
+    privacyP3: "상대에게 보이는 국가 국기와 언어는 직접 고른 것입니다. 정확한 위치를 감지하거나 공유하지 않습니다. 그래도 흔적이 전혀 없는 것은 아닙니다. 다른 사이트처럼 호스팅 제공자, 사용 중인 네트워크, TURN 릴레이는 IP 주소와 연결 메타데이터를 처리할 수 있습니다. 직접 연결(피어 투 피어)인 경우 상대 기기에서 IP 주소가 보일 수 있습니다. 수집은 최소화하며 데이터를 절대 판매하지 않습니다.",
+    termsBody: "YAP은 성인(18+) 전용입니다. 낯선 사람과 무작위로 매칭되며, 상대의 발언을 통제할 수 없습니다. 개인정보를 공유하지 마세요. 괴롭힘, 협박, 스팸, 사기, 불법 콘텐츠는 금지되며 서비스 이용이 차단될 수 있습니다. 필요할 때 건너뛰기, 종료, 신고를 사용하세요. 서비스는 보증 없이 있는 그대로 제공됩니다.",
+    close: "닫기", rateThanks: "피드백 감사합니다.",
+    statDuration: "시간", statCountry: "국가", statLanguage: "언어",
+    addFriend: "＋ 친구로 추가", friendAdded: "✓ 친구 추가됨",
+    accept: "받기", decline: "거절",
+    inviteCalling: "{code}님이 전화 중이에요…",
+    friendOffline: "친구가 지금 온라인이 아니에요. 전화를 받으려면 YAP을 열어 두어야 해요.",
+    friendBusy: "친구가 지금 통화 중이에요. 잠시 후 다시 시도하세요.",
+    friendDeclined: "친구가 전화를 거절했어요.",
+    linkCopied: "링크가 복사됐어요: ",
+    noFriends: "아직 친구가 없어요. 1분 넘게 이야기해서 추가해 보세요.",
+    callBtn: "전화", remove: "삭제", callingFriend: "친구에게 전화 중…",
+    you: "나", endedTitle: "통화 종료",
+    endedSub: "이야기해 줘서 고마워요. 새로운 사람을 만날 준비됐나요?",
+    interests: { music: "🎵 음악", gaming: "🎮 게임", movies: "🎬 영화", sports: "⚽ 스포츠", tech: "💻 기술", travel: "✈️ 여행", food: "🍜 음식", books: "📚 책", crypto: "🪙 크립토", life: "💬 일상" },
   },
 };
 
@@ -285,6 +409,12 @@ function applyI18n() {
     opt.textContent = t('regions')[opt.value] || opt.value;
   });
   populateCountries();
+  document.querySelectorAll('#interestChips .chip, #interestChipsHome .chip').forEach((c) => {
+    const label = t('interests')[c.dataset.value];
+    if (label) c.textContent = label;
+  });
+  try { renderFriends(); } catch (_) { /* friends UI not built yet */ }
+  try { updateInterestsEntry(); } catch (_) { /* entry not built yet */ }
   updateMuteUI();
   if (state === 'in-call') $('callHint').textContent = t('hint');
   renderChatEmpty();
@@ -418,12 +548,12 @@ function connectSocket() {
   socket.on('connect', () => socket.emit('register_code', { code: myFriendCode() }));
   socket.on('partner_code', ({ code }) => { partnerCode = code; });
   socket.on('friend_invite', ({ from }) => {
-    document.getElementById('inviteText').textContent = from + ' is calling you…';
+    document.getElementById('inviteText').textContent = t('inviteCalling').replace('{code}', from);
     document.getElementById('inviteBox').hidden = false;
   });
-  socket.on('friend_offline', () => { alert('Your friend is not online right now. They need YAP open to receive your call.'); show('home'); });
-  socket.on('friend_busy', () => { alert('Your friend is busy right now. Try again in a bit.'); show('home'); });
-  socket.on('friend_declined', () => { alert('Your friend declined the call.'); show('home'); });
+  socket.on('friend_offline', () => { alert(t('friendOffline')); show('home'); });
+  socket.on('friend_busy', () => { alert(t('friendBusy')); show('home'); });
+  socket.on('friend_declined', () => { alert(t('friendDeclined')); show('home'); });
   socket.on('typing', () => {
     const note = document.getElementById('typingNote');
     if (!note) return; note.hidden = false;
@@ -659,6 +789,8 @@ $('btnSkip').addEventListener('click', () => {
 });
 $('btnEnd').addEventListener('click', () => {
   socket.emit('end_call');
+  $('endedTitle').textContent = t('endedTitle');
+  $('endedSub').textContent = t('endedSub');
   $('endedDuration').textContent = $('callTimer').textContent;
   $('endedCountry').textContent = $('partnerCountry').textContent;
   $('endedLanguage').textContent = $('partnerLanguage').textContent || '—';
@@ -795,7 +927,7 @@ document.getElementById('btnShare')?.addEventListener('click', async () => {
   const data = { title: 'YAP — Talk to a Stranger', text: 'Two strangers. One voice. No identity. Just talk.',
     url: 'https://yap-i3gd.onrender.com' };
   try { if (navigator.share) await navigator.share(data);
-    else { await navigator.clipboard.writeText(data.url); alert('Link copied: ' + data.url); } } catch (_) {}
+    else { await navigator.clipboard.writeText(data.url); alert(t('linkCopied') + data.url); } } catch (_) {}
 });
 
 // --- Theme, sound, friends --------------------------------------------------
@@ -854,19 +986,20 @@ function saveFriend(code) {
 function renderFriends() {
   const box = document.getElementById('friendsList'); if (!box) return;
   const list = friendList();
-  box.innerHTML = list.length ? '' : '<p class="prefs-note">No friends yet. Talk for over a minute to add one.</p>';
+  box.innerHTML = list.length ? '' : '<p class="prefs-note"></p>';
+  if (!list.length) box.querySelector('.prefs-note').textContent = t('noFriends');
   list.forEach((code) => {
     const row = document.createElement('div'); row.className = 'friend-row';
     row.innerHTML = `<span>🧑 ${code}</span>`;
-    const call = document.createElement('button'); call.className = 'btn-send'; call.textContent = 'Call';
+    const call = document.createElement('button'); call.className = 'btn-send'; call.textContent = t('callBtn');
     call.addEventListener('click', async () => {
       document.getElementById('settingsModal').hidden = true;
       try { await ensureMicAndSocket(); } catch (_) { show('home'); setError(t('micError')); return; }
       socket.emit('call_friend', { code });
       show('finding');
-      document.getElementById('findingScope').textContent = 'Calling your friend…';
+      document.getElementById('findingScope').textContent = t('callingFriend');
     });
-    const del = document.createElement('button'); del.className = 'link'; del.textContent = 'Remove';
+    const del = document.createElement('button'); del.className = 'link'; del.textContent = t('remove');
     del.addEventListener('click', () => {
       localStorage.setItem('yap-friends', JSON.stringify(friendList().filter((c) => c !== code)));
       renderFriends();
@@ -894,7 +1027,7 @@ renderFriends();
 // partner code sharing after 60s together
 let partnerCode = null, callSeconds = 0, codeShared = false;
 document.getElementById('btnAddPartner')?.addEventListener('click', () => {
-  if (partnerCode) { saveFriend(partnerCode); document.getElementById('btnAddPartner').textContent = '✓ Friend added'; }
+  if (partnerCode) { saveFriend(partnerCode); document.getElementById('btnAddPartner').textContent = t('friendAdded'); }
 });
 
 
@@ -917,7 +1050,7 @@ show = function (name) {
     const btn = document.getElementById('btnAddPartner');
     const eligible = partnerCode && callSeconds >= 60;
     btn.hidden = !eligible;
-    btn.textContent = '＋ Add as friend';
+    btn.textContent = t('addFriend');
   }
 };
 if (location.hash === '#settings') document.getElementById('settingsModal').hidden = false;

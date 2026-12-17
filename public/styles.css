@@ -461,3 +461,10 @@ footer{border-top:0;margin-top:70px}
   transform:skewX(-18deg);animation:shine 3.2s var(--ease) infinite}
 .btn-done-fx:hover{transform:translateY(-2px) scale(1.02)}
 .btn-done-fx:active{transform:scale(.97)}
+
+.pick-note{margin:0 0 18px}
+.btn-done{margin-top:26px}
+.skel-line-short{width:min(380px,64%)}
+
+.btn-send{white-space:nowrap}
+.friend-add input{min-width:0}
