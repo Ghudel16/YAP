@@ -3071,6 +3071,8 @@ function updateTimer() {
   callSeconds = s;
   // >= (not ===): a throttled background timer can jump past 60 entirely.
   if (s >= 60 && !codeShared && socket) { codeShared = true; socket.emit('share_code'); }
+  const addBtn = document.getElementById('btnAddPartnerCall');
+  if (addBtn) addBtn.hidden = !(s >= 60 && partnerCode);
   $('callTimer').textContent =
     String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
 }
@@ -3466,3 +3468,12 @@ if (langParam && LANGUAGE_NAMES[langParam]) {
 }
 if (location.hash === '#finding') show('finding');
 if (location.hash === '#call') show('call');
+
+
+document.getElementById('btnAddPartnerCall')?.addEventListener('click', () => {
+  if (partnerCode) {
+    saveFriend(partnerCode);
+    const b = document.getElementById('btnAddPartnerCall');
+    b.textContent = '✓ ' + t('friendAdded'); b.disabled = true;
+  }
+});

@@ -239,6 +239,11 @@ function pairUp(aId, bId) {
   // aId was waiting first, so aId creates the WebRTC offer.
   io.to(aId).emit('matched', { initiator: true, partner: publicPartnerInfo(bId) });
   io.to(bId).emit('matched', { initiator: false, partner: publicPartnerInfo(aId) });
+  // Exchange friend codes up front; the client only reveals "Add as friend"
+  // after 60 seconds of talking, so throttled timers can't lose the code.
+  const aSock = io.sockets.sockets.get(aId), bSock = io.sockets.sockets.get(bId);
+  if (aSock?.data.code) io.to(bId).emit('partner_code', { code: aSock.data.code });
+  if (bSock?.data.code) io.to(aId).emit('partner_code', { code: bSock.data.code });
 }
 
 function matchScore(a, b, now) {

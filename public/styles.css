@@ -509,3 +509,5 @@ body:not([data-screen="home"]) footer{display:none}
   transition:height .12s linear}
 .chat-input-row input{min-width:0}
 .chat-empty{text-align:center;color:var(--ink-subtle);font-size:14.5px;padding:10px 0 2px}
+.add-friend-call{display:block;margin:0 auto 14px;padding:12px 28px;border:1px solid rgba(255,106,0,.55);
+  color:var(--accent);border-radius:var(--r-pill);font-weight:700;animation:screenIn .4s var(--ease) both}
