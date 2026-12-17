@@ -329,7 +329,8 @@ function connectSocket() {
     document.getElementById('inviteText').textContent = from + ' is calling you…';
     document.getElementById('inviteBox').hidden = false;
   });
-  socket.on('friend_offline', () => { alert('Your friend is not online right now.'); show('home'); });
+  socket.on('friend_offline', () => { alert('Your friend is not online right now. They need YAP open to receive your call.'); show('home'); });
+  socket.on('friend_busy', () => { alert('Your friend is busy right now. Try again in a bit.'); show('home'); });
   socket.on('friend_declined', () => { alert('Your friend declined the call.'); show('home'); });
   socket.on('typing', () => {
     const note = document.getElementById('typingNote');
@@ -440,7 +441,7 @@ function onConnected() {
   if (state === 'in-call') return;
   state = 'in-call';
   playConnectSound();
-  partnerCode = null; callSeconds = 0;
+  partnerCode = null; callSeconds = 0; codeShared = false;
   $('callHint').textContent = t('hint');
   callStartedAt = Date.now();
   clearInterval(timerInterval);
@@ -450,7 +451,8 @@ function onConnected() {
 function updateTimer() {
   const s = Math.floor((Date.now() - callStartedAt) / 1000);
   callSeconds = s;
-  if (s === 60 && socket) socket.emit('share_code');
+  // >= (not ===): a throttled background timer can jump past 60 entirely.
+  if (s >= 60 && !codeShared && socket) { codeShared = true; socket.emit('share_code'); }
   $('callTimer').textContent =
     String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
 }
@@ -762,7 +764,7 @@ function renderFriends() {
     const call = document.createElement('button'); call.className = 'btn-send'; call.textContent = 'Call';
     call.addEventListener('click', async () => {
       document.getElementById('settingsModal').hidden = true;
-      await ensureMicAndSocket();
+      try { await ensureMicAndSocket(); } catch (_) { show('home'); setError(t('micError')); return; }
       socket.emit('call_friend', { code });
       show('finding');
       document.getElementById('findingScope').textContent = 'Calling your friend…';
@@ -793,7 +795,7 @@ document.getElementById('btnAddFriend')?.addEventListener('click', () => {
 });
 renderFriends();
 // partner code sharing after 60s together
-let partnerCode = null, callSeconds = 0;
+let partnerCode = null, callSeconds = 0, codeShared = false;
 document.getElementById('btnAddPartner')?.addEventListener('click', () => {
   if (partnerCode) { saveFriend(partnerCode); document.getElementById('btnAddPartner').textContent = '✓ Friend added'; }
 });
@@ -801,7 +803,10 @@ document.getElementById('btnAddPartner')?.addEventListener('click', () => {
 
 document.getElementById('inviteAccept')?.addEventListener('click', async () => {
   document.getElementById('inviteBox').hidden = true;
-  await ensureMicAndSocket();
+  try { await ensureMicAndSocket(); } catch (_) {
+    if (socket) socket.emit('friend_decline');
+    show('home'); setError(t('micError')); return;
+  }
   socket.emit('friend_accept');
 });
 document.getElementById('inviteDecline')?.addEventListener('click', () => {

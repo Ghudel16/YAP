@@ -68,7 +68,7 @@
         <details><summary>Is YAP free?</summary><p>Yes. Basic calls are free and will never require holding any token.</p></details>
         <details><summary>Do I need an account?</summary><p>No. No sign-up, no email, no phone number, no profile. Open the site and start talking.</p></details>
         <details><summary>Are calls recorded?</summary><p>No. Calls are not recorded, chat is not stored, and there is no call history. Session data lives only in server memory while you are connected.</p></details>
-        <details><summary>What does the other person see?</summary><p>Only the country flag and language you picked in Settings — never your name or exact location. Like any website, hosting and network providers can process IP addresses and connection metadata; our Privacy Policy explains this honestly.</p></details>
+        <details><summary>What does the other person see?</summary><p>Only the country flag, language, and interests you picked in Settings — never your name or exact location. If you talk for over a minute, your optional friend code is shared so you can add each other. Like any website, hosting and network providers can process IP addresses and connection metadata; our Privacy Policy explains this honestly.</p></details>
         <details><summary>Who will I be matched with?</summary><p>A random stranger who is online right now. We first look for your language and region, then widen the search so you are not waiting forever.</p></details>
         <details><summary>What if someone is rude or inappropriate?</summary><p>Tap Skip or End Call to leave instantly, or Report them — repeat offenders get limited. YAP is for adults (18+) only, and you should never share personal information.</p></details>
       </div>
@@ -242,7 +242,7 @@
         <div class="friend-add"><input id="friendCodeInput" placeholder="Friend code, e.g. YAP-8K2P" maxlength="12">
           <button type="button" class="btn-send" id="btnAddFriend">Add</button></div>
         <div id="friendsList" class="friends-list"></div>
-        <p class="prefs-note">Talk with someone for over a minute and you can add each other as friends, then call back anytime.</p>
+        <p class="prefs-note">Talk with someone for over a minute and you can add each other as friends, then call back whenever they have YAP open. Your code and friend list stay in this browser only.</p>
       </div>
       <p class="prefs-note" data-i18n="prefsNote">Your partner only sees your country flag and language — never your exact location.</p>
       <button class="btn-primary btn-done" data-close>Done</button>
@@ -269,6 +269,7 @@
     <div class="modal" role="dialog" aria-modal="true">
       <h3>Privacy, honestly</h3>
       <p>YAP does not ask for your name, email, phone number, or profile. Calls are not recorded, in-call chat is not stored, and there is no call history. Session data exists only in server memory while you are connected and is deleted when the call ends.</p>
+      <p>Friends are optional: your friend code and friend list are stored only in your own browser. Your code is shared with the other person only after you have talked for over a minute, and the server keeps it in memory only while you have YAP open so a friend can call you back. Anyone who knows your code can try to call you while YAP is open — you can always decline.</p>
       <p>The country flag and language your partner sees are the ones you picked yourself — we do not detect or share your precise location. That said, you do not leave no trace at all: our hosting provider, your network, and any TURN relay we use can process IP addresses and connection metadata, as with any website. If a call connects directly (peer-to-peer), the other person's device can see your IP address. We minimize what we collect and never sell data.</p>
       <button class="btn-ghost" data-close>Close</button>
     </div>

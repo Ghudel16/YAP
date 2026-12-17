@@ -142,7 +142,8 @@ const lastPartnerOf = new Map(); // socket id -> { id, at } (avoid instant remat
 const joinTimes = new Map(); // socket id -> timestamps of recent queue joins
 const prefsOf = new Map(); // socket id -> { language, region, country, countryRegion, joinedAt }
 const chatTimes = new Map();
-const codeOf = new Map(); // friend code -> socket id // socket id -> timestamps of recent chat messages
+const codeOf = new Map(); // friend code -> socket id (only while that socket is connected)
+const inviteTimes = new Map(); // socket id -> timestamps of recent friend invites
 
 // Preferences are self-declared by the user (never derived from IP location):
 // the country/language a partner sees is exactly what the user picked, and
@@ -362,7 +363,15 @@ io.on('connection', (socket) => {
 
   socket.on('register_code', (data) => {
     const code = data && typeof data.code === 'string' ? data.code.toUpperCase().slice(0, 12) : '';
-    if (/^YAP-[A-Z0-9]{4}$/.test(code)) { codeOf.set(code, socket.id); socket.data.code = code; }
+    if (!/^YAP-[A-Z0-9]{4}$/.test(code)) return;
+    // A code already held by another live socket cannot be taken over.
+    const holder = codeOf.get(code);
+    if (holder && holder !== socket.id && io.sockets.sockets.has(holder)) return;
+    if (socket.data.code && socket.data.code !== code && codeOf.get(socket.data.code) === socket.id) {
+      codeOf.delete(socket.data.code);
+    }
+    codeOf.set(code, socket.id);
+    socket.data.code = code;
   });
   socket.on('call_friend', (data) => {
     const code = data && typeof data.code === 'string' ? data.code.toUpperCase() : '';
@@ -370,6 +379,19 @@ io.on('connection', (socket) => {
     if (!targetId || targetId === socket.id || partnerOf.has(socket.id)) {
       socket.emit('friend_offline', { code }); return;
     }
+    // Anti-spam: at most 6 friend invites per minute per connection, and
+    // never stack a second invite on someone who already has one pending
+    // or is mid-call.
+    const now = Date.now();
+    const times = (inviteTimes.get(socket.id) || []).filter((t) => now - t < 60000);
+    if (times.length >= 6) { socket.emit('friend_busy', { code }); return; }
+    const alreadyInvited = [...io.sockets.sockets.values()]
+      .some((s) => s.data.pendingFriend === targetId);
+    if (partnerOf.has(targetId) || alreadyInvited) {
+      socket.emit('friend_busy', { code }); return;
+    }
+    times.push(now);
+    inviteTimes.set(socket.id, times);
     io.to(targetId).emit('friend_invite', { from: socket.data.code || 'A friend' });
     socket.data.pendingFriend = targetId;
   });
@@ -444,6 +466,7 @@ io.on('connection', (socket) => {
     removeFromQueue(socket.id);
     joinTimes.delete(socket.id);
     chatTimes.delete(socket.id);
+    inviteTimes.delete(socket.id);
     prefsOf.delete(socket.id);
     lastPartnerOf.delete(socket.id);
     broadcastOnline();

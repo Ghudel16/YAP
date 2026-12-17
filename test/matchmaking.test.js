@@ -49,8 +49,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const aInfo = await aMatched;
   const cInfo = await cMatched;
   assert.strictEqual(aInfo.initiator, true);
-  assert.deepStrictEqual(aInfo.partner, { country: 'MY', language: 'id' });
-  assert.deepStrictEqual(cInfo.partner, { country: 'ID', language: 'id' });
+  assert.deepStrictEqual(aInfo.partner, { country: 'MY', language: 'id', interests: [] });
+  assert.deepStrictEqual(cInfo.partner, { country: 'ID', language: 'id', interests: [] });
   console.log('✓ matching + partner country/language info works');
 
   // Signaling relay A -> C
@@ -86,6 +86,34 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   a.emit('end_call');
   await dLeft;
   console.log('✓ end call works');
+
+  // Friends: E and F register codes, a third socket cannot steal E's code,
+  // F invites E, E accepts, and they are paired directly.
+  const e = clientIo(url);
+  const f = clientIo(url);
+  const g = clientIo(url);
+  await Promise.all([e, f, g].map((s) => once(s, 'connect')));
+  e.emit('register_code', { code: 'YAP-AAAA' });
+  f.emit('register_code', { code: 'YAP-BBBB' });
+  await sleep(100);
+  g.emit('register_code', { code: 'YAP-AAAA' }); // hijack attempt, must be ignored
+  await sleep(100);
+  const eInvite = once(e, 'friend_invite');
+  let gInvited = false;
+  g.once('friend_invite', () => { gInvited = true; });
+  f.emit('call_friend', { code: 'YAP-AAAA' });
+  assert.strictEqual((await eInvite).from, 'YAP-BBBB');
+  assert.strictEqual(gInvited, false, 'invite must go to the real code holder');
+  // A second invite while one is pending gets friend_busy, not a stacked popup.
+  const gBusy = once(g, 'friend_busy');
+  g.emit('call_friend', { code: 'YAP-AAAA' });
+  await gBusy;
+  const eMatched = once(e, 'matched');
+  const fMatched = once(f, 'matched');
+  e.emit('friend_accept');
+  await Promise.all([eMatched, fMatched]);
+  console.log('✓ friend invite + accept + code-hijack guard works');
+  [e, f, g].forEach((s) => s.disconnect());
 
   [a, b, c, d].forEach((s) => s.disconnect());
   server.close();
