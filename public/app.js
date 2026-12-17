@@ -3477,3 +3477,53 @@ document.getElementById('btnAddPartnerCall')?.addEventListener('click', () => {
     b.textContent = '✓ ' + t('friendAdded'); b.disabled = true;
   }
 });
+
+// --- Animated 3D background: rotating particle globe ------------------------
+(function bg3d() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const canvas = document.createElement('canvas');
+  canvas.id = 'bg3d'; canvas.setAttribute('aria-hidden', 'true');
+  document.body.prepend(canvas);
+  const ctx = canvas.getContext('2d');
+  let W, H, cx, cy, R;
+  function resize() {
+    W = canvas.width = innerWidth; H = canvas.height = innerHeight;
+    cx = W / 2; cy = H * 0.42; R = Math.min(W, H) * 0.42;
+  }
+  resize(); addEventListener('resize', resize);
+  const N = 420, pts = [];
+  for (let i = 0; i < N; i++) {
+    const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), th = i * 2.399963;
+    pts.push([Math.cos(th) * r, y, Math.sin(th) * r]);
+  }
+  let angle = 0, mx = 0, my = 0;
+  addEventListener('pointermove', (e) => {
+    mx = (e.clientX / innerWidth - 0.5) * 0.6;
+    my = (e.clientY / innerHeight - 0.5) * 0.4;
+  });
+  (function frame() {
+    requestAnimationFrame(frame);
+    if (document.hidden) return;
+    angle += 0.0022;
+    const tilt = 0.42 + my, ca = Math.cos(angle + mx), sa = Math.sin(angle + mx);
+    const ct = Math.cos(tilt), st = Math.sin(tilt);
+    ctx.clearRect(0, 0, W, H);
+    const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.5);
+    glow.addColorStop(0, 'rgba(255,106,0,0.13)');
+    glow.addColorStop(1, 'rgba(255,106,0,0)');
+    ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+    for (const [x, y, z] of pts) {
+      const x1 = x * ca + z * sa, z1 = -x * sa + z * ca;
+      const y2 = y * ct - z1 * st, z2 = y * st + z1 * ct;
+      const scale = 1 / (1.6 - z2 * 0.55);
+      const px = cx + x1 * R * scale, py = cy + y2 * R * scale;
+      const depth = (z2 + 1) / 2;
+      ctx.beginPath();
+      ctx.arc(px, py, 0.6 + depth * 1.9, 0, 6.283);
+      ctx.fillStyle = `rgba(255,${120 + depth * 60 | 0},30,${0.08 + depth * 0.55})`;
+      ctx.fill();
+    }
+    ctx.beginPath(); ctx.arc(cx, cy, R * 0.98, 0, 6.283);
+    ctx.strokeStyle = 'rgba(255,106,0,0.10)'; ctx.lineWidth = 1; ctx.stroke();
+  })();
+})();
