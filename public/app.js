@@ -3465,3 +3465,4 @@ if (langParam && LANGUAGE_NAMES[langParam]) {
   document.getElementById('prefLanguage').dispatchEvent(new Event('change'));
 }
 if (location.hash === '#finding') show('finding');
+if (location.hash === '#call') show('call');
