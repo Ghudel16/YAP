@@ -544,13 +544,13 @@ applyI18n();
 function updatePrefSummary() {
   const lang = $('prefLanguage').selectedOptions[0]?.textContent || '';
   const region = $('prefRegion').selectedOptions[0]?.textContent || '';
-  $('prefSummary').textContent = '✨ Pick your interests';
+  updateInterestsEntry();
 }
 ['prefLanguage', 'prefRegion', 'prefCountry'].forEach((id) =>
   $(id).addEventListener('change', updatePrefSummary));
 updatePrefSummary();
 $('btnSettings').addEventListener('click', () => { $('settingsModal').hidden = false; });
-$('prefSummary').addEventListener('click', () => { $('settingsModal').hidden = false; });
+$('prefSummary').addEventListener('click', () => { $('interestsModal').hidden = false; });
 $('btnStart').addEventListener('click', startTalking);
 $('btnCancel').addEventListener('click', () => { socket.emit('leave_queue'); goHome(''); });
 $('btnMute').addEventListener('click', () => {
@@ -668,17 +668,22 @@ const INTEREST_LIST = [['music','🎵 Music'],['gaming','🎮 Gaming'],['movies'
   ['sports','⚽ Sports'],['tech','💻 Tech'],['travel','✈️ Travel'],['food','🍜 Food'],
   ['books','📚 Books'],['crypto','🪙 Crypto'],['life','💬 Life']];
 (function buildInterests() {
-  const box = document.getElementById('interestChips');
-  if (!box) return;
+  const boxes = [document.getElementById('interestChips'), document.getElementById('interestChipsHome')].filter(Boolean);
+  if (!boxes.length) return;
   let saved = [];
   try { saved = JSON.parse(localStorage.getItem('yap-prefs'))?.interests || []; } catch (_) {}
-  INTEREST_LIST.forEach(([value, label]) => {
+  INTEREST_LIST.forEach(([value, label]) => boxes.forEach((box) => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'chip' + (saved.includes(value) ? ' on' : '');
     b.dataset.value = value; b.textContent = label;
-    b.addEventListener('click', () => { b.classList.toggle('on'); savePrefs(); });
+    b.addEventListener('click', () => {
+      const on = !b.classList.contains('on');
+      document.querySelectorAll(`#interestChips .chip[data-value="${value}"], #interestChipsHome .chip[data-value="${value}"]`)
+        .forEach((x) => x.classList.toggle('on', on));
+      savePrefs(); updateInterestsEntry();
+    });
     box.appendChild(b);
-  });
+  }));
 })();
 let typingSentAt = 0;
 document.getElementById('chatInput')?.addEventListener('input', () => {
@@ -824,3 +829,12 @@ show = function (name) {
   }
 };
 if (location.hash === '#settings') document.getElementById('settingsModal').hidden = false;
+if (location.hash === '#interests') document.getElementById('interestsModal').hidden = false;
+
+
+function updateInterestsEntry() {
+  const picked = [...document.querySelectorAll('#interestChipsHome .chip.on')].map((c) => c.textContent);
+  document.getElementById('prefSummary').textContent =
+    picked.length ? '✨ ' + picked.join(' · ') : '✨ Pick your interests';
+}
+updateInterestsEntry();
