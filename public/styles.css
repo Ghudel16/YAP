@@ -278,3 +278,27 @@ footer{border-top:1px solid var(--hairline);margin-top:80px}
     transition-duration:.01ms!important;scroll-behavior:auto!important}
   .faq details,.reveal{opacity:1;transform:none}
 }
+
+/* De-boxed pass: no card grids, hairline rules and type carry the page */
+.feature,.steps li,.faq details,.ended-stats div,.chat{
+  background:transparent;border:0;border-radius:0;box-shadow:none}
+.features{gap:0}
+.feature{padding:28px 4px;border-top:1px solid var(--hairline)}
+.feature:hover{transform:none;border-color:var(--hairline)}
+.feature-icon{background:transparent;border:0;width:auto;height:auto;display:block;margin-bottom:14px}
+.steps{gap:0}
+.steps li{padding:28px 4px;border-top:1px solid var(--hairline)}
+.faq{gap:0;max-width:860px}
+.faq details{border-top:1px solid var(--hairline)}
+.faq details:last-child{border-bottom:1px solid var(--hairline)}
+.faq details:hover,.faq details[open]{background:transparent;border-color:var(--hairline)}
+.faq summary{padding:24px 4px;font-size:19px}
+.faq details p{padding:0 4px 26px}
+.call-mock{background:transparent;border:0;box-shadow:none;padding:8px 0}
+.bubble.them{background:transparent;border:1px solid var(--hairline)}
+.mock-controls span{background:transparent}
+.principles li{background:transparent}
+.pref-summary{background:transparent}
+.ended-stats div{padding:10px 22px}
+.chat{padding:8px 0}
+section.block{border-top:0}
