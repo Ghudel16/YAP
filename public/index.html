@@ -63,14 +63,14 @@
       
       <p id="homeError" class="error" role="alert"></p>
 
-      <section class="block"><h2 class="section-title reveal" id="faq">Questions, answered</h2>
+      <section class="block"><h2 class="section-title reveal" id="faq" data-i18n="faqTitle">Questions, answered</h2>
       <div class="faq">
-        <details><summary>Is YAP free?</summary><p>Yes. Basic calls are free and will never require holding any token.</p></details>
-        <details><summary>Do I need an account?</summary><p>No. No sign-up, no email, no phone number, no profile. Open the site and start talking.</p></details>
-        <details><summary>Are calls recorded?</summary><p>No. Calls are not recorded, chat is not stored, and there is no call history. Session data lives only in server memory while you are connected.</p></details>
-        <details><summary>What does the other person see?</summary><p>Only the country flag, language, and interests you picked in Settings — never your name or exact location. If you talk for over a minute, your optional friend code is shared so you can add each other. Like any website, hosting and network providers can process IP addresses and connection metadata; our Privacy Policy explains this honestly.</p></details>
-        <details><summary>Who will I be matched with?</summary><p>A random stranger who is online right now. We first look for your language and region, then widen the search so you are not waiting forever.</p></details>
-        <details><summary>What if someone is rude or inappropriate?</summary><p>Tap Skip or End Call to leave instantly, or Report them — repeat offenders get limited. YAP is for adults (18+) only, and you should never share personal information.</p></details>
+        <details><summary data-i18n="faq1q">Is YAP free?</summary><p data-i18n="faq1a">Yes. Basic calls are free and will never require holding any token.</p></details>
+        <details><summary data-i18n="faq2q">Do I need an account?</summary><p data-i18n="faq2a">No. No sign-up, no email, no phone number, no profile. Open the site and start talking.</p></details>
+        <details><summary data-i18n="faq3q">Are calls recorded?</summary><p data-i18n="faq3a">No. Calls are not recorded, chat is not stored, and there is no call history. Session data lives only in server memory while you are connected.</p></details>
+        <details><summary data-i18n="faq4q">What does the other person see?</summary><p data-i18n="faq4a">Only the country flag, language, and interests you picked in Settings — never your name or exact location. If you talk for over a minute, your optional friend code is shared so you can add each other. Like any website, hosting and network providers can process IP addresses and connection metadata; our Privacy Policy explains this honestly.</p></details>
+        <details><summary data-i18n="faq5q">Who will I be matched with?</summary><p data-i18n="faq5a">A random stranger who is online right now. We first look for your language and region, then widen the search so you are not waiting forever.</p></details>
+        <details><summary data-i18n="faq6q">What if someone is rude or inappropriate?</summary><p data-i18n="faq6a">Tap Skip or End Call to leave instantly, or Report them — repeat offenders get limited. YAP is for adults (18+) only, and you should never share personal information.</p></details>
       </div>
     </section>
 
@@ -143,7 +143,7 @@
       <h2 class="status-title" id="endedTitle">Call Ended</h2>
       <p class="sub" id="endedSub">Thanks for chatting. Ready to meet someone new?</p>
       <div class="rate" id="rateBox">
-        <p>How was that call?</p>
+        <p data-i18n="rateQ">How was that call?</p>
         <div class="rate-btns">
           <button type="button" class="rate-btn" id="rateUp" aria-label="Good call">👍</button>
           <button type="button" class="rate-btn" id="rateDown" aria-label="Bad call">👎</button>
@@ -156,8 +156,8 @@
         <div><b id="endedLanguage">—</b><span>Language</span></div>
       </div>
       <button id="btnAddPartner" class="btn-ghost" hidden>＋ Add as friend</button>
-      <button id="btnAgain" class="btn-primary">FIND ANOTHER STRANGER</button>
-      <button id="btnHome" class="btn-ghost">Back to home</button>
+      <button id="btnAgain" class="btn-primary" data-i18n="findAnother">FIND ANOTHER STRANGER</button>
+      <button id="btnHome" class="btn-ghost" data-i18n="backHome">Back to home</button>
     </section>
   </main>
   <div class="invite" id="inviteBox" hidden>
@@ -167,7 +167,7 @@
   </div>
 
   <footer><div class="footer-center">
-      <p class="footer-tag">YAP · be kind to the person on the other side.</p>
+      <p class="footer-tag" data-i18n="footerTag">YAP · be kind to the person on the other side.</p>
       <p class="footer-about">YAP is a free anonymous voice chat with real strangers.
         No account, no profile, no recording. Just talk.</p>
       <nav class="footer-row">
@@ -184,36 +184,46 @@
   <!-- INTERESTS MODAL -->
   <div class="modal-backdrop" id="interestsModal" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="interestsTitle">
-      <h3 id="interestsTitle">Pick your interests</h3>
+      <h3 id="interestsTitle" data-i18n="pickTitle">Pick your interests</h3>
       <p class="prefs-note" style="margin:0 0 18px">We will try to match you with strangers who like the same things. Pick up to five.</p>
       <div class="chips" id="interestChipsHome"></div>
-      <button class="btn-primary btn-done" data-close style="margin-top:26px">Done</button>
+      <button class="btn-primary btn-done" data-close style="margin-top:26px" data-i18n="done">Done</button>
     </div>
   </div>
 
   <!-- SETTINGS MODAL -->
   <div class="modal-backdrop" id="settingsModal" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
-      <h3 id="settingsTitle">Settings</h3>
+      <h3 id="settingsTitle" data-i18n="settingsTitle">Settings</h3>
       <div class="prefs">
         <label class="pref">
           <span data-i18n="prefLanguage">Language</span>
           <select id="prefLanguage">
-            <option value="id">🇮🇩 Bahasa Indonesia</option>
+            <option value="ar">🇸🇦 Arabic · العربية</option>
+            <option value="bn">🇧🇩 Bengali · বাংলা</option>
+            <option value="zh">🇨🇳 Chinese · 中文</option>
+            <option value="nl">🇳🇱 Dutch · Nederlands</option>
             <option value="en">🇬🇧 English</option>
-            <option value="ja">🇯🇵 日本語</option>
-            <option value="ko">🇰🇷 한국어</option>
-            <option value="zh">🇨🇳 中文</option>
-            <option value="es">🇪🇸 Español</option>
-            <option value="pt">🇵🇹 Português</option>
-            <option value="fr">🇫🇷 Français</option>
-            <option value="de">🇩🇪 Deutsch</option>
-            <option value="ar">🇸🇦 العربية</option>
-            <option value="hi">🇮🇳 हिन्दी</option>
-            <option value="ru">🇷🇺 Русский</option>
-            <option value="th">🇹🇭 ไทย</option>
-            <option value="vi">🇻🇳 Tiếng Việt</option>
             <option value="tl">🇵🇭 Filipino</option>
+            <option value="fr">🇫🇷 French · Français</option>
+            <option value="de">🇩🇪 German · Deutsch</option>
+            <option value="hi">🇮🇳 Hindi · हिन्दी</option>
+            <option value="id">🇮🇩 Indonesian · Bahasa Indonesia</option>
+            <option value="it">🇮🇹 Italian · Italiano</option>
+            <option value="ja">🇯🇵 Japanese · 日本語</option>
+            <option value="ko">🇰🇷 Korean · 한국어</option>
+            <option value="ms">🇲🇾 Malay · Bahasa Melayu</option>
+            <option value="fa">🇮🇷 Persian · فارسی</option>
+            <option value="pl">🇵🇱 Polish · Polski</option>
+            <option value="pt">🇵🇹 Portuguese · Português</option>
+            <option value="ru">🇷🇺 Russian · Русский</option>
+            <option value="es">🇪🇸 Spanish · Español</option>
+            <option value="sw">🇰🇪 Swahili · Kiswahili</option>
+            <option value="th">🇹🇭 Thai · ไทย</option>
+            <option value="tr">🇹🇷 Turkish · Türkçe</option>
+            <option value="uk">🇺🇦 Ukrainian · Українська</option>
+            <option value="ur">🇵🇰 Urdu · اردو</option>
+            <option value="vi">🇻🇳 Vietnamese · Tiếng Việt</option>
           </select>
         </label>
         <label class="pref">
@@ -234,19 +244,19 @@
           <select id="prefCountry"></select>
         </label>
       </div>
-      <div class="pref"><span>Interests — meet people who like the same things</span>
+      <div class="pref"><span data-i18n="interestsLabel">Interests — meet people who like the same things</span>
         <div class="chips" id="interestChips"></div></div>
-      <div class="pref"><span>Appearance</span>
+      <div class="pref"><span data-i18n="appearance">Appearance</span>
         <div class="chips" id="themeChips">
           <button type="button" class="chip" data-theme="dark">🌙 Dark</button>
           <button type="button" class="chip" data-theme="light">☀️ Light</button>
         </div></div>
-      <div class="pref"><span>Sound when connected</span>
+      <div class="pref"><span data-i18n="soundLabel">Sound when connected</span>
         <div class="chips" id="soundChips">
           <button type="button" class="chip" data-sound="on">🔔 On</button>
           <button type="button" class="chip" data-sound="off">🔕 Off</button>
         </div></div>
-      <div class="pref"><span>Friends</span>
+      <div class="pref"><span data-i18n="friendsLabel">Friends</span>
         <p class="friend-code">Your code: <b id="myCode">—</b>
           <button type="button" class="link" id="copyCode">Copy</button></p>
         <div class="friend-add"><input id="friendCodeInput" placeholder="Friend code, e.g. YAP-8K2P" maxlength="12">

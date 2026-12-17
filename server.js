@@ -106,7 +106,8 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  const urlPath = req.url === '/' ? '/index.html' : req.url.split('?')[0];
+  const cleanPath = req.url.split('?')[0];
+  const urlPath = cleanPath === '/' ? '/index.html' : cleanPath;
   const filePath = path.normalize(path.join(PUBLIC_DIR, urlPath));
   if (!filePath.startsWith(PUBLIC_DIR)) {
     res.writeHead(403);
@@ -148,7 +149,7 @@ const inviteTimes = new Map(); // socket id -> timestamps of recent friend invit
 // Preferences are self-declared by the user (never derived from IP location):
 // the country/language a partner sees is exactly what the user picked, and
 // nothing more precise than country level is ever shared.
-const LANGUAGES = ['id', 'en', 'ja', 'ko', 'zh', 'es', 'pt', 'fr', 'de', 'ar', 'hi', 'ru', 'th', 'vi', 'tl'];
+const LANGUAGES = ["ar", "bn", "zh", "nl", "en", "tl", "fr", "de", "hi", "id", "it", "ja", "ko", "ms", "fa", "pl", "pt", "ru", "es", "sw", "th", "tr", "uk", "ur", "vi"];
 const REGIONS = ['global', 'asia', 'europe', 'north-america', 'south-america', 'africa', 'oceania', 'middle-east'];
 const COUNTRY_REGION = {
   ID: 'asia', MY: 'asia', SG: 'asia', TH: 'asia', VN: 'asia', PH: 'asia', JP: 'asia',

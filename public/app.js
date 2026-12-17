@@ -10,11 +10,7 @@ const screens = { home: $('screen-home'), finding: $('screen-finding'), call: $(
 // ---------------------------------------------------------------------------
 // Data: languages, regions, countries (country is self-declared by the user)
 // ---------------------------------------------------------------------------
-const LANGUAGE_NAMES = {
-  id: 'Bahasa Indonesia', en: 'English', ja: '日本語', ko: '한국어', zh: '中文',
-  es: 'Español', pt: 'Português', fr: 'Français', de: 'Deutsch', ar: 'العربية',
-  hi: 'हिन्दी', ru: 'Русский', th: 'ไทย', vi: 'Tiếng Việt', tl: 'Filipino',
-};
+const LANGUAGE_NAMES = { ar: 'Arabic', bn: 'Bengali', zh: 'Chinese', nl: 'Dutch', en: 'English', tl: 'Filipino', fr: 'French', de: 'German', hi: 'Hindi', id: 'Indonesian', it: 'Italian', ja: 'Japanese', ko: 'Korean', ms: 'Malay', fa: 'Persian', pl: 'Polish', pt: 'Portuguese', ru: 'Russian', es: 'Spanish', sw: 'Swahili', th: 'Thai', tr: 'Turkish', uk: 'Ukrainian', ur: 'Urdu', vi: 'Vietnamese' };
 const COUNTRIES = [
   'ID','MY','SG','TH','VN','PH','JP','KR','CN','TW','HK','IN','PK','BD','LK','NP',
   'MM','KH','LA','BN','MN','GB','IE','FR','DE','ES','PT','IT','NL','BE','CH','AT',
@@ -53,6 +49,30 @@ const I18N = {
     disconnected: 'Connection lost. Please try again.',
     reported: 'Thanks for reporting. That call has ended.',
     hiccup: 'Connection hiccup — try Skip if you cannot hear them.',
+    settingsTitle: "Settings",
+    interestsLabel: "Interests — meet people who like the same things",
+    appearance: "Appearance",
+    soundLabel: "Sound when connected",
+    friendsLabel: "Friends",
+    pickTitle: "Pick your interests",
+    footerTag: "YAP · be kind to the person on the other side.",
+    rateQ: "How was that call?",
+    findAnother: "FIND ANOTHER STRANGER",
+    backHome: "Back to home",
+    done: "Done",
+    faqTitle: "Questions, answered",
+    faq1q: "Is YAP free?",
+    faq1a: "Yes. Basic calls are free and will never require holding any token.",
+    faq2q: "Do I need an account?",
+    faq2a: "No. No sign-up, no email, no phone number, no profile. Open the site and start talking.",
+    faq3q: "Are calls recorded?",
+    faq3a: "No. Calls are not recorded, chat is not stored, and there is no call history. Session data lives only in server memory while you are connected.",
+    faq4q: "What does the other person see?",
+    faq4a: "Only the country flag, language, and interests you picked in Settings — never your name or exact location. If you talk for over a minute, your optional friend code is shared so you can add each other. Like any website, hosting and network providers can process IP addresses and connection metadata; our Privacy Policy explains this honestly.",
+    faq5q: "Who will I be matched with?",
+    faq5a: "A random stranger who is online right now. We first look for your language and region, then widen the search so you are not waiting forever.",
+    faq6q: "What if someone is rude or inappropriate?",
+    faq6a: "Tap Skip or End Call to leave instantly, or Report them — repeat offenders get limited. YAP is for adults (18+) only, and you should never share personal information.",
   },
   id: {
     online: 'online', eyebrow: 'Dua orang asing. Satu suara. Tanpa identitas.',
@@ -81,6 +101,30 @@ const I18N = {
     disconnected: 'Koneksi terputus. Coba lagi.',
     reported: 'Terima kasih atas laporannya. Panggilan itu sudah berakhir.',
     hiccup: 'Koneksi tersendat — coba Lewati kalau tidak terdengar.',
+    settingsTitle: "Pengaturan",
+    interestsLabel: "Minat — temui orang yang suka hal yang sama",
+    appearance: "Tampilan",
+    soundLabel: "Bunyi saat terhubung",
+    friendsLabel: "Teman",
+    pickTitle: "Pilih minatmu",
+    footerTag: "YAP · bersikap baiklah kepada orang di seberang sana.",
+    rateQ: "Gimana panggilan tadi?",
+    findAnother: "CARI ORANG ASING LAIN",
+    backHome: "Kembali ke beranda",
+    done: "Selesai",
+    faqTitle: "Pertanyaan, terjawab",
+    faq1q: "Apakah YAP gratis?",
+    faq1a: "Ya. Panggilan dasar gratis dan tidak akan pernah mewajibkan memegang token apa pun.",
+    faq2q: "Apakah perlu akun?",
+    faq2a: "Tidak. Tanpa daftar, tanpa email, tanpa nomor HP, tanpa profil. Buka situsnya dan mulai ngobrol.",
+    faq3q: "Apakah panggilan direkam?",
+    faq3a: "Tidak. Panggilan tidak direkam, chat tidak disimpan, dan tidak ada riwayat panggilan. Data sesi hanya ada di memori server selama kamu terhubung.",
+    faq4q: "Apa yang dilihat lawan bicara?",
+    faq4a: "Hanya bendera negara, bahasa, dan minat yang kamu pilih di Pengaturan — tidak pernah nama atau lokasi persismu. Kalau ngobrol lebih dari semenit, kode teman opsionalmu dibagikan supaya bisa saling menambahkan. Seperti situs apa pun, penyedia hosting dan jaringan dapat memproses alamat IP dan metadata koneksi; Kebijakan Privasi kami menjelaskannya dengan jujur.",
+    faq5q: "Saya akan dipasangkan dengan siapa?",
+    faq5a: "Orang asing acak yang sedang online sekarang. Kami cari dulu bahasa dan wilayahmu, lalu memperluas pencarian supaya kamu tidak menunggu selamanya.",
+    faq6q: "Kalau ada yang kasar atau tidak pantas?",
+    faq6a: "Ketuk Lewati atau Akhiri untuk pergi seketika, atau Laporkan — pelanggar berulang akan dibatasi. YAP hanya untuk dewasa (18+), dan jangan pernah bagikan informasi pribadi.",
   },
   ja: {
     online: 'オンライン', eyebrow: '二人の他人。一つの声。身元なし。',
@@ -109,6 +153,30 @@ const I18N = {
     disconnected: '接続が切れました。再試行してください。',
     reported: '報告ありがとうございました。通話は終了しました。',
     hiccup: '接続が不安定です — 聞こえない場合はスキップしてください。',
+    settingsTitle: "設定",
+    interestsLabel: "興味 — 同じものが好きな人と出会おう",
+    appearance: "外観",
+    soundLabel: "接続時のサウンド",
+    friendsLabel: "友達",
+    pickTitle: "興味を選ぼう",
+    footerTag: "YAP · 向こう側の人に優しくしよう。",
+    rateQ: "通話はどうでしたか？",
+    findAnother: "次の相手を探す",
+    backHome: "ホームに戻る",
+    done: "完了",
+    faqTitle: "よくある質問",
+    faq1q: "YAPは無料ですか？",
+    faq1a: "はい。基本の通話は無料で、トークンの保有が必要になることはありません。",
+    faq2q: "アカウントは必要ですか？",
+    faq2a: "不要です。登録、メール、電話番号、プロフィールなし。サイトを開いて話し始めましょう。",
+    faq3q: "通話は録音されますか？",
+    faq3a: "いいえ。録音されず、チャットも保存されず、履歴もありません。セッションデータは接続中のみサーバーメモリに存在します。",
+    faq4q: "相手には何が見えますか？",
+    faq4a: "設定で選んだ国の旗、言語、興味だけです。名前や正確な場所は見えません。1分以上話すと、任意の友達コードが共有されます。他のサイト同様、ホスティングやネットワーク事業者はIPアドレス等を処理する場合があります。プライバシーポリシーで正直に説明しています。",
+    faq5q: "誰とマッチしますか？",
+    faq5a: "今オンラインのランダムな相手です。まず言語と地域で探し、待ち時間が長くならないよう検索を広げます。",
+    faq6q: "失礼な人がいたら？",
+    faq6a: "スキップか終了ですぐに離れるか、報告してください。繰り返す人は制限されます。YAPは18歳以上専用です。個人情報は共有しないでください。",
   },
   ko: {
     online: '온라인', eyebrow: '두 명의 낯선 사람. 하나의 목소리. 신원 없음.',
@@ -137,6 +205,30 @@ const I18N = {
     disconnected: '연결이 끊겼습니다. 다시 시도하세요.',
     reported: '신고해 주셔서 감사합니다. 통화가 종료되었습니다.',
     hiccup: '연결이 불안정합니다 — 들리지 않으면 건너뛰기를 눌러보세요.',
+    settingsTitle: "설정",
+    interestsLabel: "관심사 — 같은 것을 좋아하는 사람을 만나세요",
+    appearance: "화면 모드",
+    soundLabel: "연결 시 소리",
+    friendsLabel: "친구",
+    pickTitle: "관심사를 선택하세요",
+    footerTag: "YAP · 건너편 사람에게 친절하게 대해주세요.",
+    rateQ: "통화는 어땠나요?",
+    findAnother: "다른 낯선 사람 찾기",
+    backHome: "홈으로 돌아가기",
+    done: "완료",
+    faqTitle: "자주 묻는 질문",
+    faq1q: "YAP은 무료인가요?",
+    faq1a: "네. 기본 통화는 무료이며 토큰 보유가 필요하지 않습니다.",
+    faq2q: "계정이 필요한가요?",
+    faq2a: "아니요. 가입, 이메일, 전화번호, 프로필이 필요 없습니다. 사이트를 열고 바로 대화를 시작하세요.",
+    faq3q: "통화가 녹음되나요?",
+    faq3a: "아니요. 녹음되지 않고, 채팅도 저장되지 않으며, 통화 기록도 없습니다. 세션 데이터는 연결 중에만 서버 메모리에 있습니다.",
+    faq4q: "상대에게 무엇이 보이나요?",
+    faq4a: "설정에서 선택한 국가 국기, 언어, 관심사만 보입니다. 이름이나 정확한 위치는 보이지 않습니다. 1분 넘게 대화하면 선택적 친구 코드가 공유됩니다. 다른 사이트처럼 호스팅·네트워크 제공자는 IP 주소 등을 처리할 수 있으며, 개인정보 처리방침에 솔직히 설명되어 있습니다.",
+    faq5q: "누구와 매칭되나요?",
+    faq5a: "지금 온라인인 무작위 낯선 사람입니다. 먼저 언어와 지역으로 찾고, 오래 기다리지 않도록 검색을 넓힙니다.",
+    faq6q: "무례한 사람이 있으면요?",
+    faq6a: "건너뛰기나 종료로 즉시 나가거나 신고하세요. 반복 위반자는 제한됩니다. YAP은 성인(18+) 전용이며 개인정보를 공유하지 마세요.",
   },
 };
 
@@ -835,6 +927,11 @@ if (location.hash === '#interests') document.getElementById('interestsModal').hi
 function updateInterestsEntry() {
   const picked = [...document.querySelectorAll('#interestChipsHome .chip.on')].map((c) => c.textContent);
   document.getElementById('prefSummary').textContent =
-    picked.length ? '✨ ' + picked.join(' · ') : '✨ Pick your interests';
+    picked.length ? '✨ ' + picked.join(' · ') : '✨ ' + t('pickTitle');
 }
 updateInterestsEntry();
+const langParam = new URLSearchParams(location.search).get('lang');
+if (langParam && LANGUAGE_NAMES[langParam]) {
+  document.getElementById('prefLanguage').value = langParam;
+  document.getElementById('prefLanguage').dispatchEvent(new Event('change'));
+}
