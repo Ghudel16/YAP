@@ -320,3 +320,12 @@ section.block{padding-top:64px}
   .hero-grid{padding:40px 0 48px;gap:36px}
   .call-mock{margin-top:0}
 }
+
+/* Partner-left toast */
+.toast{display:inline-flex;align-items:center;gap:10px;margin:0 auto 8px;
+  padding:12px 22px;border-radius:var(--r-pill);border:1px solid rgba(255,106,0,.45);
+  background:rgba(255,106,0,.08);color:var(--ink);font-size:15px;font-weight:550;
+  opacity:0;transform:translateY(-10px);transition:opacity .4s var(--ease),transform .4s var(--ease)}
+.toast.show{opacity:1;transform:none}
+.toast-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none;
+  animation:pulseDot 1.6s infinite}

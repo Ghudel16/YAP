@@ -366,6 +366,7 @@ function connectSocket() {
     closePeerConnection();
     if (state === 'in-call' || state === 'connecting') {
       startFinding();
+      showLeftToast();
       joinQueue();
     }
   });
@@ -593,3 +594,27 @@ setTimeout(() => document.getElementById('skeleton')?.classList.add('done'), 260
   }, { threshold: 0.12 });
   document.querySelectorAll('.faq details, .reveal').forEach((el) => io.observe(el));
 })();
+
+
+// --- Partner-left notification ---------------------------------------------
+let leftToastTimer = null;
+const LEFT_TEXT = {
+  en: 'Stranger left. Finding someone new…',
+  id: 'Orang asing pergi. Mencari yang baru…',
+  ja: '相手が退出しました。新しい相手を探しています…',
+  ko: '상대방이 나갔어요. 새로운 사람을 찾는 중…',
+};
+function showLeftToast() {
+  const toast = document.getElementById('leftToast');
+  if (!toast) return;
+  document.getElementById('leftToastText').textContent =
+    LEFT_TEXT[document.getElementById('prefLanguage')?.value] || LEFT_TEXT.en;
+  toast.hidden = false;
+  requestAnimationFrame(() => toast.classList.add('show'));
+  clearTimeout(leftToastTimer);
+  leftToastTimer = setTimeout(() => {
+    toast.classList.remove('show');
+    setTimeout(() => { toast.hidden = true; }, 400);
+  }, 3200);
+  try { navigator.vibrate && navigator.vibrate(60); } catch (_) {}
+}
