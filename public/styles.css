@@ -502,3 +502,10 @@ body:not([data-screen="home"]) footer{display:none}
 .chat-messages{max-height:180px;overflow-y:auto}
 .chat-input-row{position:sticky;bottom:12px}
 @media(max-width:420px){.call-avatars{gap:40px}.control{font-size:10.5px;padding:12px 2px}}
+
+/* Audit fix 2026-12-18: waveform bars were <span> but CSS styled <i> (invisible),
+   chat input pushed SEND off-screen, chat-empty had no style */
+.bars span{width:6px;height:16px;border-radius:3px;background:linear-gradient(180deg,#ffb03a,var(--accent));
+  transition:height .12s linear}
+.chat-input-row input{min-width:0}
+.chat-empty{text-align:center;color:var(--ink-subtle);font-size:14.5px;padding:10px 0 2px}
