@@ -527,7 +527,7 @@ footer .footer-links a { color: var(--muted); text-decoration: none; }
 
 /* ===== Taste pass: one system, equal edges, real product UI ===== */
 :root { --wrap: 1120px; --radius: 18px; }
-body { font-family: "Manrope", system-ui, sans-serif; }
+body { font-family: "Funnel Sans", system-ui, sans-serif; }
 main, .topbar, footer { max-width: var(--wrap); margin-left: auto; margin-right: auto; padding-left: 24px; padding-right: 24px; }
 #screen-home { text-align: left; }
 .hero-grid { display: grid; gap: 40px; align-items: center; min-height: calc(100svh - 150px); padding: 24px 0 48px; animation: heroIn .7s ease both; }
@@ -546,7 +546,7 @@ main, .topbar, footer { max-width: var(--wrap); margin-left: auto; margin-right:
   box-shadow: 0 30px 80px rgba(0,0,0,.55), 0 0 60px rgba(255,106,0,.12); }
 .mock-head { display: flex; align-items: center; gap: 10px; font-size: 18px; }
 .mock-head img { width: 34px; height: 34px; border-radius: 50%; }
-.mock-live { margin-left: auto; color: #2ee68c; font-family: "JetBrains Mono", monospace; font-size: 12px; letter-spacing: 1px; }
+.mock-live { margin-left: auto; color: #2ee68c; font-family: "DM Mono", monospace; font-size: 12px; letter-spacing: 1px; }
 .mock-avatars { display: flex; align-items: center; justify-content: space-between; margin: 34px 6px 8px; }
 .mock-wave { display: flex; align-items: center; gap: 5px; height: 56px; }
 .mock-wave i { width: 5px; border-radius: 3px; background: linear-gradient(180deg,#ffb03a,#ff6a00); animation: wavePulse 1.6s ease-in-out infinite; }
@@ -569,3 +569,4 @@ main, .topbar, footer { max-width: var(--wrap); margin-left: auto; margin-right:
 .feature-icon svg { width: 30px; height: 30px; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .section-title { font-size: clamp(28px,4vw,38px); letter-spacing: -0.02em; }
 @media (prefers-reduced-motion: reduce) { .hero-grid, .mock-wave i, .hero-ring { animation: none; } }
+h1, h2, .section-title { font-family: "Funnel Display", system-ui, sans-serif; }
