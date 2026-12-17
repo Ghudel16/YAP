@@ -60,24 +60,7 @@
         <span data-i18n="and">and</span>
         <button type="button" class="link" data-open="privacy" data-i18n="privacy">Privacy Policy</button>.</p>
       </div>
-      <div class="call-mock" aria-hidden="true">
-        <div class="mock-head"><img src="/logo.svg" alt="" /><b>YAP</b><span class="mock-live">● LIVE</span></div>
-        <div class="mock-avatars">
-          <div class="avatar you"><img src="/logo.svg" alt="" /><span>You</span></div>
-          <div class="mock-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          <div class="avatar partner"><span class="avatar-flag">🇺🇸</span><span>United States</span></div>
-        </div>
-        <div class="mock-chat"><span class="bubble them">Hello! 👋</span><span class="bubble me">Hey! Nice to meet you.</span></div>
-        <div class="mock-controls"><span>🎙 Mute</span><span>⏭ Next</span><span class="end">📞 End</span></div>
-      </div>
-      </div>
-
-      <ul class="principles">
-        <li data-i18n="free">Free</li>
-        <li data-i18n="noSignup">No sign-up</li>
-        <li data-i18n="voiceOnly">Voice + chat</li>
-        <li data-i18n="noHistory">No history</li>
-      </ul>
+      
       <p id="homeError" class="error" role="alert"></p>
 
       <section class="block"><h2 class="section-title reveal">Built for one thing: talking</h2><p class="section-sub reveal">No feed, no followers, no profile to polish. Open YAP, press start, and a stranger somewhere is already listening.</p><div class="features">
@@ -154,6 +137,11 @@
         </button>
       </div>
 
+      <div class="reactions" id="reactions">
+        <button type="button" data-emoji="👍">👍</button><button type="button" data-emoji="😂">😂</button>
+        <button type="button" data-emoji="❤️">❤️</button><button type="button" data-emoji="🔥">🔥</button>
+        <button type="button" data-emoji="👏">👏</button>
+      </div>
       <div class="chat">
         <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
         <p class="chat-note" data-i18n="chatNote">Chat disappears when the call ends. Nothing is stored.</p>
@@ -239,6 +227,8 @@
           <select id="prefCountry"></select>
         </label>
       </div>
+      <div class="pref"><span>Interests — meet people who like the same things</span>
+        <div class="chips" id="interestChips"></div></div>
       <p class="prefs-note" data-i18n="prefsNote">Your partner only sees your country flag and language — never your exact location.</p>
       <button class="btn-primary btn-done" data-close>Done</button>
     </div>

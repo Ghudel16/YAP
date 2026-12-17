@@ -163,6 +163,7 @@ function prefs() {
     language: $('prefLanguage').value,
     region: $('prefRegion').value,
     country: $('prefCountry').value,
+    interests: [...document.querySelectorAll('#interestChips .chip.on')].map((c) => c.dataset.value),
   };
 }
 
@@ -322,6 +323,12 @@ function connectSocket() {
   socket = io({ transports: ['websocket', 'polling'] });
 
   socket.on('online_count', (n) => { $('onlineCount').textContent = n; });
+  socket.on('typing', () => {
+    const note = document.getElementById('typingNote');
+    if (!note) return; note.hidden = false;
+    clearTimeout(note._t); note._t = setTimeout(() => { note.hidden = true; }, 2600);
+  });
+  socket.on('reaction', ({ emoji }) => floatReaction(emoji));
 
   socket.on('waiting', () => {
     if (state === 'finding' || state === 'connecting') show('finding');
@@ -640,3 +647,42 @@ document.querySelectorAll('.rate-btn').forEach((b) => b.addEventListener('click'
   b.classList.add('picked');
   document.getElementById('rateThanks').hidden = false;
 }));
+
+
+// --- Interests, typing, reactions, share -----------------------------------
+const INTEREST_LIST = [['music','🎵 Music'],['gaming','🎮 Gaming'],['movies','🎬 Movies'],
+  ['sports','⚽ Sports'],['tech','💻 Tech'],['travel','✈️ Travel'],['food','🍜 Food'],
+  ['books','📚 Books'],['crypto','🪙 Crypto'],['life','💬 Life']];
+(function buildInterests() {
+  const box = document.getElementById('interestChips');
+  if (!box) return;
+  let saved = [];
+  try { saved = JSON.parse(localStorage.getItem('yap-prefs'))?.interests || []; } catch (_) {}
+  INTEREST_LIST.forEach(([value, label]) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip' + (saved.includes(value) ? ' on' : '');
+    b.dataset.value = value; b.textContent = label;
+    b.addEventListener('click', () => { b.classList.toggle('on'); savePrefs(); });
+    box.appendChild(b);
+  });
+})();
+let typingSentAt = 0;
+document.getElementById('chatInput')?.addEventListener('input', () => {
+  const now = Date.now();
+  if (socket && now - typingSentAt > 1800) { typingSentAt = now; socket.emit('typing'); }
+});
+document.querySelectorAll('#reactions button').forEach((b) =>
+  b.addEventListener('click', () => { if (socket) socket.emit('reaction', { emoji: b.dataset.emoji }); floatReaction(b.dataset.emoji); }));
+function floatReaction(emoji) {
+  const el = document.createElement('div');
+  el.className = 'float-reaction'; el.textContent = emoji;
+  el.style.left = (42 + Math.random() * 16) + '%';
+  document.getElementById('screen-call').appendChild(el);
+  setTimeout(() => el.remove(), 2400);
+}
+document.getElementById('btnShare')?.addEventListener('click', async () => {
+  const data = { title: 'YAP — Talk to a Stranger', text: 'Two strangers. One voice. No identity. Just talk.',
+    url: 'https://yap-i3gd.onrender.com' };
+  try { if (navigator.share) await navigator.share(data);
+    else { await navigator.clipboard.writeText(data.url); alert('Link copied: ' + data.url); } } catch (_) {}
+});

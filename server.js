@@ -168,12 +168,17 @@ const COUNTRY_REGION = {
   JO: 'middle-east', LB: 'middle-east', OM: 'middle-east', BH: 'middle-east',
 };
 
+const INTERESTS = ['music','gaming','movies','sports','tech','travel','food','books','crypto','life'];
+
 function sanitizePrefs(data) {
   const d = data && typeof data === 'object' ? data : {};
   const language = LANGUAGES.includes(d.language) ? d.language : 'en';
   const region = REGIONS.includes(d.region) ? d.region : 'global';
   const country = typeof d.country === 'string' && COUNTRY_REGION[d.country] ? d.country : 'ID';
-  return { language, region, country, countryRegion: COUNTRY_REGION[country] };
+  const interests = Array.isArray(d.interests)
+    ? [...new Set(d.interests.filter((i) => INTERESTS.includes(i)))].slice(0, 5)
+    : [];
+  return { language, region, country, countryRegion: COUNTRY_REGION[country], interests };
 }
 
 // Report handling: counts live in memory only, keyed by a salted hash so we
@@ -220,7 +225,7 @@ function publicPartnerInfo(socketId) {
   const p = prefsOf.get(socketId);
   if (!p) return { country: null, language: null };
   // Country + language only. Never city, address, or precise location.
-  return { country: p.country, language: p.language };
+  return { country: p.country, language: p.language, interests: p.interests || [] };
 }
 
 function pairUp(aId, bId) {
@@ -244,9 +249,11 @@ function matchScore(a, b, now) {
     (a.region === 'global' || b.countryRegion === a.region) &&
     (b.region === 'global' || a.countryRegion === b.region);
   const waited = Math.max(now - a.joinedAt, now - b.joinedAt);
-  if (sameLanguage && regionOk) return 3;
-  if (sameLanguage && waited > 8000) return 2;
-  if (waited > 18000) return sameLanguage ? 2 : 1;
+  const shared = (a.interests || []).filter((i) => (b.interests || []).includes(i)).length;
+  const bonus = Math.min(shared, 2) * 0.4;
+  if (sameLanguage && regionOk) return 3 + bonus;
+  if (sameLanguage && waited > 8000) return 2 + bonus;
+  if (waited > 18000) return (sameLanguage ? 2 : 1) + bonus;
   return -1;
 }
 
@@ -262,7 +269,7 @@ function findPartnerFor(socketId, now) {
     const score = matchScore(me, prefsOf.get(id), now);
     if (score < 0) continue;
     if (!best || score > best.score) best = { id, score };
-    if (best.score === 3) break; // queue is oldest-first; first perfect match wins
+    if (best.score >= 3.8) break; // queue is oldest-first; first perfect match wins
   }
   return best;
 }
@@ -339,6 +346,17 @@ io.on('connection', (socket) => {
     times.push(now);
     chatTimes.set(socket.id, times);
     io.to(partnerId).emit('chat', { text });
+  });
+
+  socket.on('typing', () => {
+    const partnerId = partnerOf.get(socket.id);
+    if (partnerId) io.to(partnerId).emit('typing');
+  });
+
+  socket.on('reaction', (data) => {
+    const partnerId = partnerOf.get(socket.id);
+    if (!partnerId || !data || !['👍','😂','❤️','🔥','👏'].includes(data.emoji)) return;
+    io.to(partnerId).emit('reaction', { emoji: data.emoji });
   });
 
   socket.on('skip', () => {

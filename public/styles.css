@@ -340,3 +340,25 @@ body{background-color:#0d0a07}
 .rate-btn:hover{transform:translateY(-3px) scale(1.05);border-color:var(--accent)}
 .rate-btn.picked{background:rgba(255,106,0,.14);border-color:var(--accent);transform:scale(1.08)}
 .rate-thanks{color:var(--green)!important;font-size:14px!important;margin-top:16px!important}
+
+/* Interests chips, reactions, typing */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{padding:9px 16px;border-radius:var(--r-pill);background:transparent;
+  border:1px solid var(--hairline-strong);color:var(--ink-muted);font-size:14px;font-weight:550;
+  transition:all .18s var(--ease)}
+.chip:hover{border-color:var(--accent);color:var(--ink);transform:translateY(-1px)}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.reactions{display:flex;justify-content:center;gap:10px;margin:4px 0 18px}
+.reactions button{width:48px;height:48px;border-radius:50%;font-size:21px;background:transparent;
+  border:1px solid var(--hairline);transition:transform .18s var(--ease),border-color .18s}
+.reactions button:hover{transform:translateY(-3px) scale(1.1);border-color:var(--accent)}
+.typing{color:var(--ink-subtle);font-size:13.5px;text-align:center;margin:0 0 8px;
+  animation:typingPulse 1.2s ease-in-out infinite}
+@keyframes typingPulse{50%{opacity:.45}}
+#screen-call{position:relative}
+.float-reaction{position:absolute;bottom:180px;font-size:40px;pointer-events:none;z-index:5;
+  animation:floatUp 2.4s var(--ease) both}
+@keyframes floatUp{0%{opacity:0;transform:translateY(20px) scale(.6)}
+  18%{opacity:1;transform:translateY(0) scale(1.15)}
+  100%{opacity:0;transform:translateY(-190px) scale(1) rotate(8deg)}}
+.hero-grid{grid-template-columns:1fr;max-width:760px}
