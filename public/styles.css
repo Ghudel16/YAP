@@ -302,3 +302,21 @@ footer{border-top:1px solid var(--hairline);margin-top:80px}
 .ended-stats div{padding:10px 22px}
 .chat{padding:8px 0}
 section.block{border-top:0}
+
+/* Composition fix: kill the empty void, anchor the hero */
+.hero-grid{min-height:0;padding:64px 0 72px;align-items:start;position:relative}
+.hero-grid::before{content:"";position:absolute;inset:-40px -60px auto;height:560px;pointer-events:none;
+  background:
+    radial-gradient(560px 340px at 78% 30%,rgba(255,106,0,.14),transparent 65%),
+    radial-gradient(circle,rgba(247,248,248,.13) 1px,transparent 1.4px);
+  background-size:auto,26px 26px;
+  -webkit-mask-image:radial-gradient(720px 460px at 72% 34%,#000 30%,transparent 78%);
+          mask-image:radial-gradient(720px 460px at 72% 34%,#000 30%,transparent 78%)}
+.hero-copy,.call-mock{position:relative}
+.call-mock{margin-top:44px}
+.principles{margin:0 0 8px;padding-bottom:56px;border-bottom:1px solid var(--hairline)}
+section.block{padding-top:64px}
+@media(max-width:899px){
+  .hero-grid{padding:40px 0 48px;gap:36px}
+  .call-mock{margin-top:0}
+}
