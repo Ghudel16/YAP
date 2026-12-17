@@ -2852,6 +2852,7 @@ let levelRaf = null;
 let rtcConfig = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
 
 function show(name) {
+  document.body.dataset.screen = name;
   Object.entries(screens).forEach(([key, el]) => el.classList.toggle('active', key === name));
 }
 function setError(msg) { $('homeError').textContent = msg || ''; }
@@ -3463,3 +3464,4 @@ if (langParam && LANGUAGE_NAMES[langParam]) {
   document.getElementById('prefLanguage').value = langParam;
   document.getElementById('prefLanguage').dispatchEvent(new Event('change'));
 }
+if (location.hash === '#finding') show('finding');

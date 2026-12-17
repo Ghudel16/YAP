@@ -468,3 +468,5 @@ footer{border-top:0;margin-top:70px}
 
 .btn-send{white-space:nowrap}
 .friend-add input{min-width:0}
+body:not([data-screen="home"]) .block,
+body:not([data-screen="home"]) footer{display:none}
