@@ -167,8 +167,16 @@
     <!-- ENDED -->
     <section id="screen-ended" class="screen">
       <div class="ended-check" aria-hidden="true">✓</div>
-      <h2 class="status-title">Call Ended</h2>
-      <p class="sub">Thanks for chatting! Ready to meet someone new?</p>
+      <h2 class="status-title" id="endedTitle">Call Ended</h2>
+      <p class="sub" id="endedSub">Thanks for chatting. Ready to meet someone new?</p>
+      <div class="rate" id="rateBox">
+        <p>How was that call?</p>
+        <div class="rate-btns">
+          <button type="button" class="rate-btn" id="rateUp" aria-label="Good call">👍</button>
+          <button type="button" class="rate-btn" id="rateDown" aria-label="Bad call">👎</button>
+        </div>
+        <p class="rate-thanks" id="rateThanks" hidden>Thanks for the feedback.</p>
+      </div>
       <div class="ended-stats">
         <div><b id="endedDuration">00:00</b><span>Duration</span></div>
         <div><b id="endedCountry">—</b><span>Country</span></div>

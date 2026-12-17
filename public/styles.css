@@ -329,3 +329,14 @@ section.block{padding-top:64px}
 .toast.show{opacity:1;transform:none}
 .toast-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none;
   animation:pulseDot 1.6s infinite}
+
+/* Warm ground + rating, after the reference the user sent */
+body{background-color:#0d0a07}
+.rate{margin:6px auto 30px}
+.rate p{color:var(--ink-muted);font-size:16px;margin:0 0 16px}
+.rate-btns{display:flex;justify-content:center;gap:16px}
+.rate-btn{width:64px;height:64px;border-radius:50%;font-size:27px;background:transparent;
+  border:1px solid var(--hairline-strong);transition:transform .18s var(--ease),border-color .18s,background .18s}
+.rate-btn:hover{transform:translateY(-3px) scale(1.05);border-color:var(--accent)}
+.rate-btn.picked{background:rgba(255,106,0,.14);border-color:var(--accent);transform:scale(1.08)}
+.rate-thanks{color:var(--green)!important;font-size:14px!important;margin-top:16px!important}

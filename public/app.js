@@ -365,9 +365,15 @@ function connectSocket() {
   socket.on('partner_left', () => {
     closePeerConnection();
     if (state === 'in-call' || state === 'connecting') {
-      startFinding();
-      showLeftToast();
-      joinQueue();
+      $('endedDuration').textContent = $('callTimer').textContent;
+      $('endedCountry').textContent = $('partnerCountry').textContent;
+      $('endedLanguage').textContent = $('partnerLanguage').textContent || '—';
+      $('endedTitle').textContent = LEFT_TITLE[document.getElementById('prefLanguage')?.value] || LEFT_TITLE.en;
+      $('endedSub').textContent = LEFT_SUB[document.getElementById('prefLanguage')?.value] || LEFT_SUB.en;
+      resetRate();
+      state = 'idle'; stopFinding(); clearChat(); stopMic();
+      show('ended');
+      try { navigator.vibrate && navigator.vibrate(60); } catch (_) {}
     }
   });
 
@@ -618,3 +624,19 @@ function showLeftToast() {
   }, 3200);
   try { navigator.vibrate && navigator.vibrate(60); } catch (_) {}
 }
+
+
+const LEFT_TITLE = { en: 'Stranger left the call.', id: 'Orang asing keluar dari panggilan.',
+  ja: '相手が通話を退出しました。', ko: '상대방이 통화를 나갔어요.' };
+const LEFT_SUB = { en: 'No hard feelings. Someone new is one tap away.',
+  id: 'Tidak apa-apa. Orang baru tinggal satu ketukan.',
+  ja: '大丈夫。次の相手はワンタップです。', ko: '괜찮아요. 다음 사람은 한 번의 탭으로 만나요.' };
+function resetRate() {
+  document.getElementById('rateThanks').hidden = true;
+  document.querySelectorAll('.rate-btn').forEach((b) => b.classList.remove('picked'));
+}
+document.querySelectorAll('.rate-btn').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('.rate-btn').forEach((x) => x.classList.remove('picked'));
+  b.classList.add('picked');
+  document.getElementById('rateThanks').hidden = false;
+}));
