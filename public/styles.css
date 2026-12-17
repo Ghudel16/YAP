@@ -16,7 +16,7 @@ html, body { height: 100%; }
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: "Funnel Sans", system-ui, sans-serif;
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
@@ -570,3 +570,23 @@ main, .topbar, footer { max-width: var(--wrap); margin-left: auto; margin-right:
 .section-title { font-size: clamp(28px,4vw,38px); letter-spacing: -0.02em; }
 @media (prefers-reduced-motion: reduce) { .hero-grid, .mock-wave i, .hero-ring { animation: none; } }
 h1, h2, .section-title { font-family: "Funnel Display", system-ui, sans-serif; }
+
+/* hallmark: genre atmospheric, theme kiln (ember, dealt 3/3), signature official logo + live call UI
+   critique: P5 H4 E4 S4 R4 V4
+   impeccable: polish pass, craft-floor applied; taste: collage hero, brand tokens, Funnel type */
+:root {
+  --color-paper: oklch(13% 0.012 40); --color-paper-2: oklch(17.5% 0.016 40);
+  --color-ink: oklch(94% 0.02 80); --color-muted: oklch(76% 0.03 60);
+  --color-rule: oklch(96% 0.01 80 / 0.12);
+  --color-accent: oklch(70% 0.2 45); --color-focus: oklch(76% 0.19 56);
+  --font-display: "Funnel Display", system-ui, sans-serif;
+  --font-body: "Funnel Sans", system-ui, sans-serif;
+}
+html, body { overflow-x: clip; }
+body { color: var(--color-ink); font-family: var(--font-body); }
+::selection { background: var(--color-accent); color: #140b04; }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+.eyebrow { text-transform: none; letter-spacing: 0; font-size: 15px; color: var(--color-muted); }
+.feature, .faq details, .ended-stats div { background: var(--color-paper-2); border-color: var(--color-rule); }
+.sub, .feature p, .steps, .faq details p, .consent { color: var(--color-muted); }
+h1, h2, .section-title { text-wrap: balance; overflow-wrap: break-word; min-width: 0; }
