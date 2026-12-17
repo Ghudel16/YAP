@@ -445,3 +445,19 @@ footer{border-top:0;margin-top:70px}
 #skeleton{animation:skelKill .6s ease 2.4s both}
 @keyframes skelKill{to{opacity:0;visibility:hidden;pointer-events:none}}
 .modal-backdrop .modal{display:block;position:relative;inset:auto;z-index:2}
+
+/* Modal X + interests Done effects */
+.modal{position:relative}
+.modal-x{position:absolute;top:16px;right:16px;width:40px;height:40px;border-radius:50%;
+  background:transparent;border:1px solid var(--hairline);color:var(--ink-muted);
+  font-size:16px;line-height:1;transition:all .2s var(--ease);z-index:3}
+.modal-x:hover{color:var(--ink);border-color:var(--accent);transform:rotate(90deg) scale(1.08)}
+.btn-done-fx{position:relative;overflow:hidden;padding:18px 48px;font-size:18px;font-weight:800;
+  background:linear-gradient(180deg,#ffa03a,#ff6a00 55%,#f25400);
+  box-shadow:0 14px 40px -10px rgba(255,106,0,.8),inset 0 1px 0 rgba(255,255,255,.45);
+  animation:startGlow 2.6s ease-in-out infinite}
+.btn-done-fx::after{content:"";position:absolute;top:0;left:-80%;width:55%;height:100%;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);
+  transform:skewX(-18deg);animation:shine 3.2s var(--ease) infinite}
+.btn-done-fx:hover{transform:translateY(-2px) scale(1.02)}
+.btn-done-fx:active{transform:scale(.97)}
