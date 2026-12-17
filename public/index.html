@@ -51,7 +51,7 @@
       <h1 data-i18n-html="title">TALK TO<br />A <span class="accent">STRANGER.</span></h1>
       <p class="sub" data-i18n-html="sub">Open the site. Find a stranger. Start talking.<br />No account. No profile. No recording.</p>
 
-      <button id="prefSummary" class="pref-summary" type="button"></button>
+      <button id="prefSummary" class="pref-summary" type="button">✨ Pick your interests</button>
 
       <button id="btnStart" class="btn-primary" data-i18n="start">START TALKING</button>
 
@@ -63,21 +63,7 @@
       
       <p id="homeError" class="error" role="alert"></p>
 
-      <section class="block"><h2 class="section-title reveal">Built for one thing: talking</h2><p class="section-sub reveal">No feed, no followers, no profile to polish. Open YAP, press start, and a stranger somewhere is already listening.</p><div class="features">
-        <div class="feature reveal"><span class="feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3Z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></span><b>Voice first</b><p>Real 1-to-1 voice calls with a random stranger, plus text chat while you talk.</p></div>
-        <div class="feature reveal"><span class="feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg></span><b>No identity</b><p>No account, no profile, no followers, no likes. Just a voice.</p></div>
-        <div class="feature reveal"><span class="feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></svg></span><b>Global matching</b><p>Pick your language and region in Settings. See only their country and language.</p></div>
-        <div class="feature reveal"><span class="feature-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><b>Nothing stored</b><p>No recordings, no transcripts, no call history. Chat vanishes when the call ends.</p></div>
-      </div>
-
-      </section><section class="block"><h2 class="section-title reveal">How it works</h2>
-      <ol class="steps">
-        <li><b>Tap Start.</b> Allow your microphone — that's the only permission we ask for.</li>
-        <li><b>Meet a stranger.</b> We match you with someone online, preferring your language and region.</li>
-        <li><b>Just talk.</b> Mute, skip to someone new, end the call, or report — anytime.</li>
-      </ol>
-
-      </section><section class="block"><h2 class="section-title reveal" id="faq">Questions, answered</h2>
+      <section class="block"><h2 class="section-title reveal" id="faq">Questions, answered</h2>
       <div class="faq">
         <details><summary>Is YAP free?</summary><p>Yes. Basic calls are free and will never require holding any token.</p></details>
         <details><summary>Do I need an account?</summary><p>No. No sign-up, no email, no phone number, no profile. Open the site and start talking.</p></details>
@@ -85,7 +71,6 @@
         <details><summary>What does the other person see?</summary><p>Only the country flag and language you picked in Settings — never your name or exact location. Like any website, hosting and network providers can process IP addresses and connection metadata; our Privacy Policy explains this honestly.</p></details>
         <details><summary>Who will I be matched with?</summary><p>A random stranger who is online right now. We first look for your language and region, then widen the search so you are not waiting forever.</p></details>
         <details><summary>What if someone is rude or inappropriate?</summary><p>Tap Skip or End Call to leave instantly, or Report them — repeat offenders get limited. YAP is for adults (18+) only, and you should never share personal information.</p></details>
-        <details><summary>Why is the first load sometimes slow?</summary><p>Our free hosting sleeps when nobody is using it, so the first visit can take up to a minute to wake up. After that it is fast.</p></details>
       </div>
     </section>
 
@@ -170,19 +155,31 @@
         <div><b id="endedCountry">—</b><span>Country</span></div>
         <div><b id="endedLanguage">—</b><span>Language</span></div>
       </div>
+      <button id="btnAddPartner" class="btn-ghost" hidden>＋ Add as friend</button>
       <button id="btnAgain" class="btn-primary">FIND ANOTHER STRANGER</button>
       <button id="btnHome" class="btn-ghost">Back to home</button>
     </section>
   </main>
+  <div class="invite" id="inviteBox" hidden>
+    <p id="inviteText">A friend is calling you…</p>
+    <div><button class="btn-primary" id="inviteAccept">Accept</button>
+    <button class="btn-ghost" id="inviteDecline">Decline</button></div>
+  </div>
 
-  <footer><div class="footer-inner">
-    <span>YAP — JUST TALK.</span>
-    <span class="footer-links">
-      <a class="link" href="#faq">FAQ</a>
-      <button type="button" class="link" data-open="privacy" data-i18n="privacyShort">Privacy</button>
-      <button type="button" class="link" data-open="terms" data-i18n="termsShort">Terms</button>
-    </span>
-  </div></footer>
+  <footer><div class="footer-center">
+      <p class="footer-tag">YAP · be kind to the person on the other side.</p>
+      <p class="footer-about">YAP is a free anonymous voice chat with real strangers.
+        No account, no profile, no recording. Just talk.</p>
+      <nav class="footer-row">
+        <a href="#faq">FAQ</a>
+        <button type="button" class="link" data-open="privacy">Privacy Policy</button>
+        <button type="button" class="link" data-open="terms">Terms of Use</button>
+        <button type="button" class="link" id="btnShare">Share YAP</button>
+      </nav>
+      <p class="footer-keys">Talk to strangers&nbsp;&nbsp;&nbsp;Random voice chat&nbsp;&nbsp;&nbsp;Anonymous chat</p>
+      <p class="footer-keys">Omegle alternative</p>
+      <p class="footer-brand">YAP — JUST TALK.</p>
+    </div></footer>
 
   <!-- SETTINGS MODAL -->
   <div class="modal-backdrop" id="settingsModal" hidden>
@@ -229,6 +226,24 @@
       </div>
       <div class="pref"><span>Interests — meet people who like the same things</span>
         <div class="chips" id="interestChips"></div></div>
+      <div class="pref"><span>Appearance</span>
+        <div class="chips" id="themeChips">
+          <button type="button" class="chip" data-theme="dark">🌙 Dark</button>
+          <button type="button" class="chip" data-theme="light">☀️ Light</button>
+        </div></div>
+      <div class="pref"><span>Sound when connected</span>
+        <div class="chips" id="soundChips">
+          <button type="button" class="chip" data-sound="on">🔔 On</button>
+          <button type="button" class="chip" data-sound="off">🔕 Off</button>
+        </div></div>
+      <div class="pref"><span>Friends</span>
+        <p class="friend-code">Your code: <b id="myCode">—</b>
+          <button type="button" class="link" id="copyCode">Copy</button></p>
+        <div class="friend-add"><input id="friendCodeInput" placeholder="Friend code, e.g. YAP-8K2P" maxlength="12">
+          <button type="button" class="btn-send" id="btnAddFriend">Add</button></div>
+        <div id="friendsList" class="friends-list"></div>
+        <p class="prefs-note">Talk with someone for over a minute and you can add each other as friends, then call back anytime.</p>
+      </div>
       <p class="prefs-note" data-i18n="prefsNote">Your partner only sees your country flag and language — never your exact location.</p>
       <button class="btn-primary btn-done" data-close>Done</button>
     </div>

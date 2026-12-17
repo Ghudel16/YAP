@@ -323,6 +323,14 @@ function connectSocket() {
   socket = io({ transports: ['websocket', 'polling'] });
 
   socket.on('online_count', (n) => { $('onlineCount').textContent = n; });
+  socket.on('connect', () => socket.emit('register_code', { code: myFriendCode() }));
+  socket.on('partner_code', ({ code }) => { partnerCode = code; });
+  socket.on('friend_invite', ({ from }) => {
+    document.getElementById('inviteText').textContent = from + ' is calling you…';
+    document.getElementById('inviteBox').hidden = false;
+  });
+  socket.on('friend_offline', () => { alert('Your friend is not online right now.'); show('home'); });
+  socket.on('friend_declined', () => { alert('Your friend declined the call.'); show('home'); });
   socket.on('typing', () => {
     const note = document.getElementById('typingNote');
     if (!note) return; note.hidden = false;
@@ -431,6 +439,8 @@ async function startPeerConnection(initiator) {
 function onConnected() {
   if (state === 'in-call') return;
   state = 'in-call';
+  playConnectSound();
+  partnerCode = null; callSeconds = 0;
   $('callHint').textContent = t('hint');
   callStartedAt = Date.now();
   clearInterval(timerInterval);
@@ -439,6 +449,8 @@ function onConnected() {
 }
 function updateTimer() {
   const s = Math.floor((Date.now() - callStartedAt) / 1000);
+  callSeconds = s;
+  if (s === 60 && socket) socket.emit('share_code');
   $('callTimer').textContent =
     String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
 }
@@ -530,7 +542,7 @@ applyI18n();
 function updatePrefSummary() {
   const lang = $('prefLanguage').selectedOptions[0]?.textContent || '';
   const region = $('prefRegion').selectedOptions[0]?.textContent || '';
-  $('prefSummary').textContent = `${lang} · ${region}  ⚙`;
+  $('prefSummary').textContent = '✨ Pick your interests';
 }
 ['prefLanguage', 'prefRegion', 'prefCountry'].forEach((id) =>
   $(id).addEventListener('change', updatePrefSummary));
@@ -686,3 +698,124 @@ document.getElementById('btnShare')?.addEventListener('click', async () => {
   try { if (navigator.share) await navigator.share(data);
     else { await navigator.clipboard.writeText(data.url); alert('Link copied: ' + data.url); } } catch (_) {}
 });
+
+// --- Theme, sound, friends --------------------------------------------------
+const yapSettings = {
+  get theme() { return localStorage.getItem('yap-theme') || 'dark'; },
+  get sound() { return localStorage.getItem('yap-sound') !== 'off'; },
+};
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  localStorage.setItem('yap-theme', theme);
+  document.querySelectorAll('#themeChips .chip').forEach((c) =>
+    c.classList.toggle('on', c.dataset.theme === theme));
+}
+function applySound(on) {
+  localStorage.setItem('yap-sound', on ? 'on' : 'off');
+  document.querySelectorAll('#soundChips .chip').forEach((c) =>
+    c.classList.toggle('on', (c.dataset.sound === 'on') === on));
+}
+document.querySelectorAll('#themeChips .chip').forEach((c) =>
+  c.addEventListener('click', () => applyTheme(c.dataset.theme)));
+document.querySelectorAll('#soundChips .chip').forEach((c) =>
+  c.addEventListener('click', () => applySound(c.dataset.sound === 'on')));
+applyTheme(yapSettings.theme); applySound(yapSettings.sound);
+function playConnectSound() {
+  if (!yapSettings.sound) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [660, 880].forEach((f, i) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = f; o.type = 'sine';
+      g.gain.setValueAtTime(0.0001, ctx.currentTime + i * 0.14);
+      g.gain.exponentialRampToValueAtTime(0.16, ctx.currentTime + i * 0.14 + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.14 + 0.32);
+      o.connect(g).connect(ctx.destination);
+      o.start(ctx.currentTime + i * 0.14); o.stop(ctx.currentTime + i * 0.14 + 0.36);
+    });
+  } catch (_) {}
+}
+// friend code
+function myFriendCode() {
+  let code = localStorage.getItem('yap-code');
+  if (!code) {
+    const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+    code = 'YAP-' + Array.from({length:4}, () => chars[Math.floor(Math.random()*chars.length)]).join('');
+    localStorage.setItem('yap-code', code);
+  }
+  return code;
+}
+function friendList() { try { return JSON.parse(localStorage.getItem('yap-friends')) || []; } catch (_) { return []; } }
+function saveFriend(code) {
+  const list = friendList();
+  if (code && code !== myFriendCode() && !list.includes(code)) {
+    list.push(code); localStorage.setItem('yap-friends', JSON.stringify(list)); renderFriends();
+  }
+}
+function renderFriends() {
+  const box = document.getElementById('friendsList'); if (!box) return;
+  const list = friendList();
+  box.innerHTML = list.length ? '' : '<p class="prefs-note">No friends yet. Talk for over a minute to add one.</p>';
+  list.forEach((code) => {
+    const row = document.createElement('div'); row.className = 'friend-row';
+    row.innerHTML = `<span>🧑 ${code}</span>`;
+    const call = document.createElement('button'); call.className = 'btn-send'; call.textContent = 'Call';
+    call.addEventListener('click', async () => {
+      document.getElementById('settingsModal').hidden = true;
+      await ensureMicAndSocket();
+      socket.emit('call_friend', { code });
+      show('finding');
+      document.getElementById('findingScope').textContent = 'Calling your friend…';
+    });
+    const del = document.createElement('button'); del.className = 'link'; del.textContent = 'Remove';
+    del.addEventListener('click', () => {
+      localStorage.setItem('yap-friends', JSON.stringify(friendList().filter((c) => c !== code)));
+      renderFriends();
+    });
+    row.append(call, del); box.appendChild(row);
+  });
+}
+async function ensureMicAndSocket() {
+  if (!localStream) {
+    localStream = await navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false });
+  }
+  if (!socket) connectSocket();
+  socket.emit('register_code', { code: myFriendCode() });
+}
+document.getElementById('myCode').textContent = myFriendCode();
+document.getElementById('copyCode')?.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(myFriendCode()); } catch (_) {}
+});
+document.getElementById('btnAddFriend')?.addEventListener('click', () => {
+  const v = document.getElementById('friendCodeInput').value.trim().toUpperCase();
+  if (/^YAP-[A-Z0-9]{4}$/.test(v)) { saveFriend(v); document.getElementById('friendCodeInput').value = ''; }
+});
+renderFriends();
+// partner code sharing after 60s together
+let partnerCode = null, callSeconds = 0;
+document.getElementById('btnAddPartner')?.addEventListener('click', () => {
+  if (partnerCode) { saveFriend(partnerCode); document.getElementById('btnAddPartner').textContent = '✓ Friend added'; }
+});
+
+
+document.getElementById('inviteAccept')?.addEventListener('click', async () => {
+  document.getElementById('inviteBox').hidden = true;
+  await ensureMicAndSocket();
+  socket.emit('friend_accept');
+});
+document.getElementById('inviteDecline')?.addEventListener('click', () => {
+  document.getElementById('inviteBox').hidden = true;
+  if (socket) socket.emit('friend_decline');
+});
+const _show = show;
+show = function (name) {
+  _show(name);
+  if (name === 'ended') {
+    const btn = document.getElementById('btnAddPartner');
+    const eligible = partnerCode && callSeconds >= 60;
+    btn.hidden = !eligible;
+    btn.textContent = '＋ Add as friend';
+  }
+};
+if (location.hash === '#settings') document.getElementById('settingsModal').hidden = false;

@@ -141,7 +141,8 @@ const partnerOf = new Map(); // socket id -> partner socket id
 const lastPartnerOf = new Map(); // socket id -> { id, at } (avoid instant rematch after skip)
 const joinTimes = new Map(); // socket id -> timestamps of recent queue joins
 const prefsOf = new Map(); // socket id -> { language, region, country, countryRegion, joinedAt }
-const chatTimes = new Map(); // socket id -> timestamps of recent chat messages
+const chatTimes = new Map();
+const codeOf = new Map(); // friend code -> socket id // socket id -> timestamps of recent chat messages
 
 // Preferences are self-declared by the user (never derived from IP location):
 // the country/language a partner sees is exactly what the user picked, and
@@ -359,6 +360,41 @@ io.on('connection', (socket) => {
     io.to(partnerId).emit('reaction', { emoji: data.emoji });
   });
 
+  socket.on('register_code', (data) => {
+    const code = data && typeof data.code === 'string' ? data.code.toUpperCase().slice(0, 12) : '';
+    if (/^YAP-[A-Z0-9]{4}$/.test(code)) { codeOf.set(code, socket.id); socket.data.code = code; }
+  });
+  socket.on('call_friend', (data) => {
+    const code = data && typeof data.code === 'string' ? data.code.toUpperCase() : '';
+    const targetId = codeOf.get(code);
+    if (!targetId || targetId === socket.id || partnerOf.has(socket.id)) {
+      socket.emit('friend_offline', { code }); return;
+    }
+    io.to(targetId).emit('friend_invite', { from: socket.data.code || 'A friend' });
+    socket.data.pendingFriend = targetId;
+  });
+  socket.on('friend_accept', () => {
+    // find who invited me
+    for (const [id, sock] of io.sockets.sockets) {
+      if (sock.data.pendingFriend === socket.id && !partnerOf.has(id) && !partnerOf.has(socket.id)) {
+        sock.data.pendingFriend = null;
+        prefsOf.set(id, prefsOf.get(id) || { ...sanitizePrefs(null), joinedAt: Date.now() });
+        prefsOf.set(socket.id, prefsOf.get(socket.id) || { ...sanitizePrefs(null), joinedAt: Date.now() });
+        pairUp(id, socket.id);
+        return;
+      }
+    }
+  });
+  socket.on('friend_decline', () => {
+    for (const [, sock] of io.sockets.sockets) {
+      if (sock.data.pendingFriend === socket.id) { sock.data.pendingFriend = null; sock.emit('friend_declined'); }
+    }
+  });
+  socket.on('share_code', () => {
+    const partnerId = partnerOf.get(socket.id);
+    if (partnerId && socket.data.code) io.to(partnerId).emit('partner_code', { code: socket.data.code });
+  });
+
   socket.on('skip', () => {
     endPairing(socket, { reason: 'partner_left' });
     tryMatch(socket);
@@ -403,7 +439,7 @@ io.on('connection', (socket) => {
     endPairing(socket, { reason: 'partner_left' });
   });
 
-  socket.on('disconnect', () => {
+  socket.on('disconnect', () => { if (socket.data.code && codeOf.get(socket.data.code) === socket.id) codeOf.delete(socket.data.code);
     endPairing(socket, { reason: 'partner_left' });
     removeFromQueue(socket.id);
     joinTimes.delete(socket.id);
