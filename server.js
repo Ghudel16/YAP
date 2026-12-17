@@ -26,6 +26,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { Server } = require('socket.io');
+const OG_IMAGE = require('./og-image');
 
 const PORT = process.env.PORT || 3000;
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -87,6 +88,15 @@ const server = http.createServer((req, res) => {
         iceTransportPolicy: process.env.ICE_TRANSPORT_POLICY || 'all',
       })
     );
+    return;
+  }
+
+  if (req.url === '/og-image.jpg') {
+    res.writeHead(200, {
+      'Content-Type': 'image/jpeg',
+      'Cache-Control': 'public, max-age=86400',
+    });
+    res.end(OG_IMAGE);
     return;
   }
 

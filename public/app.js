@@ -577,3 +577,19 @@ document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
 window.addEventListener('beforeunload', () => { if (socket) socket.disconnect(); });
 
 loadConfig().then(connectSocket);
+
+// --- Skeleton loading + stagger reveal (shadcn skeleton/accordion language) ---
+window.addEventListener('load', () => {
+  setTimeout(() => document.getElementById('skeleton')?.classList.add('done'), 650);
+});
+setTimeout(() => document.getElementById('skeleton')?.classList.add('done'), 2600);
+(function staggerReveal() {
+  document.querySelectorAll('.faq details').forEach((el, i) => el.style.setProperty('--i', i % 7));
+  document.querySelectorAll('.features .feature, .steps li').forEach((el, i) => {
+    el.classList.add('reveal'); el.style.setProperty('--i', i % 4);
+  });
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('revealed'); io.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.faq details, .reveal').forEach((el) => io.observe(el));
+})();
