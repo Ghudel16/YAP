@@ -3993,7 +3993,7 @@ document.getElementById('btnAddPartnerCall')?.addEventListener('click', () => {
   }
 });
 
-// --- Animated 3D background: rotating particle globe ------------------------
+// --- Animated 3D background: dotted globe with equator waveform -----------
 (function bg3d() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const canvas = document.createElement('canvas');
@@ -4003,44 +4003,68 @@ document.getElementById('btnAddPartnerCall')?.addEventListener('click', () => {
   let W, H, cx, cy, R;
   function resize() {
     W = canvas.width = innerWidth; H = canvas.height = innerHeight;
-    cx = W / 2; cy = H * 0.30; R = Math.min(W, H) * 0.34;
+    cx = W / 2; cy = H * 0.30; R = Math.min(W, H) * 0.33;
   }
   resize(); addEventListener('resize', resize);
-  const N = 1100, pts = [];
-  for (let i = 0; i < N; i++) {
-    const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), th = i * 2.399963;
-    pts.push([Math.cos(th) * r, y, Math.sin(th) * r]);
+  const pts = [];
+  for (let lat = -80; lat <= 80; lat += 4) {
+    const phi = lat * Math.PI / 180, ring = Math.cos(phi);
+    const count = Math.max(8, Math.round(72 * ring));
+    for (let i = 0; i < count; i++) {
+      const th = i / count * Math.PI * 2;
+      pts.push([Math.cos(th) * ring, Math.sin(phi), Math.sin(th) * ring]);
+    }
   }
   let angle = 0, mx = 0, my = 0;
   addEventListener('pointermove', (e) => {
     mx = (e.clientX / innerWidth - 0.5) * 0.6;
     my = (e.clientY / innerHeight - 0.5) * 0.4;
   });
-  (function frame() {
+  (function frame(now) {
     requestAnimationFrame(frame);
     if (document.hidden) return;
     angle += 0.0022;
-    const tilt = 0.42 + my, ca = Math.cos(angle + mx), sa = Math.sin(angle + mx);
+    const light = document.documentElement.dataset.theme === 'light';
+    const tilt = 0.18 + my, ca = Math.cos(angle + mx), sa = Math.sin(angle + mx);
     const ct = Math.cos(tilt), st = Math.sin(tilt);
     ctx.clearRect(0, 0, W, H);
-    const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.5);
-    glow.addColorStop(0, 'rgba(255,255,255,0.03)');
-    glow.addColorStop(1, 'rgba(255,106,0,0)');
-    ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
     for (const [x, y, z] of pts) {
       const x1 = x * ca + z * sa, z1 = -x * sa + z * ca;
       const y2 = y * ct - z1 * st, z2 = y * st + z1 * ct;
-      const scale = 1 / (1.6 - z2 * 0.55);
-      const px = cx + x1 * R * scale, py = cy + y2 * R * scale;
+      if (z2 < -0.25) continue;
+      const px = cx + x1 * R, py = cy + y2 * R;
       const depth = (z2 + 1) / 2;
+      const eq = Math.abs(y) < 0.045;
       ctx.beginPath();
-      ctx.arc(px, py, 0.6 + depth * 1.9, 0, 6.283);
-      ctx.fillStyle = Math.abs(y) < 0.07 ? `rgba(255,90,31,${0.25 + depth * 0.7})` : (document.documentElement.dataset.theme==='light' ? `rgba(40,32,24,${0.05 + depth * 0.45})` : `rgba(240,240,240,${0.05 + depth * 0.5})`);
+      ctx.arc(px, py, eq ? 1.5 : 0.7 + depth * 1.1, 0, 6.283);
+      ctx.fillStyle = eq ? `rgba(255,90,31,${0.35 + depth * 0.6})`
+        : light ? `rgba(40,32,24,${0.04 + depth * 0.4})`
+        : `rgba(235,235,235,${0.04 + depth * 0.55})`;
       ctx.fill();
     }
-    ctx.beginPath(); ctx.arc(cx, cy, R * 0.98, 0, 6.283);
-    ctx.strokeStyle = 'rgba(255,255,255,0.06)'; ctx.lineWidth = 1; ctx.stroke();
-  })();
+    // equator waveform ticks
+    const t = (now || 0) / 300;
+    ctx.strokeStyle = 'rgba(255,90,31,0.85)'; ctx.lineWidth = 1.6;
+    for (let i = 0; i <= 90; i++) {
+      const th = i / 90 * Math.PI * 2 + angle + mx;
+      const x1 = Math.cos(th), z1 = Math.sin(th);
+      if (z1 < 0) continue;
+      const amp = (Math.sin(i * 1.7 + t) * 0.5 + Math.sin(i * 0.6 - t * 1.3) * 0.5) * R * 0.045;
+      const px = cx + x1 * R, py = cy + (-z1 * st) * R;
+      ctx.beginPath(); ctx.moveTo(px, py - amp); ctx.lineTo(px, py + amp); ctx.stroke();
+    }
+    // outer tick ring
+    ctx.strokeStyle = light ? 'rgba(40,32,24,0.18)' : 'rgba(235,235,235,0.22)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 120; i++) {
+      const th = i / 120 * Math.PI * 2;
+      const r1 = R * 1.06, r2 = R * (1.10 + (i % 5 === 0 ? 0.035 : 0));
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(th) * r1, cy + Math.sin(th) * r1);
+      ctx.lineTo(cx + Math.cos(th) * r2, cy + Math.sin(th) * r2);
+      ctx.stroke();
+    }
+  })(0);
 })();
 
 
