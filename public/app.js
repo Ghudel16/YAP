@@ -3666,7 +3666,7 @@ async function startTalking() {
 function updateMuteUI() {
   $('btnMute').setAttribute('aria-pressed', String(muted));
   $('muteLabel').textContent = muted ? t('unmute') : t('mute');
-  $('muteIcon').textContent = muted ? '🔇' : '🎙';
+  $('muteIcon').classList.toggle('muted', muted);
 }
 
 // --- UI wiring -------------------------------------------------------------
@@ -4278,3 +4278,18 @@ setInterval(async()=>{
     el.title=rtt==null?'Connection':'Ping '+Math.round(rtt)+'ms';
   }catch{el.hidden=true;}
 },3000);
+
+
+// --- Call screen declutter: icebreakers fade after 45s or first chat ---------
+function resetIcebreakers(){
+  const el=document.getElementById('icebreakers');
+  el.classList.remove('gone');
+  clearTimeout(el._t);
+  el._t=setTimeout(()=>el.classList.add('gone'),45000);
+}
+setInterval(()=>{
+  if(state==='connecting')resetIcebreakers();
+},60000);
+document.getElementById('chatInput').addEventListener('input',()=>{
+  document.getElementById('icebreakers').classList.add('gone');
+});

@@ -538,3 +538,18 @@ select,input{max-width:100%}
 .presence-dot.online{background:#2ecc71;box-shadow:0 0 8px #2ecc71}
 .quality-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#888;margin-right:6px;vertical-align:middle}
 .quality-dot.good{background:#2ecc71}.quality-dot.ok{background:#f1c40f}.quality-dot.bad{background:#e74c3c}
+/* Design tokens + polish pass */
+:root{--space:8px;--radius:16px;--radius-pill:999px;--ease:cubic-bezier(.22,1,.36,1);--dur:.35s;--accent:#ff6a00}
+.control-icon svg{width:22px;height:22px;display:block;margin:0 auto}
+#muteIcon.muted{opacity:.45;position:relative}
+#muteIcon.muted::after{content:'';position:absolute;left:50%;top:2px;width:2px;height:24px;background:#ff5a3c;transform:rotate(40deg)}
+.icebreakers{transition:opacity var(--dur) var(--ease),transform var(--dur) var(--ease),max-height var(--dur) var(--ease);max-height:140px;overflow:hidden}
+.icebreakers.gone{opacity:0;transform:translateY(-6px);max-height:0;margin-top:0;pointer-events:none}
+.caption-feature{text-align:center}
+.caption-demo{max-width:520px;margin:28px auto 0;text-align:left;display:grid;gap:18px}
+.demo-line{display:flex;gap:14px;align-items:flex-start}
+.demo-flag{font-size:26px;line-height:1.2}
+.demo-line b{display:block;font-size:17px}
+.demo-line small{opacity:.6;font-size:13px}
+button{transition:transform var(--dur) var(--ease),background var(--dur) var(--ease),opacity var(--dur) var(--ease)}
+button:active{transform:scale(.97)}
