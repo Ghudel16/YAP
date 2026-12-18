@@ -195,7 +195,7 @@ const server = http.createServer((req, res) => {
         const r = await fetch(url, { signal: AbortSignal.timeout(6000) });
         const j = await r.json();
         const out = j && j.responseData && j.responseData.translatedText;
-        if (!out || /MYMEMORY WARNING|QUERY LENGTH LIMIT/i.test(out)) throw 0;
+        if (!out || /MYMEMORY WARNING|QUERY LENGTH LIMIT|SELECT TWO DISTINCT/i.test(out)) throw 0;
         if (translateCache.size > 500) translateCache.clear();
         translateCache.set(key, out);
         res.writeHead(200, { 'Content-Type': 'application/json' });

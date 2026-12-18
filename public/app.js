@@ -4021,12 +4021,13 @@ document.getElementById('btnAddPartnerCall')?.addEventListener('click', () => {
 
 // --- Auto-translate + live captions -----------------------------------------
 async function translateText(text, from, to) {
+  if (!from || !to || from === to) return text;
   try {
     const r = await fetch('https://api.mymemory.translated.net/get?q=' +
       encodeURIComponent(text) + '&langpair=' + from + '|' + to);
     const j = await r.json();
     const out = j && j.responseData && j.responseData.translatedText;
-    if (out && !/MYMEMORY WARNING|QUERY LENGTH LIMIT/i.test(out)) return out;
+    if (out && !/MYMEMORY WARNING|QUERY LENGTH LIMIT|SELECT TWO DISTINCT/i.test(out)) return out;
   } catch {}
   try {
     const r = await fetch('/translate', { method: 'POST',
