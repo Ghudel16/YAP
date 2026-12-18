@@ -66,6 +66,24 @@ const TURN_TTL_SECONDS = 3600;
 let turnCache = null; // { servers, expiresAt }
 
 async function iceServers() {
+  // Metered Open Relay (free, no card): METERED_API_KEY + METERED_APP.
+  if (process.env.METERED_API_KEY && process.env.METERED_APP) {
+    if (turnCache && turnCache.expiresAt > Date.now()) return turnCache.servers;
+    try {
+      const res = await fetch(
+        `https://${process.env.METERED_APP}.metered.live/api/v1/turn/credentials?apiKey=${encodeURIComponent(process.env.METERED_API_KEY)}`,
+        { signal: AbortSignal.timeout(3000) }
+      );
+      if (!res.ok) throw new Error(`Metered TURN failed: ${res.status}`);
+      const servers = await res.json();
+      if (!Array.isArray(servers) || !servers.some((s) => String(s.urls).includes('turn'))) throw new Error('no TURN');
+      turnCache = { servers, expiresAt: Date.now() + 55 * 60 * 1000 };
+      return servers;
+    } catch (err) {
+      console.error('Metered TURN unavailable, fallback:', err.message);
+      return staticIceServers();
+    }
+  }
   const keyId = process.env.TURN_KEY_ID;
   const apiToken = process.env.TURN_KEY_API_TOKEN;
   if (!keyId || !apiToken) return staticIceServers();
