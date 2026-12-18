@@ -4003,10 +4003,10 @@ document.getElementById('btnAddPartnerCall')?.addEventListener('click', () => {
   let W, H, cx, cy, R;
   function resize() {
     W = canvas.width = innerWidth; H = canvas.height = innerHeight;
-    cx = W / 2; cy = H * 0.42; R = Math.min(W, H) * 0.42;
+    cx = W / 2; cy = H * 0.30; R = Math.min(W, H) * 0.34;
   }
   resize(); addEventListener('resize', resize);
-  const N = 420, pts = [];
+  const N = 1100, pts = [];
   for (let i = 0; i < N; i++) {
     const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), th = i * 2.399963;
     pts.push([Math.cos(th) * r, y, Math.sin(th) * r]);
@@ -4024,7 +4024,7 @@ document.getElementById('btnAddPartnerCall')?.addEventListener('click', () => {
     const ct = Math.cos(tilt), st = Math.sin(tilt);
     ctx.clearRect(0, 0, W, H);
     const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.5);
-    glow.addColorStop(0, 'rgba(255,106,0,0.13)');
+    glow.addColorStop(0, 'rgba(255,255,255,0.03)');
     glow.addColorStop(1, 'rgba(255,106,0,0)');
     ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
     for (const [x, y, z] of pts) {
@@ -4035,11 +4035,11 @@ document.getElementById('btnAddPartnerCall')?.addEventListener('click', () => {
       const depth = (z2 + 1) / 2;
       ctx.beginPath();
       ctx.arc(px, py, 0.6 + depth * 1.9, 0, 6.283);
-      ctx.fillStyle = `rgba(255,${120 + depth * 60 | 0},30,${0.08 + depth * 0.55})`;
+      ctx.fillStyle = Math.abs(y) < 0.07 ? `rgba(255,90,31,${0.25 + depth * 0.7})` : `rgba(240,240,240,${0.05 + depth * 0.5})`;
       ctx.fill();
     }
     ctx.beginPath(); ctx.arc(cx, cy, R * 0.98, 0, 6.283);
-    ctx.strokeStyle = 'rgba(255,106,0,0.10)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.06)'; ctx.lineWidth = 1; ctx.stroke();
   })();
 })();
 
