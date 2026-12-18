@@ -40,6 +40,7 @@ const I18N = {
     tip3: "Tip: chat auto-translates when languages differ.",
     tip4: "Tip: talk 1 minute to add someone as a friend.",
     tip5: "Tip: 🎲 Topic breaks the ice when it gets quiet.",
+    ccHint: "🎙 Live captions on — translations appear here",
     online: 'online', eyebrow: 'Two strangers. One voice. No identity.',
     title: 'TALK TO<br />A STRANGER.',
     sub: 'Open the site. Find a stranger. Start talking.<br />No account. No profile. No recording.',
@@ -141,6 +142,7 @@ const I18N = {
     tip3: "Tips: chat otomatis diterjemahkan kalau bahasanya beda.",
     tip4: "Tips: ngobrol 1 menit untuk menambahkan seseorang jadi teman.",
     tip5: "Tips: 🎲 Topik mencairkan suasana kalau mulai sepi.",
+    ccHint: "🎙 Caption terjemahan aktif — hasil terjemahan muncul di sini",
     online: 'online', eyebrow: 'Dua orang asing. Satu suara. Tanpa identitas.',
     title: 'NGOBROL DENGAN<br />ORANG ASING.',
     sub: 'Buka situsnya. Temukan orang asing. Mulai ngobrol.<br />Tanpa akun. Tanpa profil. Tanpa rekaman.',
@@ -242,6 +244,7 @@ const I18N = {
     tip3: "ヒント：言語が違うとチャットが自動翻訳されます。",
     tip4: "ヒント：1分話すと友だちに追加できます。",
     tip5: "ヒント：🎲 トピックで沈黙を破れます。",
+    ccHint: "🎙 ライブ字幕オン — 翻訳はここに表示されます",
     privacyP4: "自動翻訳とライブ字幕は任意の補助機能です：チャットと字幕のテキストが翻訳サービス（MyMemory）に送信される場合があり、ブラウザの音声認識で字幕が作られる場合があります。CCボタンでいつでも字幕をオフにできます。文字起こしは保存しません。",
     online: 'オンライン', eyebrow: '二人の他人。一つの声。身元なし。',
     title: '知らない人と<br />話そう。',
@@ -343,6 +346,7 @@ const I18N = {
     tip3: "팁: 언어가 다르면 채팅이 자동 번역돼요.",
     tip4: "팁: 1분 대화하면 친구로 추가할 수 있어요.",
     tip5: "팁: 조용해지면 🎲 주제로 분위기를 깨세요.",
+    ccHint: "🎙 실시간 자막 켜짐 — 번역이 여기에 표시돼요",
     privacyP4: "자동 번역과 실시간 자막은 선택 기능입니다. 채팅과 자막 텍스트가 번역 서비스(MyMemory)로 전송될 수 있고, 브라우저의 음성 인식으로 자막이 만들어질 수 있습니다. CC 버튼으로 언제든 자막을 끌 수 있습니다. 대화 기록은 저장하지 않습니다.",
     online: '온라인', eyebrow: '두 명의 낯선 사람. 하나의 목소리. 신원 없음.',
     title: '낯선 사람과<br />이야기하세요.',
@@ -444,6 +448,7 @@ const I18N = {
     tip3: "Совет: чат переводится автоматически, если языки разные.",
     tip4: "Совет: поговорите 1 минуту, чтобы добавить человека в друзья.",
     tip5: "Совет: 🎲 Тема разрядит тишину.",
+    ccHint: "🎙 Субтитры включены — перевод появится здесь",
     privacyP4: "Автоперевод и живые субтитры — необязательные помощники: текст чата и субтитров может отправляться в сервис перевода (MyMemory), а браузер может использовать встроенное распознавание речи для создания субтитров. Отключите субтитры в любой момент кнопкой CC. Мы не храним расшифровки.",
     consent: "Нажимая «Начать», ты подтверждаешь, что тебе 18+, и соглашаешься с", terms: "Условиями", and: "и", privacy: "Политикой конфиденциальности",
     online: "онлайн",
@@ -576,6 +581,7 @@ const I18N = {
     tip3: "Consejo: el chat se traduce automáticamente si los idiomas difieren.",
     tip4: "Consejo: habla 1 minuto para agregar a alguien como amigo.",
     tip5: "Consejo: 🎲 Tema rompe el hielo cuando hay silencio.",
+    ccHint: "🎙 Subtítulos en vivo activados: la traducción aparece aquí",
     privacyP4: "La traducción automática y los subtítulos en vivo son ayudas opcionales: el texto del chat y de los subtítulos puede enviarse a un servicio de traducción (MyMemory), y tu navegador puede usar su reconocimiento de voz integrado para crear subtítulos. Desactiva los subtítulos cuando quieras con el botón CC. No guardamos transcripciones.",
     consent: "Al tocar Empezar, confirmas que tienes 18+ y aceptas nuestros", terms: "Términos", and: "y", privacy: "Política de privacidad",
     online: "en línea",
@@ -708,6 +714,7 @@ const I18N = {
     tip3: "Astuce : le chat se traduit automatiquement si les langues diffèrent.",
     tip4: "Astuce : parle 1 minute pour ajouter quelqu'un en ami.",
     tip5: "Astuce : 🎲 Sujet brise la glace quand ça devient silencieux.",
+    ccHint: "🎙 Sous-titres en direct activés — la traduction s'affiche ici",
     privacyP4: "La traduction automatique et les sous-titres en direct sont des aides facultatives : le texte du chat et des sous-titres peut être envoyé à un service de traduction (MyMemory), et ton navigateur peut utiliser sa reconnaissance vocale intégrée pour créer les sous-titres. Désactive les sous-titres à tout moment avec le bouton CC. Nous ne conservons aucune transcription.",
     consent: "En touchant Commencer, tu confirmes avoir 18+ et acceptes nos", terms: "Conditions", and: "et", privacy: "Politique de confidentialité",
     online: "en ligne",
@@ -840,6 +847,7 @@ const I18N = {
     tip3: "Tipp: Der Chat wird automatisch übersetzt, wenn die Sprachen verschieden sind.",
     tip4: "Tipp: Sprich 1 Minute, um jemanden als Freund hinzuzufügen.",
     tip5: "Tipp: 🎲 Thema bricht das Eis, wenn es still wird.",
+    ccHint: "🎙 Live-Untertitel an — die Übersetzung erscheint hier",
     privacyP4: "Automatische Übersetzung und Live-Untertitel sind optionale Hilfen: Chat- und Untertiteltext kann an einen Übersetzungsdienst (MyMemory) gesendet werden, und dein Browser kann seine eingebaute Spracherkennung zum Erstellen von Untertiteln nutzen. Schalte Untertitel jederzeit mit der CC-Taste aus. Wir speichern keine Transkripte.",
     consent: "Mit Tippen auf Start bestätigst du, dass du 18+ bist und stimmst unseren", terms: "Bedingungen", and: "und", privacy: "Datenschutzrichtlinie zu",
     online: "online",
@@ -972,6 +980,7 @@ const I18N = {
     tip3: "Dica: o chat é traduzido automaticamente quando os idiomas são diferentes.",
     tip4: "Dica: converse 1 minuto para adicionar alguém como amigo.",
     tip5: "Dica: 🎲 Tópico quebra o gelo quando fica quieto.",
+    ccHint: "🎙 Legendas ao vivo ativadas — a tradução aparece aqui",
     privacyP4: "A tradução automática e as legendas ao vivo são ajudas opcionais: o texto do chat e das legendas pode ser enviado a um serviço de tradução (MyMemory), e seu navegador pode usar o reconhecimento de voz integrado para criar legendas. Desative as legendas quando quiser com o botão CC. Não guardamos transcrições.",
     consent: "Ao tocar em Começar, você confirma que tem 18+ e concorda com nossos", terms: "Termos", and: "e", privacy: "Política de privacidade",
     online: "online",
@@ -1104,6 +1113,7 @@ const I18N = {
     tip3: "提示：语言不同时，聊天会自动翻译。",
     tip4: "提示：聊 1 分钟就可以把对方加为好友。",
     tip5: "提示：冷场时用 🎲 话题破冰。",
+    ccHint: "🎙 实时字幕已开启——翻译会显示在这里",
     privacyP4: "自动翻译和实时字幕是可选的辅助功能：聊天和字幕文本可能会发送到翻译服务（MyMemory），你的浏览器也可能使用内置语音识别来生成字幕。你可以随时用 CC 按钮关闭字幕。我们不保存文字记录。",
     consent: "点击开始即表示你已满18岁并同意我们的", terms: "条款", and: "和", privacy: "隐私政策",
     online: "在线",
@@ -1236,6 +1246,7 @@ const I18N = {
     tip3: "نصيحة: تُترجم الدردشة تلقائيًا عندما تختلف اللغات.",
     tip4: "نصيحة: تحدث دقيقة واحدة لإضافة شخص كصديق.",
     tip5: "نصيحة: 🎲 موضوع يكسر الصمت عندما يهدأ الحديث.",
+    ccHint: "🎙 الترجمة الفورية مفعّلة — ستظهر الترجمة هنا",
     privacyP4: "الترجمة التلقائية والترجمة الفورية مساعدات اختيارية: قد يُرسَل نص الدردشة والترجمة الفورية إلى خدمة ترجمة (MyMemory)، وقد يستخدم متصفحك التعرف على الصوت المدمج فيه لإنشاء الترجمة الفورية. أوقف الترجمة الفورية في أي وقت بزر CC. نحن لا نحتفظ بنصوص المحادثات.",
     consent: "بالضغط على ابدأ، تؤكد أن عمرك 18+ وتوافق على", terms: "الشروط", and: "و", privacy: "سياسة الخصوصية",
     online: "متصل",
@@ -1368,6 +1379,7 @@ const I18N = {
     tip3: "सुझाव: भाषाएँ अलग हों तो चैट अपने-आप अनुवादित होती है।",
     tip4: "सुझाव: किसी को दोस्त बनाने के लिए 1 मिनट बात करें।",
     tip5: "सुझाव: जब चुप्पी हो जाए तो 🎲 विषय से बात शुरू करें।",
+    ccHint: "🎙 लाइव कैप्शन चालू — अनुवाद यहाँ दिखेगा",
     privacyP4: "ऑटो-अनुवाद और लाइव कैप्शन वैकल्पिक सुविधाएँ हैं: चैट और कैप्शन का पाठ अनुवाद सेवा (MyMemory) को भेजा जा सकता है, और आपका ब्राउज़र कैप्शन बनाने के लिए अपने अंतर्निहित वाक्-पहचान का उपयोग कर सकता है। CC बटन से कभी भी कैप्शन बंद करें। हम ट्रांसक्रिप्ट संग्रहीत नहीं करते।",
     consent: "शुरू दबाकर तुम पुष्टि करते हो कि तुम 18+ हो और हमारी", terms: "शर्तों", and: "और", privacy: "गोपनीयता नीति से सहमत हो",
     online: "ऑनलाइन",
@@ -1500,6 +1512,7 @@ const I18N = {
     tip3: "เคล็ดลับ: แชทจะแปลอัตโนมัติเมื่อภาษาต่างกัน",
     tip4: "เคล็ดลับ: คุย 1 นาทีเพื่อเพิ่มใครสักคนเป็นเพื่อน",
     tip5: "เคล็ดลับ: 🎲 หัวข้อช่วยทำลายความเงียบ",
+    ccHint: "🎙 เปิดคำบรรยายสดแล้ว — คำแปลจะแสดงที่นี่",
     privacyP4: "การแปลอัตโนมัติและคำบรรยายสดเป็นตัวช่วยเสริม: ข้อความแชทและคำบรรยายอาจถูกส่งไปยังบริการแปลภาษา (MyMemory) และเบราว์เซอร์ของคุณอาจใช้การรู้จำเสียงในตัวเพื่อสร้างคำบรรยาย ปิดคำบรรยายได้ทุกเมื่อด้วยปุ่ม CC เราไม่เก็บข้อความถอดเสียง",
     consent: "การแตะเริ่มถือว่าคุณยืนยันว่าอายุ 18+ และยอมรับ", terms: "ข้อกำหนด", and: "และ", privacy: "นโยบายความเป็นส่วนตัว",
     online: "ออนไลน์",
@@ -1632,6 +1645,7 @@ const I18N = {
     tip3: "Mẹo: chat tự động dịch khi khác ngôn ngữ.",
     tip4: "Mẹo: nói chuyện 1 phút để thêm ai đó làm bạn.",
     tip5: "Mẹo: 🎲 Chủ đề phá vỡ sự im lặng.",
+    ccHint: "🎙 Phụ đề trực tiếp đã bật — bản dịch hiện ở đây",
     privacyP4: "Dịch tự động và phụ đề trực tiếp là tính năng hỗ trợ tùy chọn: văn bản chat và phụ đề có thể được gửi tới dịch vụ dịch (MyMemory), và trình duyệt của bạn có thể dùng nhận dạng giọng nói tích hợp để tạo phụ đề. Tắt phụ đề bất cứ lúc nào bằng nút CC. Chúng tôi không lưu bản ghi văn bản.",
     consent: "Nhấn Bắt đầu nghĩa là bạn xác nhận đủ 18+ và đồng ý với", terms: "Điều khoản", and: "và", privacy: "Chính sách bảo mật",
     online: "đang online",
@@ -1764,6 +1778,7 @@ const I18N = {
     tip3: "টিপস: ভাষা আলাদা হলে চ্যাট স্বয়ংক্রিয়ভাবে অনুবাদ হয়।",
     tip4: "টিপস: কাউকে বন্ধু করতে ১ মিনিট কথা বলুন।",
     tip5: "টিপস: নীরবতা এলে 🎲 বিষয় দিয়ে কথা শুরু করুন।",
+    ccHint: "🎙 লাইভ ক্যাপশন চালু — অনুবাদ এখানে দেখা যাবে",
     privacyP4: "অটো-অনুবাদ ও লাইভ ক্যাপশন ঐচ্ছিক সহায়ক: চ্যাট ও ক্যাপশনের লেখা অনুবাদ পরিষেবায় (MyMemory) পাঠানো হতে পারে, এবং আপনার ব্রাউজার ক্যাপশন তৈরি করতে তার অন্তর্নির্মিত বক্তৃতা শনাক্তকরণ ব্যবহার করতে পারে। CC বোতাম দিয়ে যেকোনো সময় ক্যাপশন বন্ধ করুন। আমরা ট্রান্সক্রিপ্ট সংরক্ষণ করি না।",
     consent: "শুরু চাপলে তুমি নিশ্চিত করো যে তোমার বয়স 18+ এবং আমাদের", terms: "শর্তাবলী", and: "ও", privacy: "গোপনীয়তা নীতিতে সম্মত",
     online: "অনলাইন",
@@ -1896,6 +1911,7 @@ const I18N = {
     tip3: "Tip: chat wordt automatisch vertaald als de talen verschillen.",
     tip4: "Tip: praat 1 minuut om iemand als vriend toe te voegen.",
     tip5: "Tip: 🎲 Onderwerp breekt het ijs als het stil wordt.",
+    ccHint: "🎙 Live ondertiteling aan — de vertaling verschijnt hier",
     privacyP4: "Automatische vertaling en live ondertitels zijn optionele hulpmiddelen: chat- en ondertiteltekst kan naar een vertaaldienst (MyMemory) worden gestuurd, en je browser kan zijn ingebouwde spraakherkenning gebruiken om ondertitels te maken. Zet ondertitels uit wanneer je wilt met de CC-knop. We bewaren geen transcripten.",
     consent: "Door op Start te tikken bevestig je dat je 18+ bent en ga je akkoord met onze", terms: "Voorwaarden", and: "en", privacy: "Privacybeleid",
     online: "online",
@@ -2028,6 +2044,7 @@ const I18N = {
     tip3: "Tip: awtomatikong isinasalin ang chat kapag magkaiba ang wika.",
     tip4: "Tip: makipag-usap ng 1 minuto para magdagdag ng kaibigan.",
     tip5: "Tip: 🎲 Paksa ang pangbasag ng katahimikan.",
+    ccHint: "🎙 Naka-on ang live captions — dito lalabas ang salin",
     privacyP4: "Opsyonal na tulong ang auto-translate at live captions: maaaring ipadala ang teksto ng chat at caption sa serbisyo ng pagsasalin (MyMemory), at maaaring gamitin ng browser mo ang built-in nitong speech recognition para gumawa ng captions. I-off ang captions anumang oras gamit ang CC button. Hindi kami nag-iimbak ng transcript.",
     consent: "Sa pag-tap ng Simula, kinukumpirma mong 18+ ka at sumasang-ayon sa aming", terms: "Mga Tuntunin", and: "at", privacy: "Patakaran sa Privacy",
     online: "online",
@@ -2160,6 +2177,7 @@ const I18N = {
     tip3: "Consiglio: la chat si traduce automaticamente se le lingue sono diverse.",
     tip4: "Consiglio: parla 1 minuto per aggiungere qualcuno come amico.",
     tip5: "Consiglio: 🎲 Argomento rompe il ghiaccio quando cala il silenzio.",
+    ccHint: "🎙 Sottotitoli live attivi — la traduzione appare qui",
     privacyP4: "La traduzione automatica e i sottotitoli in diretta sono aiuti facoltativi: il testo della chat e dei sottotitoli può essere inviato a un servizio di traduzione (MyMemory), e il tuo browser può usare il riconoscimento vocale integrato per creare i sottotitoli. Disattiva i sottotitoli quando vuoi con il pulsante CC. Non conserviamo trascrizioni.",
     consent: "Toccando Inizia confermi di avere 18+ e accetti i nostri", terms: "Termini", and: "e", privacy: "Informativa privacy",
     online: "online",
@@ -2292,6 +2310,7 @@ const I18N = {
     tip3: "Petua: sembang diterjemah secara automatik apabila bahasa berbeza.",
     tip4: "Petua: berbual 1 minit untuk menambah seseorang sebagai kawan.",
     tip5: "Petua: 🎲 Topik memecahkan kesunyian.",
+    ccHint: "🎙 Sari kata langsung aktif — terjemahan muncul di sini",
     privacyP4: "Terjemahan automatik dan kapsyen langsung ialah bantuan pilihan: teks sembang dan kapsyen mungkin dihantar ke perkhidmatan terjemahan (MyMemory), dan pelayar anda mungkin menggunakan pengecaman pertuturan terbina dalamnya untuk membuat kapsyen. Matikan kapsyen pada bila-bila masa dengan butang CC. Kami tidak menyimpan transkrip.",
     consent: "Dengan menekan Mula, anda mengesahkan berumur 18+ dan bersetuju dengan", terms: "Terma", and: "dan", privacy: "Dasar Privasi kami",
     online: "dalam talian",
@@ -2424,6 +2443,7 @@ const I18N = {
     tip3: "نکته: وقتی زبان‌ها متفاوت باشند، چت خودکار ترجمه می‌شود.",
     tip4: "نکته: ۱ دقیقه صحبت کن تا کسی را به‌عنوان دوست اضافه کنی.",
     tip5: "نکته: وقتی سکوت شد، 🎲 موضوع یخ را می‌شکند.",
+    ccHint: "🎙 زیرنویس زنده فعال است — ترجمه اینجا نمایش داده می‌شود",
     privacyP4: "ترجمه خودکار و زیرنویس زنده کمک‌های اختیاری‌اند: متن چت و زیرنویس ممکن است به یک سرویس ترجمه (MyMemory) فرستاده شود و مرورگرت ممکن است از تشخیص گفتار داخلی خود برای ساخت زیرنویس استفاده کند. هر وقت خواستی با دکمه CC زیرنویس را خاموش کن. ما هیچ متن گفت‌وگویی ذخیره نمی‌کنیم.",
     consent: "با زدن شروع، تأیید می‌کنی که 18+ هستی و با", terms: "شرایط", and: "و", privacy: "حریم خصوصی ما موافقی",
     online: "آنلاین",
@@ -2556,6 +2576,7 @@ const I18N = {
     tip3: "Wskazówka: czat tłumaczy się automatycznie, gdy języki się różnią.",
     tip4: "Wskazówka: rozmawiaj 1 minutę, aby dodać kogoś do znajomych.",
     tip5: "Wskazówka: 🎲 Temat przełamuje ciszę.",
+    ccHint: "🎙 Napisy na żywo włączone — tłumaczenie pojawi się tutaj",
     privacyP4: "Automatyczne tłumaczenie i napisy na żywo to opcjonalne pomoce: tekst czatu i napisów może być wysyłany do usługi tłumaczenia (MyMemory), a Twoja przeglądarka może używać wbudowanego rozpoznawania mowy do tworzenia napisów. Wyłącz napisy w dowolnej chwili przyciskiem CC. Nie przechowujemy transkrypcji.",
     consent: "Dotykając Start, potwierdzasz, że masz 18+ i zgadzasz się z naszymi", terms: "Warunkami", and: "i", privacy: "Polityką prywatności",
     online: "online",
@@ -2688,6 +2709,7 @@ const I18N = {
     tip3: "Kidokezo: gumzo hutafsiriwa kiotomatiki lugha zinapotofautiana.",
     tip4: "Kidokezo: ongea dakika 1 ili kumwongeza mtu kama rafiki.",
     tip5: "Kidokezo: 🎲 Mada huvunja ukimya.",
+    ccHint: "🎙 Manukuu ya moja kwa moja yamewashwa — tafsiri itaonekana hapa",
     privacyP4: "Tafsiri ya kiotomatiki na manukuu ya moja kwa moja ni visaidizi vya hiari: maandishi ya gumzo na manukuu yanaweza kutumwa kwa huduma ya tafsiri (MyMemory), na kivinjari chako kinaweza kutumia utambuzi wake wa usemi uliojengwa ndani kutengeneza manukuu. Zima manukuu wakati wowote kwa kitufe cha CC. Hatuhifadhi nakala za mazungumzo.",
     consent: "Kwa kugusa Anza, unathibitisha una miaka 18+ na unakubali", terms: "Masharti", and: "na", privacy: "Sera ya Faragha",
     online: "mtandaoni",
@@ -2820,6 +2842,7 @@ const I18N = {
     tip3: "İpucu: diller farklıysa sohbet otomatik çevrilir.",
     tip4: "İpucu: birini arkadaş eklemek için 1 dakika konuş.",
     tip5: "İpucu: sessizlik olunca 🎲 Konu buzu kırar.",
+    ccHint: "🎙 Canlı altyazı açık — çeviri burada görünecek",
     privacyP4: "Otomatik çeviri ve canlı altyazılar isteğe bağlı yardımcılar: sohbet ve altyazı metni bir çeviri hizmetine (MyMemory) gönderilebilir ve tarayıcın altyazı oluşturmak için yerleşik konuşma tanımasını kullanabilir. Altyazıları istediğin zaman CC düğmesiyle kapat. Konuşma dökümlerini saklamıyoruz.",
     consent: "Başla'ya dokunarak 18+ olduğunu ve", terms: "Şartlarımızı", and: "ve", privacy: "Gizlilik Politikamızı kabul ettiğini onaylarsın",
     online: "çevrimiçi",
@@ -2952,6 +2975,7 @@ const I18N = {
     tip3: "Порада: чат перекладається автоматично, якщо мови різні.",
     tip4: "Порада: поговори 1 хвилину, щоб додати людину в друзі.",
     tip5: "Порада: 🎲 Тема розрядить тишу.",
+    ccHint: "🎙 Субтитри увімкнено — переклад з'явиться тут",
     privacyP4: "Автопереклад і живі субтитри — необов'язкові помічники: текст чату й субтитрів може надсилатися до служби перекладу (MyMemory), а твій браузер може використовувати вбудоване розпізнавання мовлення для створення субтитрів. Вимкни субтитри будь-коли кнопкою CC. Ми не зберігаємо розшифровки.",
     consent: "Натискаючи «Почати», ти підтверджуєш, що тобі 18+, і погоджуєшся з", terms: "Умовами", and: "та", privacy: "Політикою конфіденційності",
     online: "онлайн",
@@ -3084,6 +3108,7 @@ const I18N = {
     tip3: "مشورہ: زبانیں مختلف ہوں تو چیٹ خودکار ترجمہ ہو جاتی ہے۔",
     tip4: "مشورہ: کسی کو دوست بنانے کے لیے 1 منٹ بات کریں۔",
     tip5: "مشورہ: خاموشی ہو جائے تو 🎲 موضوع سے بات شروع کریں۔",
+    ccHint: "🎙 لائیو کیپشن آن ہیں — ترجمہ یہاں نظر آئے گا",
     privacyP4: "خودکار ترجمہ اور لائیو کیپشن اختیاری سہولتیں ہیں: چیٹ اور کیپشن کا متن ترجمہ سروس (MyMemory) کو بھیجا جا سکتا ہے، اور آپ کا براؤزر کیپشن بنانے کے لیے اپنی بلٹ ان تقریر شناخت استعمال کر سکتا ہے۔ CC بٹن سے کسی بھی وقت کیپشن بند کریں۔ ہم ٹرانسکرپٹ محفوظ نہیں کرتے۔",
     consent: "شروع دبا کر تم تصدیق کرتے ہو کہ تم 18+ ہو اور ہماری", terms: "شرائط", and: "اور", privacy: "رازداری پالیسی سے متفق ہو",
     online: "آن لائن",
@@ -4041,7 +4066,12 @@ const BCP47 = { en:'en-US', id:'id-ID', ms:'ms-MY', ja:'ja-JP', ko:'ko-KR', zh:'
   ar:'ar-SA', bn:'bn-IN', nl:'nl-NL', tl:'fil-PH', fr:'fr-FR', de:'de-DE', hi:'hi-IN',
   it:'it-IT', fa:'fa-IR', pl:'pl-PL', pt:'pt-BR', ru:'ru-RU', es:'es-ES', sw:'sw-KE',
   th:'th-TH', tr:'tr-TR', uk:'uk-UA', ur:'ur-PK', vi:'vi-VN' };
-let recognition = null, ccOn = localStorage.getItem('yap-cc') !== 'off';
+let recognition = null, ccOn = localStorage.getItem('yap-cc') !== 'off', recognitionDead = false;
+function paintCC() {
+  const b = document.getElementById('btnCC');
+  b.classList.toggle('cc-off', !ccOn);
+  b.setAttribute('aria-pressed', String(ccOn));
+}
 function showCaption(main, original) {
   const box = $('captionBox'); if (!box) return;
   box.hidden = false;
@@ -4051,9 +4081,12 @@ function showCaption(main, original) {
   box._t = setTimeout(() => { box.hidden = true; }, 6000);
 }
 function startCaptions() {
+  if (!ccOn) return;
+  showCaption(t('ccHint'));
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR || !ccOn) return;
-  stopCaptions();
+  if (!SR) return;
+  recognitionDead = false;
+  stopCaptions(true);
   recognition = new SR();
   recognition.lang = BCP47[$('prefLanguage').value] || 'en-US';
   recognition.interimResults = true;
@@ -4066,24 +4099,26 @@ function startCaptions() {
     }
   };
   recognition.onend = () => {
-    if (ccOn && (state === 'in-call' || state === 'connecting')) {
+    if (!recognitionDead && ccOn && (state === 'in-call' || state === 'connecting')) {
       try { recognition.start(); } catch {}
     }
   };
-  recognition.onerror = () => {};
+  recognition.onerror = (e) => {
+    if (e && (e.error === 'not-allowed' || e.error === 'service-not-allowed' || e.error === 'audio-capture')) recognitionDead = true;
+  };
   try { recognition.start(); } catch {}
 }
-function stopCaptions() {
+function stopCaptions(keepBox) {
   if (recognition) { recognition.onend = null; try { recognition.stop(); } catch {} recognition = null; }
-  const box = $('captionBox'); if (box) box.hidden = true;
+  if (!keepBox) { const box = $('captionBox'); if (box) box.hidden = true; }
 }
 document.getElementById('btnCC').addEventListener('click', () => {
   ccOn = !ccOn;
   localStorage.setItem('yap-cc', ccOn ? 'on' : 'off');
-  document.getElementById('btnCC').classList.toggle('cc-off', !ccOn);
+  paintCC();
   if (ccOn) startCaptions(); else stopCaptions();
 });
-document.getElementById('btnCC').classList.toggle('cc-off', !ccOn);
+paintCC();
 
 
 // --- PWA + wake lock ---------------------------------------------------------
