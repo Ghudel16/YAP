@@ -671,3 +671,4 @@ html[data-theme="light"] body[data-screen="call"] #bg3d{opacity:.32}
 html[data-theme="light"] .partner-header{background:rgba(255,255,255,.92)}
 .add-friend-call{color:var(--ink)}
 body[data-theme="light"] #bg3d{opacity:.12!important}
+body::before{background-size:100% 100%,100% 100%,100% 100%,100% 100%,100% 110px!important}

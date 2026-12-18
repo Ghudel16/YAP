@@ -248,6 +248,12 @@
         ctx.lineTo(width, bottom);
         ctx.stroke();
 
+        // Smaller grid cells: intermediate lines between frame and center
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+        ctx.beginPath();
+        [cx-outerRingR/2, cx+outerRingR/2].forEach(x=>{ctx.moveTo(snap(x),0);ctx.lineTo(snap(x),height);});
+        [cy-outerRingR/2, cy+outerRingR/2, cy-outerRingR*1.5, cy+outerRingR*1.5].forEach(y=>{ctx.moveTo(0,snap(y));ctx.lineTo(width,snap(y));});
+        ctx.stroke();
         // Machined '+' registration crosshairs at the 4 frame intersections
         const crossCol = 'rgba(255, 255, 255, 0.28)';
         drawCrosshair(left, top, 7, crossCol, hairline);
