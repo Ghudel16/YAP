@@ -3838,7 +3838,7 @@ function floatReaction(emoji) {
 }
 document.getElementById('btnShare')?.addEventListener('click', async () => {
   const data = { title: 'YAP — Talk to a Stranger', text: 'Two strangers. One voice. No identity. Just talk.',
-    url: 'https://yap-i3gd.onrender.com' };
+    url: 'https://globalyap.live' };
   try { if (navigator.share) await navigator.share(data);
     else { await navigator.clipboard.writeText(data.url); alert(t('linkCopied') + data.url); } } catch (_) {}
 });
