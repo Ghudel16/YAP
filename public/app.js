@@ -4189,7 +4189,7 @@ function renderStats(){
     const s=JSON.parse(localStorage.getItem('yap-stats')||'null');
     const el=$('myStats'); if(!el||!s||!s.calls)return;
     const mins=Math.round(s.seconds/60);
-    el.textContent=t('statsLine').replace('{calls}',s.calls).replace('{mins}',mins).replace('{countries}',s.countries.length);
+    el.innerHTML='<span><b>'+s.calls+'</b><small>calls</small></span><span><b>'+mins+'</b><small>min talked</small></span><span><b>'+s.countries.length+'</b><small>countries met</small></span>';
     el.hidden=false;
   }catch{}
 }
