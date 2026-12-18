@@ -670,16 +670,19 @@ html[data-theme="light"] body[data-screen="call"] #bg3d{opacity:.32}
 .partner-header{background:rgba(16,16,18,.88)}
 html[data-theme="light"] .partner-header{background:rgba(255,255,255,.92)}
 .add-friend-call{color:var(--ink)}
-body[data-theme="light"] #bg3d{opacity:.12!important}
+html[data-theme="light"] #bg3d{opacity:.12!important}
 body::before{background-size:100% 100%,100% 100%,100% 100%,100% 100%,100% 110px!important}
 .modal-x{position:sticky;top:0;float:right;z-index:5;margin:-6px -6px 0 12px;background:rgba(20,16,12,.92)}
-body[data-theme="light"] .modal-x{background:rgba(255,253,249,.94)}
+html[data-theme="light"] .modal-x{background:rgba(255,253,249,.94)}
 .modal{background:rgba(23,19,16,.82);backdrop-filter:blur(14px)}
 .modal-x{background:rgba(23,19,16,.75)}
-body[data-theme="light"] .modal{background:rgba(255,253,249,.85);backdrop-filter:blur(14px)}
+html[data-theme="light"] .modal{background:rgba(255,253,249,.85);backdrop-filter:blur(14px)}
 .modal{background:rgba(23,19,16,.55)!important;backdrop-filter:blur(18px)}
 .modal-x{background:rgba(23,19,16,.5)!important}
-body[data-theme="light"] .modal{background:rgba(255,253,249,.62)!important}
+html[data-theme="light"] .modal{background:rgba(255,253,249,.62)!important}
 #bg3d{touch-action:pan-y}
 .modal-backdrop{background:rgba(0,0,0,.32)!important;backdrop-filter:blur(3px)}
 .friends-home{width:100%;margin-top:12px}
+
+/* Audit 2026-12-19: light modal chip borders readable over transparent bg */
+html[data-theme="light"] .chip{border-color:rgba(0,0,0,.28)}
