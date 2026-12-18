@@ -498,6 +498,12 @@ io.on('connection', (socket) => {
     io.to(partnerId).emit('reaction', { emoji: data.emoji });
   });
 
+  socket.on('check_friends', (data) => {
+    const codes = Array.isArray(data && data.codes) ? data.codes.slice(0, 20) : [];
+    const online = codes.filter((c) => typeof c === 'string' && codeOf.has(c.toUpperCase()));
+    socket.emit('friends_online', { online });
+  });
+
   socket.on('register_code', (data) => {
     const code = data && typeof data.code === 'string' ? data.code.toUpperCase().slice(0, 12) : '';
     if (!/^YAP-[A-Z0-9]{4}$/.test(code)) return;

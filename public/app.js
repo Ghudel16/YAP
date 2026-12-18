@@ -3427,7 +3427,7 @@ function renderFriends() {
   if (!list.length) box.querySelector('.prefs-note').textContent = t('noFriends');
   list.forEach((code) => {
     const row = document.createElement('div'); row.className = 'friend-row';
-    row.innerHTML = `<span>🧑 ${code}</span>`;
+    row.innerHTML = `<span><i class="presence-dot" data-code="${code}"></i>🧑 ${code}</span>`;
     const call = document.createElement('button'); call.className = 'btn-send'; call.textContent = t('callBtn');
     call.addEventListener('click', async () => {
       document.getElementById('settingsModal').hidden = true;
@@ -3759,3 +3759,19 @@ addEventListener('beforeinstallprompt',(e)=>{
   b.addEventListener('click',async()=>{b.remove();deferredInstall.prompt();});
   document.querySelector('.consent').after(b);
 });
+
+
+// --- Friend presence ----------------------------------------------------------
+setInterval(()=>{
+  if(!socket||document.getElementById('settingsModal').hidden)return;
+  const codes=friendList(); if(codes.length)socket.emit('check_friends',{codes});
+},4000);
+function hookPresence(){
+  if(!socket||socket._presenceHooked)return; socket._presenceHooked=true;
+  socket.on('friends_online',({online})=>{
+    document.querySelectorAll('.presence-dot').forEach(d=>{
+      d.classList.toggle('online',online.includes(d.dataset.code));
+    });
+  });
+}
+setInterval(hookPresence,1500);
