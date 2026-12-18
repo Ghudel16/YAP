@@ -3097,7 +3097,7 @@ function onConnected() {
   state = 'in-call';
   if(typeof keepAwake==='function')keepAwake(true);
   playConnectSound();
-  partnerCode = null; callSeconds = 0; codeShared = false;
+  partnerCode = null; callSeconds = 0; codeShared = false; statsRecorded=false;
   $('callHint').textContent = t('hint');
   callStartedAt = Date.now();
   clearInterval(timerInterval);
@@ -3141,6 +3141,7 @@ function watchLevels(remoteStream) {
 }
 
 function closePeerConnection() {
+  if(typeof recordStats==='function')recordStats();
   if (pc) { pc.close(); pc = null; } if (typeof stopCaptions === 'function') stopCaptions(); if(typeof keepAwake==='function')keepAwake(false);
   pendingIce = [];
   $('remoteAudio').srcObject = null;
@@ -3585,7 +3586,7 @@ async function translateText(text, from, to) {
 }
 
 const BCP47 = { en:'en-US', id:'id-ID', ms:'ms-MY', ja:'ja-JP', ko:'ko-KR', zh:'zh-CN',
-  ar:'ar-SA', bn:'bn-IN', nl:'nl-NL', fil:'fil-PH', fr:'fr-FR', de:'de-DE', hi:'hi-IN',
+  ar:'ar-SA', bn:'bn-IN', nl:'nl-NL', tl:'fil-PH', fr:'fr-FR', de:'de-DE', hi:'hi-IN',
   it:'it-IT', fa:'fa-IR', pl:'pl-PL', pt:'pt-BR', ru:'ru-RU', es:'es-ES', sw:'sw-KE',
   th:'th-TH', tr:'tr-TR', uk:'uk-UA', ur:'ur-PK', vi:'vi-VN' };
 let recognition = null, ccOn = localStorage.getItem('yap-cc') !== 'off';
@@ -3679,4 +3680,67 @@ document.addEventListener('keydown',(e)=>{
   if(k==='m')document.getElementById('btnMute').click();
   else if(k==='s')document.getElementById('btnSkip').click();
   else if(k==='escape')document.getElementById('btnEnd').click();
+});
+
+
+// --- Local stats + finding tips (browser only, never sent anywhere) ----------
+let statsRecorded=false;
+function recordStats(){
+  if(statsRecorded||typeof callSeconds!=='number'||callSeconds<5)return;
+  statsRecorded=true;
+  try{
+    const s=JSON.parse(localStorage.getItem('yap-stats')||'{"calls":0,"seconds":0,"countries":[]}');
+    s.calls++; s.seconds+=callSeconds;
+    const c=$('partnerCountry').textContent.trim();
+    if(c&&!s.countries.includes(c))s.countries.push(c);
+    localStorage.setItem('yap-stats',JSON.stringify(s));
+    renderStats();
+  }catch{}
+}
+function renderStats(){
+  try{
+    const s=JSON.parse(localStorage.getItem('yap-stats')||'null');
+    const el=$('myStats'); if(!el||!s||!s.calls)return;
+    const mins=Math.round(s.seconds/60);
+    el.textContent=`🎙️ ${s.calls} calls · ${mins} min talked · ${s.countries.length} countries met`;
+    el.hidden=false;
+  }catch{}
+}
+renderStats();
+const FINDING_TIPS=['Tip: pick interests to meet people into the same things.','Tip: captions translate your partner live — tap CC in call.','Tip: chat auto-translates when languages differ.','Tip: talk 1 minute to add someone as a friend.','Tip: 🎲 Topic breaks the ice when it gets quiet.'];
+setInterval(()=>{
+  const el=$('findingTip');
+  if(el&&document.body.dataset.screen==='finding')
+    el.textContent=FINDING_TIPS[Math.floor(Date.now()/4000)%FINDING_TIPS.length];
+},1000);
+
+
+// --- Volume + mic test --------------------------------------------------------
+const volSlider=document.getElementById('volumeSlider');
+volSlider.value=localStorage.getItem('yap-volume')||100;
+function applyVolume(){const a=$('remoteAudio');if(a)a.volume=volSlider.value/100;}
+volSlider.addEventListener('input',()=>{localStorage.setItem('yap-volume',volSlider.value);applyVolume();});
+applyVolume();
+let micTestStream=null,micTestRAF=null;
+document.getElementById('btnMicTest').addEventListener('click',async(e)=>{
+  const btn=e.currentTarget;
+  if(micTestStream){
+    micTestStream.getTracks().forEach(tr=>tr.stop());micTestStream=null;
+    cancelAnimationFrame(micTestRAF);$('micLevel').style.width='0%';btn.textContent='Test mic';return;
+  }
+  try{
+    micTestStream=await navigator.mediaDevices.getUserMedia({audio:true});
+    btn.textContent='Stop test';
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const an=ctx.createAnalyser();an.fftSize=256;
+    ctx.createMediaStreamSource(micTestStream).connect(an);
+    const data=new Uint8Array(an.frequencyBinCount);
+    (function loop(){
+      if(!micTestStream)return;
+      an.getByteFrequencyData(data);
+      const avg=data.reduce((a,b)=>a+b,0)/data.length;
+      $('micLevel').style.width=Math.min(100,avg*2.2)+'%';
+      micTestRAF=requestAnimationFrame(loop);
+    })();
+  }catch{btn.textContent='Mic blocked';}
 });

@@ -61,6 +61,7 @@
 
       <button id="btnStart" class="btn-primary" data-i18n="start">START TALKING</button>
 
+      <p class="my-stats" id="myStats" hidden></p>
       <p class="consent"><span data-i18n="consent">By tapping Start, you confirm you're 18+ and agree to our</span>
         <button type="button" class="link" data-open="terms" data-i18n="terms">Terms</button>
         <span data-i18n="and">and</span>
@@ -88,6 +89,7 @@
         <span class="radar-core"><img src="/logo.svg" alt="" /></span>
       </div>
       <h2 class="status-title" data-i18n="finding">FINDING SOMEONE…</h2>
+      <p class="finding-tip" id="findingTip"></p>
       <p class="sub" id="findingScope">Hang tight. The next voice you hear is a stranger.</p>
       <button id="btnCancel" class="btn-ghost" data-i18n="cancel">CANCEL</button>
     </section>
@@ -272,6 +274,11 @@
           <button type="button" class="chip" data-sound="on" data-i18n="soundOn">🔔 On</button>
           <button type="button" class="chip" data-sound="off" data-i18n="soundOff">🔕 Off</button>
         </div></div>
+      <div class="pref"><span>🔊 Partner volume</span>
+        <input type="range" id="volumeSlider" min="0" max="100" value="100" class="volume-slider"></div>
+      <div class="pref"><span>🎙️ Microphone test</span>
+        <div class="mic-test"><button type="button" class="chip" id="btnMicTest">Test mic</button>
+        <div class="mic-meter"><i id="micLevel"></i></div></div></div>
       <div class="pref"><span data-i18n="friendsLabel">Friends</span>
         <p class="friend-code"><span data-i18n="yourCode">Your code:</span> <b id="myCode">—</b>
           <button type="button" class="link" id="copyCode" data-i18n="copy">Copy</button></p>
