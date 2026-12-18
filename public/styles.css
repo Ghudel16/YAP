@@ -686,3 +686,10 @@ html[data-theme="light"] .modal{background:rgba(255,253,249,.62)!important}
 
 /* Audit 2026-12-19: light modal chip borders readable over transparent bg */
 html[data-theme="light"] .chip{border-color:rgba(0,0,0,.28)}
+.friend-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.friend-info{flex:1;display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.friend-info small{opacity:.6;width:100%}
+.friend-add{display:flex;gap:8px}.friend-add input{flex:1;min-width:0}
+.friends-count{color:#ff5a1f;font-size:18px}
+.presence-dot{width:9px;height:9px;border-radius:50%;background:#555;display:inline-block}
+.presence-dot.online{background:#22c55e;box-shadow:0 0 8px #22c55e}

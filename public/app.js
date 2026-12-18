@@ -3362,7 +3362,7 @@ function stopFinding() { clearInterval(findingInterval); }
 
 let partnerLangCode = null;
 function showPartner(partner) {
-  partnerLangCode = (partner && partner.language) || null;
+  partnerLangCode = (partner && partner.language) || null; window._partnerMeta = partner ? { country: partner.country, language: partner.language } : {};
   const country = partner && partner.country;
   const language = partner && partner.language;
   $('partnerFlag').textContent = flagEmoji(country);
@@ -3889,35 +3889,63 @@ function myFriendCode() {
   }
   return code;
 }
-function friendList() { try { return JSON.parse(localStorage.getItem('yap-friends')) || []; } catch (_) { return []; } }
-function saveFriend(code) {
+function friendList() {
+  try {
+    const raw = JSON.parse(localStorage.getItem('yap-friends')) || [];
+    return raw.map((f) => typeof f === 'string' ? { code: f } : f).filter((f) => f && f.code);
+  } catch (_) { return []; }
+}
+function storeFriends(list) { localStorage.setItem('yap-friends', JSON.stringify(list)); }
+function saveFriend(code, meta) {
   const list = friendList();
-  if (code && code !== myFriendCode() && !list.includes(code)) {
-    list.push(code); localStorage.setItem('yap-friends', JSON.stringify(list)); renderFriends();
-  }
+  if (!code || code === myFriendCode()) return;
+  const found = list.find((f) => f.code === code);
+  if (found) Object.assign(found, meta || {}, { lastTalked: Date.now(), calls: (found.calls || 0) + 1 });
+  else list.push(Object.assign({ code, addedAt: Date.now(), lastTalked: Date.now(), calls: 1 }, meta || {}));
+  storeFriends(list); renderFriends();
 }
 function renderFriends() {
-  const box = document.getElementById('friendsList'); if (!box) return;
   const list = friendList();
-  box.innerHTML = list.length ? '' : '<p class="prefs-note"></p>';
-  if (!list.length) box.querySelector('.prefs-note').textContent = t('noFriends');
-  list.forEach((code) => {
-    const row = document.createElement('div'); row.className = 'friend-row';
-    row.innerHTML = `<span><i class="presence-dot" data-code="${code}"></i>🧑 ${code}</span>`;
-    const call = document.createElement('button'); call.className = 'btn-send'; call.textContent = t('callBtn');
-    call.addEventListener('click', async () => {
-      document.getElementById('settingsModal').hidden = true;
-      try { await ensureMicAndSocket(); } catch (_) { show('home'); setError(t('micError')); return; }
-      socket.emit('call_friend', { code });
-      show('finding');
-      document.getElementById('findingScope').textContent = t('callingFriend');
+  const count = document.getElementById('friendsCount');
+  if (count) count.textContent = list.length ? '(' + list.length + ')' : '';
+  ['friendsList', 'friendsList2'].forEach((id) => {
+    const box = document.getElementById(id); if (!box) return;
+    box.innerHTML = '';
+    if (!list.length) {
+      const p = document.createElement('p'); p.className = 'prefs-note';
+      p.textContent = t('noFriends'); box.appendChild(p); return;
+    }
+    list.forEach((f) => {
+      const row = document.createElement('div'); row.className = 'friend-row';
+      const info = document.createElement('span'); info.className = 'friend-info';
+      const dot = document.createElement('i'); dot.className = 'presence-dot'; dot.dataset.code = f.code;
+      const name = document.createElement('b');
+      name.textContent = (f.country ? flagEmoji(f.country) + ' ' : '🧑 ') + (f.name || f.code);
+      const sub = document.createElement('small');
+      sub.textContent = [f.name ? f.code : '', f.language ? (LANGUAGE_NAMES[f.language] || f.language) : '',
+        f.calls ? f.calls + '×' : ''].filter(Boolean).join(' · ');
+      info.append(dot, name, sub);
+      const call = document.createElement('button'); call.className = 'btn-send'; call.textContent = '📞 ' + t('callBtn');
+      call.addEventListener('click', async () => {
+        document.querySelectorAll('.modal-backdrop').forEach((m) => { m.hidden = true; });
+        try { await ensureMicAndSocket(); } catch (_) { show('home'); setError(t('micError')); return; }
+        socket.emit('call_friend', { code: f.code });
+        show('finding');
+        document.getElementById('findingScope').textContent = t('callingFriend');
+      });
+      const edit = document.createElement('button'); edit.className = 'link'; edit.textContent = '✏️';
+      edit.title = 'Name';
+      edit.addEventListener('click', () => {
+        const name2 = prompt('Name for ' + f.code, f.name || '');
+        if (name2 !== null) {
+          const l = friendList(); const x = l.find((y) => y.code === f.code);
+          if (x) { x.name = name2.trim().slice(0, 24); storeFriends(l); renderFriends(); }
+        }
+      });
+      const del = document.createElement('button'); del.className = 'link'; del.textContent = t('remove');
+      del.addEventListener('click', () => { storeFriends(friendList().filter((c) => c.code !== f.code)); renderFriends(); });
+      row.append(info, call, edit, del); box.appendChild(row);
     });
-    const del = document.createElement('button'); del.className = 'link'; del.textContent = t('remove');
-    del.addEventListener('click', () => {
-      localStorage.setItem('yap-friends', JSON.stringify(friendList().filter((c) => c !== code)));
-      renderFriends();
-    });
-    row.append(call, del); box.appendChild(row);
   });
 }
 async function ensureMicAndSocket() {
@@ -3940,7 +3968,7 @@ renderFriends();
 // partner code sharing after 60s together
 let partnerCode = null, callSeconds = 0, codeShared = false;
 document.getElementById('btnAddPartner')?.addEventListener('click', () => {
-  if (partnerCode) { saveFriend(partnerCode); document.getElementById('btnAddPartner').textContent = t('friendAdded'); }
+  if (partnerCode) { saveFriend(partnerCode, window._partnerMeta); document.getElementById('btnAddPartner').textContent = t('friendAdded'); }
 });
 
 
@@ -3987,7 +4015,7 @@ if (location.hash === '#call') show('call');
 
 document.getElementById('btnAddPartnerCall')?.addEventListener('click', () => {
   if (partnerCode) {
-    saveFriend(partnerCode);
+    saveFriend(partnerCode, window._partnerMeta);
     const b = document.getElementById('btnAddPartnerCall');
     b.textContent = '✓ ' + t('friendAdded'); b.disabled = true;
   }
@@ -4209,7 +4237,7 @@ addEventListener('beforeinstallprompt',(e)=>{
 // --- Friend presence ----------------------------------------------------------
 setInterval(()=>{
   if(!socket||document.getElementById('settingsModal').hidden)return;
-  const codes=friendList(); if(codes.length)socket.emit('check_friends',{codes});
+  const codes=friendList().map(f=>f.code); if(codes.length)socket.emit('check_friends',{codes});
 },4000);
 function hookPresence(){
   if(!socket||socket._presenceHooked)return; socket._presenceHooked=true;
@@ -4274,6 +4302,23 @@ document.getElementById('chatInput').addEventListener('input',()=>{
 })();
 
 document.getElementById('btnFriendsHome')?.addEventListener('click',()=>{
-  document.getElementById('btnSettings').click();
-  setTimeout(()=>document.getElementById('friendsSection')?.scrollIntoView({behavior:'smooth',block:'start'}),350);
+  renderFriends();
+  document.getElementById('myCode2').textContent = myFriendCode();
+  document.getElementById('friendsModal').hidden = false;
+  if (!socket) { try { connectSocket(); } catch (_) {} }
 });
+document.getElementById('copyCode2')?.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(myFriendCode()); } catch (_) {}
+});
+document.getElementById('shareCode')?.addEventListener('click', async () => {
+  const url = location.origin + '/?add=' + myFriendCode();
+  if (navigator.share) { try { await navigator.share({ title: 'YAP', text: 'Add me on YAP: ' + myFriendCode(), url }); } catch (_) {} }
+  else { try { await navigator.clipboard.writeText(url); alert(url); } catch (_) {} }
+});
+document.getElementById('btnAddFriend2')?.addEventListener('click', () => {
+  const v = document.getElementById('friendCodeInput2').value.trim().toUpperCase();
+  if (/^YAP-[A-Z0-9]{4}$/.test(v)) { saveFriend(v); document.getElementById('friendCodeInput2').value = ''; }
+});
+const addParam = new URLSearchParams(location.search).get('add');
+if (addParam && /^YAP-[A-Z0-9]{4}$/i.test(addParam)) saveFriend(addParam.toUpperCase());
+if (location.hash === '#friends') document.getElementById('btnFriendsHome')?.click();

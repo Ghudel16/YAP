@@ -20,7 +20,7 @@
   <meta name="twitter:image" content="https://globalyap.live/og-image.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=DM+Mono:wght@500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=7" />
+  <link rel="stylesheet" href="/styles.css?v=8" />
   <link rel="icon" type="image/svg+xml" href="/logo.svg" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="canonical" href="https://globalyap.live/" />
@@ -219,6 +219,22 @@
     </div>
   </div>
 
+
+  <!-- FRIENDS MODAL -->
+  <div class="modal-backdrop" id="friendsModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true">
+      <button type="button" class="modal-x" data-close aria-label="Close">✕</button>
+      <h3>👥 <span data-i18n="friendsLabel">Friends</span> <span id="friendsCount" class="friends-count"></span></h3>
+      <p class="friend-code"><span data-i18n="yourCode">Your code:</span> <b id="myCode2">—</b>
+        <button type="button" class="link" id="copyCode2" data-i18n="copy">Copy</button>
+        <button type="button" class="link" id="shareCode">Share invite</button></p>
+      <div class="friend-add"><input id="friendCodeInput2" placeholder="Friend code, e.g. YAP-8K2P" maxlength="12">
+        <button type="button" class="btn-send" id="btnAddFriend2" data-i18n="add">Add</button></div>
+      <div id="friendsList2" class="friends-list"></div>
+      <p class="prefs-note" data-i18n="friendsNote">Talk with someone for over a minute and you can add each other as friends, then call back whenever they have YAP open. Your code and friend list stay in this browser only.</p>
+    </div>
+  </div>
+
   <!-- SETTINGS MODAL -->
   <div class="modal-backdrop" id="settingsModal" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
@@ -341,6 +357,6 @@
   <audio id="remoteAudio" autoplay playsinline></audio>
   <script src="/socket.io/socket.io.js"></script>
   <script src="/globe.js?v=4"></script>
-  <script src="/app.js?v=5"></script>
+  <script src="/app.js?v=6"></script>
 </body>
 </html>
