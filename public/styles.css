@@ -624,3 +624,11 @@ html[data-theme="light"] body::before{background:
 .screen,main,header,footer{background:transparent}
 body::before{z-index:1;pointer-events:none}
 header,main,footer{position:relative;z-index:2}
+/* Reference exactness pass */
+.hero-grid{padding-top:42vh}
+h1{font-size:clamp(56px,15vw,88px)}
+.btn-primary{background:linear-gradient(180deg,#ff7a1a,#ff4d00);color:#fff;text-shadow:none}
+.control-skip{background:linear-gradient(180deg,#ff7a1a,#ff4d00)!important;color:#fff!important}
+.avatar img,.avatar-flag{width:104px;height:104px}
+.call-avatars{gap:72px}
+#screen-finding .status-title{font-size:clamp(48px,13vw,76px)}
