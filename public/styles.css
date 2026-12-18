@@ -682,3 +682,4 @@ body[data-theme="light"] .modal{background:rgba(255,253,249,.85);backdrop-filter
 body[data-theme="light"] .modal{background:rgba(255,253,249,.62)!important}
 #bg3d{touch-action:pan-y}
 .modal-backdrop{background:rgba(0,0,0,.32)!important;backdrop-filter:blur(3px)}
+.friends-home{width:100%;margin-top:12px}

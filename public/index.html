@@ -20,7 +20,7 @@
   <meta name="twitter:image" content="https://globalyap.live/og-image.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=DM+Mono:wght@500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=6" />
+  <link rel="stylesheet" href="/styles.css?v=7" />
   <link rel="icon" type="image/svg+xml" href="/logo.svg" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="canonical" href="https://globalyap.live/" />
@@ -60,6 +60,7 @@
       <button id="prefSummary" class="pref-summary" type="button">✨ Pick your interests</button>
 
       <button id="btnStart" class="btn-primary" data-i18n="start">START TALKING</button>
+      <button id="btnFriendsHome" class="btn-ghost friends-home" type="button">👥 <span data-i18n="friendsLabel">Friends</span></button>
 
       <p class="my-stats" id="myStats" hidden></p>
       <p class="consent"><span data-i18n="consent">By tapping Start, you confirm you're 18+ and agree to our</span>
@@ -289,7 +290,7 @@
       <div class="pref"><span data-i18n="micTestLabel">🎙️ Microphone test</span>
         <div class="mic-test"><button type="button" class="chip" id="btnMicTest" data-i18n="testMic">Test mic</button>
         <div class="mic-meter"><i id="micLevel"></i></div></div></div>
-      <div class="pref"><span data-i18n="friendsLabel">Friends</span>
+      <div class="pref" id="friendsSection"><span data-i18n="friendsLabel">Friends</span>
         <p class="friend-code"><span data-i18n="yourCode">Your code:</span> <b id="myCode">—</b>
           <button type="button" class="link" id="copyCode" data-i18n="copy">Copy</button></p>
         <div class="friend-add"><input id="friendCodeInput" placeholder="Friend code, e.g. YAP-8K2P" data-i18n-placeholder="friendCodePlaceholder" maxlength="12">
@@ -340,6 +341,6 @@
   <audio id="remoteAudio" autoplay playsinline></audio>
   <script src="/socket.io/socket.io.js"></script>
   <script src="/globe.js?v=3"></script>
-  <script src="/app.js?v=3"></script>
+  <script src="/app.js?v=4"></script>
 </body>
 </html>

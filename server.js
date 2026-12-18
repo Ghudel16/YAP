@@ -190,11 +190,18 @@ const server = http.createServer((req, res) => {
           res.writeHead(200, { 'Content-Type': 'application/json' });
           return res.end(JSON.stringify({ translated: translateCache.get(key) }));
         }
-        const url = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(q) +
-          '&langpair=' + from + '|' + to;
-        const r = await fetch(url, { signal: AbortSignal.timeout(6000) });
-        const j = await r.json();
-        const out = j && j.responseData && j.responseData.translatedText;
+        let out = null;
+        try {
+          const g = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=' + from + '&tl=' + to + '&dt=t&q=' + encodeURIComponent(q), { signal: AbortSignal.timeout(6000) });
+          const gj = await g.json();
+          out = gj && gj[0] && gj[0].map((x) => x[0]).join('');
+        } catch {}
+        if (!out) {
+          const url = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(q) + '&langpair=' + from + '|' + to;
+          const r = await fetch(url, { signal: AbortSignal.timeout(6000) });
+          const j = await r.json();
+          out = j && j.responseData && j.responseData.translatedText;
+        }
         if (!out || /MYMEMORY WARNING|QUERY LENGTH LIMIT|SELECT TWO DISTINCT/i.test(out)) throw 0;
         if (translateCache.size > 500) translateCache.clear();
         translateCache.set(key, out);
