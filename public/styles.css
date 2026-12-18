@@ -10,8 +10,8 @@
   --ink:#f7f8f8; --ink-muted:#d0d6e0; --ink-subtle:#9aa0aa;
   --accent:#ff6a00; --accent-hover:#ff7d1f; --accent-ink:#180b00;
   --blue:#38bdf8; --green:#2ee68c; --red:#e63329;
-  --font:"Funnel Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --font-display:"Funnel Display",var(--font);
+  --font:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-display:"Space Grotesk",var(--font);
   --font-mono:"DM Mono",ui-monospace,monospace;
   --r-card:16px; --r-well:12px; --r-pill:999px;
   --wrap:1120px;
@@ -553,3 +553,7 @@ select,input{max-width:100%}
 .demo-line small{opacity:.6;font-size:13px}
 button{transition:transform var(--dur) var(--ease),background var(--dur) var(--ease),opacity var(--dur) var(--ease)}
 button:active{transform:scale(.97)}
+
+h1,.section-title{letter-spacing:-.02em}
+body{letter-spacing:-.011em}
+.faq details{opacity:1!important;transform:none!important}
