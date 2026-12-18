@@ -3997,6 +3997,12 @@ document.getElementById('btnAddPartnerCall')?.addEventListener('click', () => {
 async function translateText(text, from, to) {
   if (!from || !to || from === to) return text;
   try {
+    const r = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=' + from + '&tl=' + to + '&dt=t&q=' + encodeURIComponent(text));
+    const j = await r.json();
+    const out = j && j[0] && j[0].map((x) => x[0]).join('');
+    if (out) return out;
+  } catch {}
+  try {
     const r = await fetch('/translate', { method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text, from, to }) });
