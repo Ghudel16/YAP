@@ -642,3 +642,31 @@ h1{font-size:clamp(56px,15vw,88px)}
 .avatar::before{width:132px;height:132px}
 .avatar::after{width:160px;height:160px;opacity:.55}
 .pref-summary::after{content:'›';font-size:22px;opacity:.6}
+
+/* Audit 2026-12-18 23:36 vs 3 reference photos: grid visible, hero fits one
+   screen with A STRANGER. on one line, finding without radar logo,
+   call globe dimmed so avatars/controls read clean */
+body::before{background:
+ linear-gradient(90deg,transparent calc(4% - 1px),rgba(255,255,255,.14) calc(4% - 1px),rgba(255,255,255,.14) 4%,transparent 4%),
+ linear-gradient(90deg,transparent calc(33.33% - 1px),rgba(255,255,255,.13) calc(33.33% - 1px),rgba(255,255,255,.13) 33.33%,transparent 33.33%),
+ linear-gradient(90deg,transparent calc(66.66% - 1px),rgba(255,255,255,.13) calc(66.66% - 1px),rgba(255,255,255,.13) 66.66%,transparent 66.66%),
+ linear-gradient(90deg,transparent calc(96% - 1px),rgba(255,255,255,.14) calc(96% - 1px),rgba(255,255,255,.14) 96%,transparent 96%),
+ linear-gradient(rgba(255,255,255,.10) 1px,transparent 1px);
+ background-size:100% 100%,100% 100%,100% 100%,100% 100%,100% 220px}
+html[data-theme="light"] body::before{background:
+ linear-gradient(90deg,transparent calc(4% - 1px),rgba(0,0,0,.13) calc(4% - 1px),rgba(0,0,0,.13) 4%,transparent 4%),
+ linear-gradient(90deg,transparent calc(33.33% - 1px),rgba(0,0,0,.12) calc(33.33% - 1px),rgba(0,0,0,.12) 33.33%,transparent 33.33%),
+ linear-gradient(90deg,transparent calc(66.66% - 1px),rgba(0,0,0,.12) calc(66.66% - 1px),rgba(0,0,0,.12) 66.66%,transparent 66.66%),
+ linear-gradient(90deg,transparent calc(96% - 1px),rgba(0,0,0,.13) calc(96% - 1px),rgba(0,0,0,.13) 96%,transparent 96%),
+ linear-gradient(rgba(0,0,0,.09) 1px,transparent 1px);
+ background-size:100% 100%,100% 100%,100% 100%,100% 100%,100% 220px}
+.hero-grid{padding-top:36vh}
+h1{font-size:clamp(42px,12.8vw,84px);letter-spacing:-.03em;white-space:normal}
+.hero-copy .sub{font-size:16.5px;line-height:1.45}
+@media(min-width:900px){.hero-grid{padding-top:30vh}}
+.radar{visibility:hidden;height:196px;margin:18px auto 6px}
+body[data-screen="call"] #bg3d{opacity:.26}
+html[data-theme="light"] body[data-screen="call"] #bg3d{opacity:.32}
+.partner-header{background:rgba(16,16,18,.88)}
+html[data-theme="light"] .partner-header{background:rgba(255,255,255,.92)}
+.add-friend-call{color:var(--ink)}

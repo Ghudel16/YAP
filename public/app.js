@@ -4044,14 +4044,29 @@ document.getElementById('btnAddPartnerCall')?.addEventListener('click', () => {
     }
     // equator waveform ticks
     const t = (now || 0) / 300;
-    ctx.strokeStyle = 'rgba(255,90,31,0.85)'; ctx.lineWidth = 1.6;
+    ctx.strokeStyle = 'rgba(255,90,31,0.95)'; ctx.lineWidth = 2.4;
     for (let i = 0; i <= 90; i++) {
       const th = i / 90 * Math.PI * 2 + angle + mx;
       const x1 = Math.cos(th), z1 = Math.sin(th);
       if (z1 < 0) continue;
-      const amp = (Math.sin(i * 1.7 + t) * 0.5 + Math.sin(i * 0.6 - t * 1.3) * 0.5) * R * 0.045;
+      const amp = (Math.sin(i * 1.7 + t) * 0.5 + Math.sin(i * 0.6 - t * 1.3) * 0.5) * R * 0.085;
       const px = cx + x1 * R, py = cy + (-z1 * st) * R;
       ctx.beginPath(); ctx.moveTo(px, py - amp); ctx.lineTo(px, py + amp); ctx.stroke();
+    }
+    // white latitude tick bands (reference globe)
+    ctx.lineWidth = 1.6;
+    for (const latDeg of [38, -38]) {
+      const phi = latDeg * Math.PI / 180, ring = Math.cos(phi), yy = Math.sin(phi);
+      ctx.strokeStyle = light ? 'rgba(40,32,24,0.5)' : 'rgba(240,240,240,0.75)';
+      for (let i = 0; i <= 110; i++) {
+        const th = i / 110 * Math.PI * 2 + angle + mx;
+        const x1 = Math.cos(th) * ring, z1 = Math.sin(th) * ring;
+        if (z1 < 0.05) continue;
+        const y2 = yy * ct - z1 * st;
+        const px = cx + x1 * R, py = cy + y2 * R;
+        const len = R * 0.035 * (0.5 + z1);
+        ctx.beginPath(); ctx.moveTo(px, py - len); ctx.lineTo(px, py + len); ctx.stroke();
+      }
     }
     // outer tick ring
     ctx.strokeStyle = light ? 'rgba(40,32,24,0.18)' : 'rgba(235,235,235,0.22)';
