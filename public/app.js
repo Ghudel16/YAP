@@ -42,7 +42,7 @@ const I18N = {
     tip5: "Tip: 🎲 Topic breaks the ice when it gets quiet.",
     ccHint: "🎙 Live captions on — translations appear here",
     online: 'online', eyebrow: 'Two strangers. One voice. No identity.',
-    title: 'TALK TO<br />A STRANGER.',
+    title: 'TALK TO<br />A <span class="accent">STRANGER.</span>',
     sub: 'Open the site. Find a stranger. Start talking.<br />No account. No profile. No recording.',
     prefLanguage: 'Language', prefRegion: 'Region', prefCountry: 'Your country',
     prefsNote: 'Your partner only sees your country flag and language — never your exact location.',
