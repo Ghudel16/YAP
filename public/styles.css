@@ -533,3 +533,5 @@ body:not([data-screen="home"]) footer{display:none}
 select,input{max-width:100%}
 .presence-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#555;margin-right:7px}
 .presence-dot.online{background:#2ecc71;box-shadow:0 0 8px #2ecc71}
+.quality-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#888;margin-right:6px;vertical-align:middle}
+.quality-dot.good{background:#2ecc71}.quality-dot.ok{background:#f1c40f}.quality-dot.bad{background:#e74c3c}

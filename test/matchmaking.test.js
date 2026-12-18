@@ -163,6 +163,15 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   console.log('✓ friend invite + accept + code-hijack guard works');
   [e, f, g].forEach((s) => s.disconnect());
 
+  // Presence: registered code shows online, unknown code does not.
+  const h = clientIo(url); await once(h, 'connect');
+  h.emit('register_code', { code: 'YAP-HHHH' }); await sleep(100);
+  const pres = once(h, 'friends_online');
+  h.emit('check_friends', { codes: ['YAP-HHHH', 'YAP-ZZZZ'] });
+  assert.deepStrictEqual((await pres).online, ['YAP-HHHH']);
+  console.log('✓ friend presence works');
+  h.disconnect();
+
   [a, b, c, d].forEach((s) => s.disconnect());
   server.close();
   console.log('\nAll tests passed.');

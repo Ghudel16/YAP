@@ -112,7 +112,7 @@
       <div class="voice-orb" id="voiceOrb" aria-hidden="true">
         <div class="bars"><span></span><span></span><span></span><span></span><span></span></div>
       </div>
-      <p class="timer" id="callTimer">00:00</p>
+      <p class="timer"><span id="qualityDot" class="quality-dot" hidden></span><span id="callTimer">00:00</span></p>
       <p class="sub small" id="callHint">Say hi. Be kind. Skip anytime.</p>
 
       <div class="controls">
@@ -139,11 +139,11 @@
       </div>
       <div class="caption-box" id="captionBox" hidden><div class="caption-text" id="captionText"></div><div class="caption-original" id="captionOriginal"></div></div>
       <div class="icebreakers" id="icebreakers">
-        <button type="button" data-phrase="Hello! Nice to meet you 👋">👋 Hello</button>
-        <button type="button" data-phrase="Where are you from?">🌍 From where?</button>
-        <button type="button" data-phrase="What do you like to do for fun?">🎉 Hobbies?</button>
-        <button type="button" id="btnTopic">🎲 Topic</button>
-        <button type="button" id="btnGame">🃏 Would you rather</button>
+        <button type="button" data-phrase="Hello! Nice to meet you 👋" data-i18n="helloBtn">👋 Hello</button>
+        <button type="button" data-phrase="Where are you from?" data-i18n="fromWhereBtn">🌍 From where?</button>
+        <button type="button" data-phrase="What do you like to do for fun?" data-i18n="hobbiesBtn">🎉 Hobbies?</button>
+        <button type="button" id="btnTopic" data-i18n="topicBtn">🎲 Topic</button>
+        <button type="button" id="btnGame" data-i18n="wyrBtn">🃏 Would you rather</button>
       </div>
       <div class="chat">
         <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
@@ -275,10 +275,10 @@
           <button type="button" class="chip" data-sound="on" data-i18n="soundOn">🔔 On</button>
           <button type="button" class="chip" data-sound="off" data-i18n="soundOff">🔕 Off</button>
         </div></div>
-      <div class="pref"><span>🔊 Partner volume</span>
+      <div class="pref"><span data-i18n="partnerVolume">🔊 Partner volume</span>
         <input type="range" id="volumeSlider" min="0" max="100" value="100" class="volume-slider"></div>
-      <div class="pref"><span>🎙️ Microphone test</span>
-        <div class="mic-test"><button type="button" class="chip" id="btnMicTest">Test mic</button>
+      <div class="pref"><span data-i18n="micTestLabel">🎙️ Microphone test</span>
+        <div class="mic-test"><button type="button" class="chip" id="btnMicTest" data-i18n="testMic">Test mic</button>
         <div class="mic-meter"><i id="micLevel"></i></div></div></div>
       <div class="pref"><span data-i18n="friendsLabel">Friends</span>
         <p class="friend-code"><span data-i18n="yourCode">Your code:</span> <b id="myCode">—</b>
