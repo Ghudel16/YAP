@@ -3744,3 +3744,18 @@ document.getElementById('btnMicTest').addEventListener('click',async(e)=>{
     })();
   }catch{btn.textContent='Mic blocked';}
 });
+
+
+// --- Games + install prompt ---------------------------------------------------
+const WYR=['Would you rather fly or be invisible?','Would you rather live at the beach or in the mountains?','Would you rather always whisper or always shout?','Would you rather travel to the past or the future?','Would you rather have unlimited money or unlimited time?','Would you rather speak every language or play every instrument?','Would you rather never use a phone again or never watch TV again?','Would you rather be famous or be rich but unknown?'];
+document.getElementById('btnGame').addEventListener('click',()=>{
+  sendPhrase('🃏 '+WYR[Math.floor(Math.random()*WYR.length)]);
+});
+let deferredInstall=null;
+addEventListener('beforeinstallprompt',(e)=>{
+  e.preventDefault();deferredInstall=e;
+  const b=document.createElement('button');
+  b.className='install-btn';b.textContent='📲 Install YAP app';
+  b.addEventListener('click',async()=>{b.remove();deferredInstall.prompt();});
+  document.querySelector('.consent').after(b);
+});

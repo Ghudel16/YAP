@@ -25,6 +25,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const zlib = require('zlib');
 const { Server } = require('socket.io');
 const OG_IMAGE = require('./og-image');
 
@@ -125,6 +126,7 @@ async function iceServers() {
 }
 
 const translateCache = new Map();
+const translateHits = new Map();
 const server = http.createServer((req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'no-referrer');
@@ -172,6 +174,10 @@ const server = http.createServer((req, res) => {
   }
 
   if (req.url === '/translate' && req.method === 'POST') {
+    const ip = req.socket.remoteAddress || '?';
+    const hits = (translateHits.get(ip) || []).filter((x) => Date.now() - x < 60000);
+    if (hits.length >= 60) { res.writeHead(429); return res.end('{}'); }
+    hits.push(Date.now()); translateHits.set(ip, hits);
     let body = '';
     req.on('data', (c) => { body += c; if (body.length > 4000) req.destroy(); });
     req.on('end', async () => {
@@ -223,10 +229,13 @@ const server = http.createServer((req, res) => {
       res.end('Not found');
       return;
     }
-    res.writeHead(200, {
-      'Content-Type': MIME[path.extname(filePath)] || 'application/octet-stream',
-      'Cache-Control': 'no-cache',
-    });
+    const type = MIME[path.extname(filePath)] || 'application/octet-stream';
+    const compressible = /text|javascript|json|svg|xml/.test(type);
+    if (compressible && /gzip/.test(req.headers['accept-encoding'] || '') && data.length > 1024) {
+      res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-cache', 'Content-Encoding': 'gzip' });
+      return res.end(zlib.gzipSync(data));
+    }
+    res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-cache' });
     res.end(data);
   });
 });

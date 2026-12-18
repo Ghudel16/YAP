@@ -527,3 +527,4 @@ body:not([data-screen="home"]) footer{display:none}
 .mic-test{display:flex;align-items:center;gap:12px}
 .mic-meter{flex:1;height:10px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden}
 .mic-meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff6a00,#ffb347);transition:width .08s}
+.install-btn{display:block;margin:12px auto 0;background:transparent;border:1px solid rgba(255,140,40,.45);color:inherit;border-radius:999px;padding:9px 18px;cursor:pointer;font-size:14px}
