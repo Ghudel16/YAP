@@ -595,3 +595,14 @@ body{background:#0b0b0c!important;background-image:none!important}
 .hero-grid{padding-top:38vh}
 @media(min-width:900px){.hero-grid{padding-top:34vh}}
 h1 .accent,.accent{color:#ff5a1f!important}
+/* Light mode repair */
+html[data-theme="light"] body{background:#faf6f0!important;color:#1c1712}
+html[data-theme="light"] body::before{background:linear-gradient(rgba(0,0,0,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.05) 1px,transparent 1px);background-size:33.33% 180px}
+html[data-theme="light"] h1,html[data-theme="light"] h2,html[data-theme="light"] .section-title{color:#1c1712}
+html[data-theme="light"] .sub,html[data-theme="light"] .eyebrow,html[data-theme="light"] .consent{color:#4a4238;opacity:1}
+html[data-theme="light"] .pref-summary,html[data-theme="light"] .control,html[data-theme="light"] .partner-header,html[data-theme="light"] .add-friend-call{background:#fff;border-color:rgba(0,0,0,.12);color:#1c1712}
+html[data-theme="light"] .my-stats{border-color:rgba(0,0,0,.1)}
+html[data-theme="light"] .my-stats span+span{border-color:rgba(0,0,0,.1)}
+html[data-theme="light"] #bg3d{opacity:.8}
+html[data-theme="light"] .faq details,html[data-theme="light"] footer{color:#1c1712}
+html[data-theme="light"] .demo-line small{color:#6b5f4f;opacity:1}

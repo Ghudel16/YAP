@@ -3845,7 +3845,7 @@ document.getElementById('btnShare')?.addEventListener('click', async () => {
 
 // --- Theme, sound, friends --------------------------------------------------
 const yapSettings = {
-  get theme() { return localStorage.getItem('yap-theme') || 'dark'; },
+  get theme() { return new URLSearchParams(location.search).get('theme') || localStorage.getItem('yap-theme') || 'dark'; },
   get sound() { return localStorage.getItem('yap-sound') !== 'off'; },
 };
 function applyTheme(theme) {
@@ -4035,7 +4035,7 @@ document.getElementById('btnAddPartnerCall')?.addEventListener('click', () => {
       const depth = (z2 + 1) / 2;
       ctx.beginPath();
       ctx.arc(px, py, 0.6 + depth * 1.9, 0, 6.283);
-      ctx.fillStyle = Math.abs(y) < 0.07 ? `rgba(255,90,31,${0.25 + depth * 0.7})` : `rgba(240,240,240,${0.05 + depth * 0.5})`;
+      ctx.fillStyle = Math.abs(y) < 0.07 ? `rgba(255,90,31,${0.25 + depth * 0.7})` : (document.documentElement.dataset.theme==='light' ? `rgba(40,32,24,${0.05 + depth * 0.45})` : `rgba(240,240,240,${0.05 + depth * 0.5})`);
       ctx.fill();
     }
     ctx.beginPath(); ctx.arc(cx, cy, R * 0.98, 0, 6.283);
