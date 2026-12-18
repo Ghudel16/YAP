@@ -632,3 +632,13 @@ h1{font-size:clamp(56px,15vw,88px)}
 .avatar img,.avatar-flag{width:104px;height:104px}
 .call-avatars{gap:72px}
 #screen-finding .status-title{font-size:clamp(48px,13vw,76px)}
+.finding-scope-line{font-family:"DM Mono",monospace;opacity:.75;text-align:left;margin:18px 0 8px}
+.scope-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff5a1f;margin-right:10px}
+.finding-bar{height:5px;border-radius:99px;background:rgba(255,255,255,.12);margin:20px 0;overflow:hidden}
+.finding-bar span{display:block;height:100%;width:62%;background:#ff5a1f;border-radius:99px;animation:findbar 2.2s ease-in-out infinite alternate}
+@keyframes findbar{from{width:18%}to{width:82%}}
+.avatar{position:relative}
+.avatar::before,.avatar::after{content:'';position:absolute;top:-14px;left:50%;transform:translateX(-50%);border:1px dashed rgba(255,255,255,.22);border-radius:50%;pointer-events:none}
+.avatar::before{width:132px;height:132px}
+.avatar::after{width:160px;height:160px;opacity:.55}
+.pref-summary::after{content:'›';font-size:22px;opacity:.6}

@@ -4329,3 +4329,13 @@ document.getElementById('chatInput').addEventListener('input',()=>{
   };
   paint(); new MutationObserver(paint).observe(h,{childList:true});
 })();
+
+// Finding title: second line orange
+(function findingAccent(){
+  const h=document.querySelector('#screen-finding .status-title'); if(!h)return;
+  const paint=()=>{ if(h.querySelector('.accent'))return;
+    const words=h.textContent.trim().split(/\s+/);
+    if(words.length>1)h.innerHTML=words[0]+'<br /><span class="accent">'+words.slice(1).join(' ')+'</span>';
+  };
+  paint(); new MutationObserver(paint).observe(h,{childList:true});
+})();
