@@ -512,3 +512,9 @@ body:not([data-screen="home"]) footer{display:none}
 .add-friend-call{display:block;margin:0 auto 14px;padding:12px 28px;border:1px solid rgba(255,106,0,.55);
   color:var(--accent);border-radius:var(--r-pill);font-weight:700;animation:screenIn .4s var(--ease) both}
 #bg3d{position:fixed;inset:0;z-index:-1;pointer-events:none}
+.bubble-original{font-size:11px;opacity:.55;margin-top:3px}
+.caption-box{max-width:560px;margin:10px auto 0;padding:10px 16px;text-align:center;background:rgba(0,0,0,.45);border:1px solid rgba(255,140,40,.35);border-radius:14px}
+.caption-text{font-size:17px;font-weight:600;line-height:1.4}
+.caption-original{font-size:12px;opacity:.6;margin-top:2px}
+#btnCC{font-size:12px;font-weight:800;letter-spacing:.05em}
+#btnCC.cc-off{opacity:.35}

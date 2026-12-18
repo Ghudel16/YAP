@@ -124,10 +124,12 @@
 
       <button id="btnAddPartnerCall" class="btn-ghost add-friend-call" hidden>＋ Add as friend</button>
       <div class="reactions" id="reactions">
+        <button type="button" id="btnCC" title="Live captions">CC</button>
         <button type="button" data-emoji="👍">👍</button><button type="button" data-emoji="😂">😂</button>
         <button type="button" data-emoji="❤️">❤️</button><button type="button" data-emoji="🔥">🔥</button>
         <button type="button" data-emoji="👏">👏</button>
       </div>
+      <div class="caption-box" id="captionBox" hidden><div class="caption-text" id="captionText"></div><div class="caption-original" id="captionOriginal"></div></div>
       <div class="chat">
         <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
         <p class="chat-note" data-i18n="chatNote">Chat disappears when the call ends. Nothing is stored.</p>

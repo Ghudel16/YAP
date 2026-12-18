@@ -6,6 +6,27 @@
 
 const assert = require('assert');
 process.env.FRIEND_CODE_DELAY_MS = '800'; // friend codes reveal after 800ms in tests
+process.env.TURN_KEY_ID = 'test-key-id';
+process.env.TURN_KEY_API_TOKEN = 'test-secret';
+// Stub Cloudflare's credential endpoint; everything else uses real fetch.
+const realFetch = global.fetch;
+let turnCredentialCalls = 0;
+global.fetch = async (input, init) => {
+  if (String(input).includes('rtc.live.cloudflare.com')) {
+    turnCredentialCalls += 1;
+    assert.strictEqual(init.headers.Authorization, 'Bearer test-secret');
+    return {
+      ok: true,
+      json: async () => ({
+        iceServers: [
+          { urls: 'stun:stun.cloudflare.com:3478' },
+          { urls: 'turn:turn.cloudflare.com:3478?transport=udp', username: 'u', credential: 'p' },
+        ],
+      }),
+    };
+  }
+  return realFetch(input, init);
+};
 const { io: clientIo } = require('socket.io-client');
 const { server } = require('../server');
 
@@ -25,6 +46,18 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const res = await fetch(url + '/');
   assert.strictEqual(res.status, 200);
   assert.ok((await res.text()).includes('prefLanguage'), 'homepage should have language picker');
+
+  // /config.json serves Cloudflare TURN credentials generated server-side,
+  // and caches them instead of minting a new set per request.
+  const cfg1 = await (await fetch(url + '/config.json')).json();
+  assert.ok(
+    cfg1.iceServers.some((s) => String(s.urls).includes('turn:turn.cloudflare.com')),
+    'config should include a TURN relay'
+  );
+  const cfg2 = await (await fetch(url + '/config.json')).json();
+  assert.deepStrictEqual(cfg2.iceServers, cfg1.iceServers);
+  assert.strictEqual(turnCredentialCalls, 1, 'TURN credentials should be cached');
+  console.log('✓ Cloudflare TURN credentials served + cached');
 
   const a = clientIo(url); // Indonesian, Asia, Indonesia
   const b = clientIo(url); // Japanese, Asia, Japan

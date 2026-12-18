@@ -44,7 +44,7 @@ const MIME = {
   '.ico': 'image/x-icon',
 };
 
-function iceServers() {
+function staticIceServers() {
   const servers = [{ urls: 'stun:stun.l.google.com:19302' }];
   if (process.env.TURN_URLS) {
     servers.push({
@@ -56,6 +56,55 @@ function iceServers() {
   return servers;
 }
 
+// Cloudflare Realtime TURN: without a relay, calls between people on strict
+// NAT / mobile carrier networks often connect signaling but carry no audio.
+// Credentials are short-lived and generated server-side from TURN_KEY_ID +
+// TURN_KEY_API_TOKEN (the long-lived key secret never reaches the browser).
+// One shared credential set is cached and reused until shortly before it
+// expires, so /config.json cannot be used to mint unlimited credentials.
+const TURN_TTL_SECONDS = 3600;
+let turnCache = null; // { servers, expiresAt }
+
+async function iceServers() {
+  const keyId = process.env.TURN_KEY_ID;
+  const apiToken = process.env.TURN_KEY_API_TOKEN;
+  if (!keyId || !apiToken) return staticIceServers();
+  if (turnCache && turnCache.expiresAt > Date.now()) return turnCache.servers;
+  try {
+    const res = await fetch(
+      `https://rtc.live.cloudflare.com/v1/turn/keys/${encodeURIComponent(keyId)}/credentials/generate-ice-servers`,
+      {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${apiToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ ttl: TURN_TTL_SECONDS }),
+        signal: AbortSignal.timeout(3000),
+      }
+    );
+    if (!res.ok) throw new Error(`TURN credential request failed: ${res.status}`);
+    const data = await res.json();
+    const servers = Array.isArray(data.iceServers)
+      ? data.iceServers.filter((s) => s && (typeof s.urls === 'string' || Array.isArray(s.urls)))
+      : [];
+    if (!servers.some((s) => String(s.urls).includes('turn'))) {
+      throw new Error('TURN credential response had no TURN server');
+    }
+    turnCache = {
+      servers,
+      // Refresh 5 minutes before the credential itself expires.
+      expiresAt: Date.now() + (TURN_TTL_SECONDS - 300) * 1000,
+    };
+    return servers;
+  } catch (err) {
+    // Never let a TURN outage take the site down: fall back to STUN/static.
+    console.error('Cloudflare TURN unavailable, serving fallback ICE:', err.message);
+    return staticIceServers();
+  }
+}
+
+const translateCache = new Map();
 const server = http.createServer((req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'no-referrer');
@@ -68,7 +117,7 @@ const server = http.createServer((req, res) => {
     "font-src https://fonts.gstatic.com",
     "img-src 'self' data:",
     "media-src 'self' blob:",
-    "connect-src 'self' ws: wss:",
+    "connect-src 'self' ws: wss: https://api.mymemory.translated.net",
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "form-action 'self'",
@@ -79,15 +128,17 @@ const server = http.createServer((req, res) => {
   );
 
   if (req.url === '/config.json') {
-    res.writeHead(200, { 'Content-Type': MIME['.json'] });
-    res.end(
-      JSON.stringify({
-        iceServers: iceServers(),
+    iceServers().then((servers) => {
+      res.writeHead(200, { 'Content-Type': MIME['.json'], 'Cache-Control': 'no-store' });
+      res.end(
+        JSON.stringify({
+          iceServers: servers,
         // Set ICE_TRANSPORT_POLICY=relay (with TURN configured) to hide
         // peer IP addresses from each other.
-        iceTransportPolicy: process.env.ICE_TRANSPORT_POLICY || 'all',
-      })
-    );
+          iceTransportPolicy: process.env.ICE_TRANSPORT_POLICY || 'all',
+        })
+      );
+    });
     return;
   }
 
@@ -97,6 +148,37 @@ const server = http.createServer((req, res) => {
       'Cache-Control': 'public, max-age=86400',
     });
     res.end(OG_IMAGE);
+    return;
+  }
+
+  if (req.url === '/translate' && req.method === 'POST') {
+    let body = '';
+    req.on('data', (c) => { body += c; if (body.length > 4000) req.destroy(); });
+    req.on('end', async () => {
+      try {
+        const { text, from, to } = JSON.parse(body);
+        if (!text || !LANGUAGES.includes(from) || !LANGUAGES.includes(to) || from === to) throw 0;
+        const q = String(text).slice(0, 500);
+        const key = from + '|' + to + '|' + q;
+        if (translateCache.has(key)) {
+          res.writeHead(200, { 'Content-Type': 'application/json' });
+          return res.end(JSON.stringify({ translated: translateCache.get(key) }));
+        }
+        const url = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(q) +
+          '&langpair=' + from + '|' + to;
+        const r = await fetch(url, { signal: AbortSignal.timeout(6000) });
+        const j = await r.json();
+        const out = j && j.responseData && j.responseData.translatedText;
+        if (!out || /MYMEMORY WARNING|QUERY LENGTH LIMIT/i.test(out)) throw 0;
+        if (translateCache.size > 500) translateCache.clear();
+        translateCache.set(key, out);
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ translated: out }));
+      } catch {
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ translated: null }));
+      }
+    });
     return;
   }
 
@@ -366,6 +448,14 @@ io.on('connection', (socket) => {
     times.push(now);
     chatTimes.set(socket.id, times);
     io.to(partnerId).emit('chat', { text });
+  });
+
+  socket.on('caption', (data) => {
+    // Live captions: relayed only, never stored.
+    const partnerId = partnerOf.get(socket.id);
+    if (!partnerId || !data || typeof data.text !== 'string') return;
+    const text = data.text.trim().slice(0, 300);
+    if (text) io.to(partnerId).emit('caption', { text });
   });
 
   socket.on('typing', () => {

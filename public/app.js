@@ -2884,7 +2884,9 @@ function startFinding() {
 }
 function stopFinding() { clearInterval(findingInterval); }
 
+let partnerLangCode = null;
 function showPartner(partner) {
+  partnerLangCode = (partner && partner.language) || null;
   const country = partner && partner.country;
   const language = partner && partner.language;
   $('partnerFlag').textContent = flagEmoji(country);
@@ -2907,13 +2909,19 @@ function renderChatEmpty() {
     box.appendChild(div);
   }
 }
-function addChatBubble(text, mine) {
+function addChatBubble(text, mine, original) {
   const box = $('chatMessages');
   const empty = box.querySelector('.chat-empty');
   if (empty) empty.remove();
   const div = document.createElement('div');
   div.className = 'bubble ' + (mine ? 'mine' : 'theirs');
   div.textContent = text;
+  if (original) {
+    const small = document.createElement('div');
+    small.className = 'bubble-original';
+    small.textContent = original;
+    div.appendChild(small);
+  }
   box.appendChild(div);
   box.scrollTop = box.scrollHeight;
 }
@@ -2950,6 +2958,14 @@ function connectSocket() {
   socket.on('friend_offline', () => { alert(t('friendOffline')); show('home'); });
   socket.on('friend_busy', () => { alert(t('friendBusy')); show('home'); });
   socket.on('friend_declined', () => { alert(t('friendDeclined')); show('home'); });
+  socket.on('caption', async ({ text }) => {
+    if (!ccOn || typeof text !== 'string') return;
+    const mine = $('prefLanguage').value;
+    if (partnerLangCode && partnerLangCode !== mine) {
+      const translated = await translateText(text, partnerLangCode, mine);
+      showCaption(translated || text, text);
+    } else showCaption(text);
+  });
   socket.on('typing', () => {
     const note = document.getElementById('typingNote');
     if (!note) return; note.hidden = false;
@@ -2969,10 +2985,23 @@ function connectSocket() {
     show('call');
     $('callHint').textContent = t('connecting');
     await startPeerConnection(initiator);
+    startCaptions();
   });
 
-  socket.on('chat', ({ text }) => {
-    if (typeof text === 'string') addChatBubble(text.slice(0, 500), false);
+  socket.on('chat', async ({ text }) => {
+    if (typeof text !== 'string') return;
+    const clean = text.slice(0, 500);
+    const mine = $('prefLanguage').value;
+    if (partnerLangCode && partnerLangCode !== mine) {
+      try {
+        const translated = await translateText(clean, partnerLangCode, mine);
+        if (translated && translated.trim().toLowerCase() !== clean.trim().toLowerCase()) {
+          addChatBubble(translated, false, clean);
+          return;
+        }
+      } catch {}
+    }
+    addChatBubble(clean, false);
   });
 
   socket.on('signal', async (data) => {
@@ -3103,7 +3132,7 @@ function watchLevels(remoteStream) {
 }
 
 function closePeerConnection() {
-  if (pc) { pc.close(); pc = null; }
+  if (pc) { pc.close(); pc = null; } if (typeof stopCaptions === 'function') stopCaptions();
   pendingIce = [];
   $('remoteAudio').srcObject = null;
   clearInterval(timerInterval);
@@ -3527,3 +3556,69 @@ document.getElementById('btnAddPartnerCall')?.addEventListener('click', () => {
     ctx.strokeStyle = 'rgba(255,106,0,0.10)'; ctx.lineWidth = 1; ctx.stroke();
   })();
 })();
+
+
+// --- Auto-translate + live captions -----------------------------------------
+async function translateText(text, from, to) {
+  try {
+    const r = await fetch('https://api.mymemory.translated.net/get?q=' +
+      encodeURIComponent(text) + '&langpair=' + from + '|' + to);
+    const j = await r.json();
+    const out = j && j.responseData && j.responseData.translatedText;
+    if (out && !/MYMEMORY WARNING|QUERY LENGTH LIMIT/i.test(out)) return out;
+  } catch {}
+  try {
+    const r = await fetch('/translate', { method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, from, to }) });
+    return (await r.json()).translated;
+  } catch { return null; }
+}
+
+const BCP47 = { en:'en-US', id:'id-ID', ms:'ms-MY', ja:'ja-JP', ko:'ko-KR', zh:'zh-CN',
+  ar:'ar-SA', bn:'bn-IN', nl:'nl-NL', fil:'fil-PH', fr:'fr-FR', de:'de-DE', hi:'hi-IN',
+  it:'it-IT', fa:'fa-IR', pl:'pl-PL', pt:'pt-BR', ru:'ru-RU', es:'es-ES', sw:'sw-KE',
+  th:'th-TH', tr:'tr-TR', uk:'uk-UA', ur:'ur-PK', vi:'vi-VN' };
+let recognition = null, ccOn = localStorage.getItem('yap-cc') !== 'off';
+function showCaption(main, original) {
+  const box = $('captionBox'); if (!box) return;
+  box.hidden = false;
+  $('captionText').textContent = main;
+  $('captionOriginal').textContent = original && original !== main ? original : '';
+  clearTimeout(box._t);
+  box._t = setTimeout(() => { box.hidden = true; }, 6000);
+}
+function startCaptions() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR || !ccOn) return;
+  stopCaptions();
+  recognition = new SR();
+  recognition.lang = BCP47[$('prefLanguage').value] || 'en-US';
+  recognition.interimResults = true;
+  recognition.continuous = true;
+  recognition.onresult = (e) => {
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const text = e.results[i][0].transcript.trim();
+      if (!text) continue;
+      if (e.results[i].isFinal) socket.emit('caption', { text });
+    }
+  };
+  recognition.onend = () => {
+    if (ccOn && (state === 'in-call' || state === 'connecting')) {
+      try { recognition.start(); } catch {}
+    }
+  };
+  recognition.onerror = () => {};
+  try { recognition.start(); } catch {}
+}
+function stopCaptions() {
+  if (recognition) { recognition.onend = null; try { recognition.stop(); } catch {} recognition = null; }
+  const box = $('captionBox'); if (box) box.hidden = true;
+}
+document.getElementById('btnCC').addEventListener('click', () => {
+  ccOn = !ccOn;
+  localStorage.setItem('yap-cc', ccOn ? 'on' : 'off');
+  document.getElementById('btnCC').classList.toggle('cc-off', !ccOn);
+  if (ccOn) startCaptions(); else stopCaptions();
+});
+document.getElementById('btnCC').classList.toggle('cc-off', !ccOn);
