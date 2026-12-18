@@ -606,3 +606,6 @@ html[data-theme="light"] .my-stats span+span{border-color:rgba(0,0,0,.1)}
 html[data-theme="light"] #bg3d{opacity:.8}
 html[data-theme="light"] .faq details,html[data-theme="light"] footer{color:#1c1712}
 html[data-theme="light"] .demo-line small{color:#6b5f4f;opacity:1}
+/* Blueprint grid lines like reference */
+body::before{background:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:33.33% 220px;background-position:center top}
+html[data-theme="light"] body::before{background:linear-gradient(rgba(0,0,0,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.07) 1px,transparent 1px);background-size:33.33% 220px}
