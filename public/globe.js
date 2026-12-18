@@ -40,12 +40,12 @@
 
       let width = window.innerWidth;
       let height = window.innerHeight;
-      let dpr = Math.min(window.devicePixelRatio || 1, 2.0);
+      let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
       function updateCanvasSize() {
         width = window.innerWidth;
         height = window.innerHeight;
-        dpr = Math.min(window.devicePixelRatio || 1, 2.0);
+        dpr = Math.min(window.devicePixelRatio || 1, 1.5);
         canvas.width = Math.floor(width * dpr);
         canvas.height = Math.floor(height * dpr);
         canvas.style.width = width + 'px';
@@ -571,6 +571,8 @@
         if (!state.paused) {
           state.time += dt;
           state.rotY += dt * state.rotSpeed * 0.28;
+          if (state.velY) { state.rotY += state.velY; state.velY *= Math.pow(0.02, dt); if (Math.abs(state.velY) < 0.0001) state.velY = 0; }
+          if (state.velX) { state.rotX = Math.max(-1.1, Math.min(1.1, state.rotX + state.velX)); state.velX *= Math.pow(0.02, dt); if (Math.abs(state.velX) < 0.0001) state.velX = 0; }
           state.ringAngleCW += dt * 0.025;
           state.ringAngleCCW -= dt * 0.014;
 
@@ -773,8 +775,8 @@
       window.addEventListener('pointermove',e=>{
         state.lastPointerTime=performance.now();
         if(!drag){state.targetParallaxX=(e.clientX/width-.5)*.35;state.targetParallaxY=(e.clientY/height-.5)*.22;return;}
-        state.rotY+=(e.clientX-drag.x)*.008;
-        state.rotX=Math.max(-1.1,Math.min(1.1,state.rotX+(e.clientY-drag.y)*.006));
+        state.velY=((e.clientX-drag.x)*.008);state.rotY+=state.velY;
+        state.velX=(e.clientY-drag.y)*.006;state.rotX=Math.max(-1.1,Math.min(1.1,state.rotX+state.velX));
         drag={x:e.clientX,y:e.clientY};
       });
       ['pointerup','pointercancel'].forEach(ev=>window.addEventListener(ev,()=>drag=null));
