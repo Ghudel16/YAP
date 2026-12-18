@@ -677,3 +677,8 @@ body[data-theme="light"] .modal-x{background:rgba(255,253,249,.94)}
 .modal{background:rgba(23,19,16,.82);backdrop-filter:blur(14px)}
 .modal-x{background:rgba(23,19,16,.75)}
 body[data-theme="light"] .modal{background:rgba(255,253,249,.85);backdrop-filter:blur(14px)}
+.modal{background:rgba(23,19,16,.55)!important;backdrop-filter:blur(18px)}
+.modal-x{background:rgba(23,19,16,.5)!important}
+body[data-theme="light"] .modal{background:rgba(255,253,249,.62)!important}
+#bg3d{touch-action:pan-y}
+.modal-backdrop{background:rgba(0,0,0,.32)!important;backdrop-filter:blur(3px)}

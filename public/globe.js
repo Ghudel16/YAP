@@ -764,5 +764,19 @@
       });
 
       // UI Controls Wiring
-            requestAnimationFrame(animate);
+            // Drag to spin the sphere (play when bored)
+      let drag=null;
+      window.addEventListener('pointerdown',e=>{
+        if(e.target.closest('button,input,select,textarea,a,.modal,.modal-backdrop,details,summary'))return;
+        drag={x:e.clientX,y:e.clientY};state.lastPointerTime=performance.now();
+      });
+      window.addEventListener('pointermove',e=>{
+        state.lastPointerTime=performance.now();
+        if(!drag){state.targetParallaxX=(e.clientX/width-.5)*.35;state.targetParallaxY=(e.clientY/height-.5)*.22;return;}
+        state.rotY+=(e.clientX-drag.x)*.008;
+        state.rotX=Math.max(-1.1,Math.min(1.1,state.rotX+(e.clientY-drag.y)*.006));
+        drag={x:e.clientX,y:e.clientY};
+      });
+      ['pointerup','pointercancel'].forEach(ev=>window.addEventListener(ev,()=>drag=null));
+      requestAnimationFrame(animate);
     })();
