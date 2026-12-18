@@ -145,6 +145,10 @@ const prefsOf = new Map(); // socket id -> { language, region, country, countryR
 const chatTimes = new Map();
 const codeOf = new Map(); // friend code -> socket id (only while that socket is connected)
 const inviteTimes = new Map(); // socket id -> timestamps of recent friend invites
+const pairStartedAt = new Map(); // socket id -> when the current pairing began
+// Friend codes are only revealed after this long talking together, enforced
+// server-side so the code truly is not shared before then (Privacy Policy).
+const FRIEND_CODE_DELAY_MS = Number(process.env.FRIEND_CODE_DELAY_MS) || 60000;
 
 // Preferences are self-declared by the user (never derived from IP location):
 // the country/language a partner sees is exactly what the user picked, and
@@ -218,6 +222,8 @@ function endPairing(socket, { notifyPartner = true, reason = 'partner_left' } = 
   if (!partnerId) return null;
   partnerOf.delete(socket.id);
   partnerOf.delete(partnerId);
+  pairStartedAt.delete(socket.id);
+  pairStartedAt.delete(partnerId);
   lastPartnerOf.set(socket.id, { id: partnerId, at: Date.now() });
   lastPartnerOf.set(partnerId, { id: socket.id, at: Date.now() });
   if (notifyPartner) io.to(partnerId).emit(reason);
@@ -239,11 +245,17 @@ function pairUp(aId, bId) {
   // aId was waiting first, so aId creates the WebRTC offer.
   io.to(aId).emit('matched', { initiator: true, partner: publicPartnerInfo(bId) });
   io.to(bId).emit('matched', { initiator: false, partner: publicPartnerInfo(aId) });
-  // Exchange friend codes up front; the client only reveals "Add as friend"
-  // after 60 seconds of talking, so throttled timers can't lose the code.
-  const aSock = io.sockets.sockets.get(aId), bSock = io.sockets.sockets.get(bId);
-  if (aSock?.data.code) io.to(bId).emit('partner_code', { code: aSock.data.code });
-  if (bSock?.data.code) io.to(aId).emit('partner_code', { code: bSock.data.code });
+  // Reveal friend codes only after 60 seconds together, timed by the server
+  // (a phone's throttled timer can't lose it, and the code is never sent
+  // before then, matching the Privacy Policy).
+  pairStartedAt.set(aId, Date.now());
+  pairStartedAt.set(bId, Date.now());
+  setTimeout(() => {
+    if (partnerOf.get(aId) !== bId) return; // already parted
+    const aSock = io.sockets.sockets.get(aId), bSock = io.sockets.sockets.get(bId);
+    if (aSock?.data.code) io.to(bId).emit('partner_code', { code: aSock.data.code });
+    if (bSock?.data.code) io.to(aId).emit('partner_code', { code: bSock.data.code });
+  }, FRIEND_CODE_DELAY_MS).unref?.();
 }
 
 function matchScore(a, b, now) {
@@ -420,7 +432,10 @@ io.on('connection', (socket) => {
   });
   socket.on('share_code', () => {
     const partnerId = partnerOf.get(socket.id);
-    if (partnerId && socket.data.code) io.to(partnerId).emit('partner_code', { code: socket.data.code });
+    const started = pairStartedAt.get(socket.id);
+    if (partnerId && socket.data.code && started && Date.now() - started >= FRIEND_CODE_DELAY_MS) {
+      io.to(partnerId).emit('partner_code', { code: socket.data.code });
+    }
   });
 
   socket.on('skip', () => {

@@ -5,6 +5,7 @@
    signaling relay, in-call chat, skip, and partner_left behavior. */
 
 const assert = require('assert');
+process.env.FRIEND_CODE_DELAY_MS = '800'; // friend codes reveal after 800ms in tests
 const { io: clientIo } = require('socket.io-client');
 const { server } = require('../server');
 
@@ -31,6 +32,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const d = clientIo(url); // Indonesian, Asia, Singapore
   await Promise.all([a, b, c, d].map((s) => once(s, 'connect')));
 
+  a.emit('register_code', { code: 'YAP-1111' });
+  c.emit('register_code', { code: 'YAP-2222' });
+
   // A waits; B (different language) joins and must NOT match A yet.
   a.emit('join_queue', { language: 'id', region: 'asia', country: 'ID' });
   await once(a, 'waiting');
@@ -52,6 +56,17 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   assert.deepStrictEqual(aInfo.partner, { country: 'MY', language: 'id', interests: [] });
   assert.deepStrictEqual(cInfo.partner, { country: 'ID', language: 'id', interests: [] });
   console.log('✓ matching + partner country/language info works');
+
+  // Friend codes must NOT arrive at match time, only after the delay.
+  let earlyCode = false;
+  a.once('partner_code', () => { earlyCode = true; });
+  await sleep(300);
+  assert.strictEqual(earlyCode, false, 'friend code must not be shared before the delay');
+  const aCode = once(a, 'partner_code', 2000);
+  const cCode = once(c, 'partner_code', 2000);
+  assert.strictEqual((await aCode).code, 'YAP-2222');
+  assert.strictEqual((await cCode).code, 'YAP-1111');
+  console.log('✓ friend codes revealed only after the delay, by the server');
 
   // Signaling relay A -> C
   const gotSignal = once(c, 'signal');
