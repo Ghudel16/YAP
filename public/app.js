@@ -4317,3 +4317,15 @@ setInterval(()=>{
 document.getElementById('chatInput').addEventListener('input',()=>{
   document.getElementById('icebreakers').classList.add('gone');
 });
+
+// Hero accent: last word orange in every language
+(function accentTitle(){
+  const h=document.querySelector('h1'); if(!h) return;
+  const paint=()=>{ if(h.querySelector('.accent'))return;
+    const parts=h.innerHTML.split('<br>');
+    const last=parts[parts.length-1].trim();
+    const words=last.split(/\s+/);
+    if(words.length>1){words[words.length-1]='<span class="accent">'+words[words.length-1]+'</span>';parts[parts.length-1]=words.join(' ');h.innerHTML=parts.join('<br>');}
+  };
+  paint(); new MutationObserver(paint).observe(h,{childList:true});
+})();

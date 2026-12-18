@@ -609,3 +609,18 @@ html[data-theme="light"] .demo-line small{color:#6b5f4f;opacity:1}
 /* Blueprint grid lines like reference */
 body::before{background:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:33.33% 220px;background-position:center top}
 html[data-theme="light"] body::before{background:linear-gradient(rgba(0,0,0,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.07) 1px,transparent 1px);background-size:33.33% 220px}
+/* Blueprint boxes + globe on every screen */
+body::before{z-index:0;background:
+ linear-gradient(90deg,transparent calc(33.33% - 1px),rgba(255,255,255,.09) calc(33.33% - 1px),rgba(255,255,255,.09) 33.33%,transparent 33.33%),
+ linear-gradient(90deg,transparent calc(66.66% - 1px),rgba(255,255,255,.09) calc(66.66% - 1px),rgba(255,255,255,.09) 66.66%,transparent 66.66%),
+ linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px);
+ background-size:100% 100%,100% 100%,100% 220px}
+html[data-theme="light"] body::before{background:
+ linear-gradient(90deg,transparent calc(33.33% - 1px),rgba(0,0,0,.09) calc(33.33% - 1px),rgba(0,0,0,.09) 33.33%,transparent 33.33%),
+ linear-gradient(90deg,transparent calc(66.66% - 1px),rgba(0,0,0,.09) calc(66.66% - 1px),rgba(0,0,0,.09) 66.66%,transparent 66.66%),
+ linear-gradient(rgba(0,0,0,.07) 1px,transparent 1px);
+ background-size:100% 100%,100% 100%,100% 220px}
+#bg3d{position:fixed;inset:0;z-index:0;pointer-events:none}
+.screen,main,header,footer{background:transparent}
+body::before{z-index:1;pointer-events:none}
+header,main,footer{position:relative;z-index:2}
