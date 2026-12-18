@@ -22,6 +22,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400..800&family=Funnel+Sans:wght@400..700&family=DM+Mono:wght@500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
   <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="canonical" href="https://yap-i3gd.onrender.com/" />
+  <meta name="robots" content="index,follow" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 </head>
 <body>
 <div id="skeleton" aria-hidden="true"><div class="skel-wrap">
@@ -130,6 +136,12 @@
         <button type="button" data-emoji="👏">👏</button>
       </div>
       <div class="caption-box" id="captionBox" hidden><div class="caption-text" id="captionText"></div><div class="caption-original" id="captionOriginal"></div></div>
+      <div class="icebreakers" id="icebreakers">
+        <button type="button" data-phrase="Hello! Nice to meet you 👋">👋 Hello</button>
+        <button type="button" data-phrase="Where are you from?">🌍 From where?</button>
+        <button type="button" data-phrase="What do you like to do for fun?">🎉 Hobbies?</button>
+        <button type="button" id="btnTopic">🎲 Topic</button>
+      </div>
       <div class="chat">
         <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
         <p class="chat-note" data-i18n="chatNote">Chat disappears when the call ends. Nothing is stored.</p>

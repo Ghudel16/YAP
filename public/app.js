@@ -2990,7 +2990,7 @@ function connectSocket() {
 
   socket.on('chat', async ({ text }) => {
     if (typeof text !== 'string') return;
-    const clean = text.slice(0, 500);
+    const clean = maskProfanity(text.slice(0, 500));
     const mine = $('prefLanguage').value;
     if (partnerLangCode && partnerLangCode !== mine) {
       try {
@@ -3054,7 +3054,9 @@ async function flushIce() {
   pendingIce = [];
 }
 
+let isInitiator=false;
 async function startPeerConnection(initiator) {
+  isInitiator=initiator;
   closePeerConnection();
   pendingIce = [];
   pc = new RTCPeerConnection(rtcConfig);
@@ -3074,6 +3076,12 @@ async function startPeerConnection(initiator) {
     if (pc.connectionState === 'connected') onConnected();
     if (['failed', 'disconnected', 'closed'].includes(pc.connectionState) && state === 'in-call') {
       $('callHint').textContent = t('hiccup');
+      if (pc.connectionState === 'failed' && isInitiator) {
+        pc.createOffer({ iceRestart: true }).then(async (offer) => {
+          await pc.setLocalDescription(offer);
+          socket.emit('signal', { type: 'offer', sdp: pc.localDescription });
+        }).catch(() => {});
+      }
     }
   };
 
@@ -3087,6 +3095,7 @@ async function startPeerConnection(initiator) {
 function onConnected() {
   if (state === 'in-call') return;
   state = 'in-call';
+  if(typeof keepAwake==='function')keepAwake(true);
   playConnectSound();
   partnerCode = null; callSeconds = 0; codeShared = false;
   $('callHint').textContent = t('hint');
@@ -3132,7 +3141,7 @@ function watchLevels(remoteStream) {
 }
 
 function closePeerConnection() {
-  if (pc) { pc.close(); pc = null; } if (typeof stopCaptions === 'function') stopCaptions();
+  if (pc) { pc.close(); pc = null; } if (typeof stopCaptions === 'function') stopCaptions(); if(typeof keepAwake==='function')keepAwake(false);
   pendingIce = [];
   $('remoteAudio').srcObject = null;
   clearInterval(timerInterval);
@@ -3622,3 +3631,52 @@ document.getElementById('btnCC').addEventListener('click', () => {
   if (ccOn) startCaptions(); else stopCaptions();
 });
 document.getElementById('btnCC').classList.toggle('cc-off', !ccOn);
+
+
+// --- PWA + wake lock ---------------------------------------------------------
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(()=>{});
+let wakeLock=null;
+async function keepAwake(on){
+  try{
+    if(on && 'wakeLock' in navigator) wakeLock=await navigator.wakeLock.request('screen');
+    else if(wakeLock){await wakeLock.release();wakeLock=null;}
+  }catch{}
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'&&(state==='in-call'||state==='connecting'))keepAwake(true);
+});
+
+
+// --- Icebreakers, topics, shortcuts, profanity mask --------------------------
+const TOPICS=['If you could live anywhere, where?','What song is stuck in your head?','Best food from your country?','What did you want to be as a kid?','Cats or dogs?','What is your dream trip?','Tell me something funny that happened this week','What movie can you watch forever?','Morning person or night owl?','If money did not matter, what would you do?','What is the weirdest food you tried?','Your favorite word in your language?'];
+async function sendPhrase(text){
+  if(state!=='in-call'&&state!=='connecting')return;
+  let out=text;
+  const mine=$('prefLanguage').value;
+  if(partnerLangCode&&partnerLangCode!==mine){
+    const tr=await translateText(text,'en',partnerLangCode);
+    if(tr)out=tr;
+  }
+  socket.emit('chat',{text:out});
+  addChatBubble(out,true);
+}
+document.querySelectorAll('#icebreakers [data-phrase]').forEach(b=>
+  b.addEventListener('click',()=>sendPhrase(b.dataset.phrase)));
+document.getElementById('btnTopic').addEventListener('click',()=>{
+  const topic=TOPICS[Math.floor(Math.random()*TOPICS.length)];
+  sendPhrase('🎲 '+topic);
+});
+const BADWORDS=['fuck','shit','bitch','asshole','kontol','memek','anjing','bangsat','ngentot','pussy','dickhead','motherfucker'];
+function maskProfanity(text){
+  let out=text;
+  for(const w of BADWORDS) out=out.replace(new RegExp(w,'gi'),m=>m[0]+'•'.repeat(Math.max(2,m.length-1)));
+  return out;
+}
+document.addEventListener('keydown',(e)=>{
+  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.target.tagName==='SELECT')return;
+  if(state!=='in-call'&&state!=='connecting')return;
+  const k=e.key.toLowerCase();
+  if(k==='m')document.getElementById('btnMute').click();
+  else if(k==='s')document.getElementById('btnSkip').click();
+  else if(k==='escape')document.getElementById('btnEnd').click();
+});
