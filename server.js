@@ -197,7 +197,7 @@ const server = http.createServer((req, res) => {
           out = gj && gj[0] && gj[0].map((x) => x[0]).join('');
         } catch {}
         if (!out) {
-          const url = 'https://api.mymemory.translated.net https://translate.googleapis.com/get?q=' + encodeURIComponent(q) + '&langpair=' + from + '|' + to;
+          const url = 'https://api.mymemory.translated.net/get?q=' + encodeURIComponent(q) + '&langpair=' + from + '|' + to;
           const r = await fetch(url, { signal: AbortSignal.timeout(6000) });
           const j = await r.json();
           out = j && j.responseData && j.responseData.translatedText;
