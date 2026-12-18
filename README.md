@@ -134,3 +134,11 @@ yap/
 ```
 
 **TWO STRANGERS. ONE VOICE. NO IDENTITY. YAP — JUST TALK.**
+
+## Features (2026-12-18)
+- 25 languages, RTL, interests matchmaking, friends with codes (shared only after 60s, server-held)
+- Auto-translate chat + live captions with translation (CC toggle)
+- Icebreakers, topic spinner, would-you-rather, reactions, typing indicator
+- Animated 3D particle globe, dark/light, connect sound, PWA installable
+- Local-only stats, friend presence dots, volume + mic test, wake lock, ICE restart
+- TURN: Cloudflare (`TURN_KEY_ID`/`TURN_KEY_API_TOKEN`) or Metered Open Relay (`METERED_API_KEY`/`METERED_APP`), STUN fallback
