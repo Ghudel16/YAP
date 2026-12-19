@@ -134,7 +134,7 @@ const I18N = {
     feedbackSending: "Sending…",
     feedbackSent: "✅ Sent, thank you!",
     feedbackFailed: "⚠️ Couldn't send yet, try again later.",
-    privacyP5: "Feedback is optional. If you send it, your message is delivered to the YAP team through Telegram so we can read and act on it. Please don't include personal information; we don't attach call or chat content to feedback.",
+    privacyP5: "Feedback is optional. If you send it, your message is delivered to the YAP team through Telegram, or held temporarily on the YAP server until we read it and then deleted (it also expires automatically). Please don't include personal information; we don't attach call or chat content to feedback.",
   },
   id: {
     helloBtn: "👋 Halo",
@@ -248,7 +248,7 @@ const I18N = {
     feedbackSending: "Mengirim…",
     feedbackSent: "✅ Terkirim, terima kasih!",
     feedbackFailed: "⚠️ Belum bisa terkirim, coba lagi nanti.",
-    privacyP5: "Feedback bersifat opsional. Kalau kamu mengirimnya, pesanmu diteruskan ke tim YAP lewat Telegram supaya bisa kami baca dan tindak lanjuti. Jangan sertakan info pribadi; kami tidak melampirkan isi panggilan atau chat ke feedback.",
+    privacyP5: "Feedback bersifat opsional. Kalau kamu mengirimnya, pesanmu diteruskan ke tim YAP lewat Telegram, atau ditampung sementara di server YAP sampai kami membacanya lalu dihapus (dan kedaluwarsa otomatis). Jangan sertakan info pribadi; kami tidak melampirkan isi panggilan atau chat ke feedback.",
   },
   ja: {
     helloBtn: "👋 こんにちは",
@@ -362,7 +362,7 @@ const I18N = {
     feedbackSending: "送信中…",
     feedbackSent: "✅ 送信しました。ありがとうございます！",
     feedbackFailed: "⚠️ まだ送信できません。後でもう一度お試しください。",
-    privacyP5: "フィードバックは任意です。送信すると、メッセージはTelegramを通じてYAPチームに届きます。個人情報は書かないでください。通話やチャットの内容は添付されません。",
+    privacyP5: "フィードバックは任意です。送信すると、メッセージはTelegramでYAPチームに届くか、私たちが読んで削除するまでYAPサーバーに一時的に保管されます（自動的に期限切れにもなります）。個人情報は書かないでください。通話やチャットの内容は添付されません。",
   },
   ko: {
     helloBtn: "👋 안녕",
@@ -476,7 +476,7 @@ const I18N = {
     feedbackSending: "보내는 중…",
     feedbackSent: "✅ 전송됐어요. 감사합니다!",
     feedbackFailed: "⚠️ 아직 보낼 수 없어요. 나중에 다시 시도해 주세요.",
-    privacyP5: "피드백은 선택 사항입니다. 보내면 메시지가 Telegram을 통해 YAP 팀에 전달됩니다. 개인정보는 적지 마세요. 통화나 채팅 내용은 첨부되지 않습니다.",
+    privacyP5: "피드백은 선택 사항입니다. 보내면 메시지가 Telegram으로 YAP 팀에 전달되거나, 저희가 읽고 삭제할 때까지 YAP 서버에 임시로 보관됩니다(자동으로 만료되기도 합니다). 개인정보는 적지 마세요. 통화나 채팅 내용은 첨부되지 않습니다.",
   },
   ru: {
     helloBtn: "👋 Привет",
@@ -621,7 +621,7 @@ const I18N = {
     feedbackSending: "Отправка…",
     feedbackSent: "✅ Отправлено, спасибо!",
     feedbackFailed: "⚠️ Пока не удалось отправить, попробуйте позже.",
-    privacyP5: "Обратная связь необязательна. Если вы отправите сообщение, оно поступит команде YAP через Telegram. Не указывайте личные данные; содержание звонков и чата не прилагается.",
+    privacyP5: "Обратная связь необязательна. Если вы отправите сообщение, оно поступит команде YAP через Telegram или временно сохранится на сервере YAP, пока мы его не прочитаем и не удалим (оно также истекает автоматически). Не указывайте личные данные; содержание звонков и чата не прилагается.",
   },
   es: {
     helloBtn: "👋 Hola",
@@ -766,7 +766,7 @@ const I18N = {
     feedbackSending: "Enviando…",
     feedbackSent: "✅ Enviado, ¡gracias!",
     feedbackFailed: "⚠️ Aún no se pudo enviar, inténtalo más tarde.",
-    privacyP5: "Los comentarios son opcionales. Si los envías, tu mensaje llega al equipo de YAP por Telegram. No incluyas información personal; no adjuntamos el contenido de llamadas ni chats.",
+    privacyP5: "Los comentarios son opcionales. Si los envías, tu mensaje llega al equipo de YAP por Telegram o se guarda temporalmente en el servidor de YAP hasta que lo leamos y lo eliminemos (también caduca automáticamente). No incluyas información personal; no adjuntamos el contenido de llamadas ni chats.",
   },
   fr: {
     helloBtn: "👋 Salut",
@@ -911,7 +911,7 @@ const I18N = {
     feedbackSending: "Envoi…",
     feedbackSent: "✅ Envoyé, merci !",
     feedbackFailed: "⚠️ Envoi impossible pour le moment, réessayez plus tard.",
-    privacyP5: "Les avis sont facultatifs. Si vous en envoyez un, votre message est transmis à l'équipe YAP via Telegram. N'incluez pas d'informations personnelles ; le contenu des appels et des chats n'est pas joint.",
+    privacyP5: "Les avis sont facultatifs. Si vous en envoyez un, votre message est transmis à l'équipe YAP via Telegram ou conservé temporairement sur le serveur YAP jusqu'à ce que nous le lisions puis le supprimions (il expire aussi automatiquement). N'incluez pas d'informations personnelles ; le contenu des appels et des chats n'est pas joint.",
   },
   de: {
     helloBtn: "👋 Hallo",
@@ -1056,7 +1056,7 @@ const I18N = {
     feedbackSending: "Senden…",
     feedbackSent: "✅ Gesendet, danke!",
     feedbackFailed: "⚠️ Noch nicht gesendet, bitte später erneut versuchen.",
-    privacyP5: "Feedback ist freiwillig. Wenn du es sendest, wird deine Nachricht über Telegram an das YAP-Team übermittelt. Bitte keine persönlichen Daten angeben; Anruf- oder Chatinhalte werden nicht angehängt.",
+    privacyP5: "Feedback ist freiwillig. Wenn du es sendest, wird deine Nachricht über Telegram an das YAP-Team übermittelt oder vorübergehend auf dem YAP-Server gespeichert, bis wir sie lesen und löschen (sie läuft auch automatisch ab). Bitte keine persönlichen Daten angeben; Anruf- oder Chatinhalte werden nicht angehängt.",
   },
   pt: {
     helloBtn: "👋 Olá",
@@ -1201,7 +1201,7 @@ const I18N = {
     feedbackSending: "Enviando…",
     feedbackSent: "✅ Enviado, obrigado!",
     feedbackFailed: "⚠️ Ainda não foi possível enviar, tente mais tarde.",
-    privacyP5: "O feedback é opcional. Se você enviar, sua mensagem é entregue à equipe YAP pelo Telegram. Não inclua informações pessoais; não anexamos conteúdo de chamadas ou chats.",
+    privacyP5: "O feedback é opcional. Se você enviar, sua mensagem é entregue à equipe YAP pelo Telegram ou fica guardada temporariamente no servidor do YAP até lermos e apagarmos (ela também expira automaticamente). Não inclua informações pessoais; não anexamos conteúdo de chamadas ou chats.",
   },
   zh: {
     helloBtn: "👋 你好",
@@ -1346,7 +1346,7 @@ const I18N = {
     feedbackSending: "发送中…",
     feedbackSent: "✅ 已发送，谢谢！",
     feedbackFailed: "⚠️ 暂时无法发送，请稍后再试。",
-    privacyP5: "反馈是可选的。如果你发送，消息会通过 Telegram 传给 YAP 团队。请勿填写个人信息；我们不会附上通话或聊天内容。",
+    privacyP5: "反馈是可选的。如果你发送，消息会通过 Telegram 传给 YAP 团队，或临时保存在 YAP 服务器上，直到我们阅读后删除（也会自动过期）。请勿填写个人信息；我们不会附上通话或聊天内容。",
   },
   ar: {
     helloBtn: "👋 مرحبًا",
@@ -1491,7 +1491,7 @@ const I18N = {
     feedbackSending: "جارٍ الإرسال…",
     feedbackSent: "✅ تم الإرسال، شكرًا لك!",
     feedbackFailed: "⚠️ تعذر الإرسال الآن، حاول لاحقًا.",
-    privacyP5: "الملاحظات اختيارية. إذا أرسلتها، تصل رسالتك إلى فريق YAP عبر Telegram. لا تذكر معلومات شخصية؛ لا نرفق محتوى المكالمات أو الدردشة.",
+    privacyP5: "الملاحظات اختيارية. إذا أرسلتها، تصل رسالتك إلى فريق YAP عبر Telegram أو تُحفظ مؤقتًا على خادم YAP حتى نقرأها ثم نحذفها (وتنتهي صلاحيتها تلقائيًا أيضًا). لا تذكر معلومات شخصية؛ لا نرفق محتوى المكالمات أو الدردشة.",
   },
   hi: {
     helloBtn: "👋 नमस्ते",
@@ -1636,7 +1636,7 @@ const I18N = {
     feedbackSending: "भेजा जा रहा है…",
     feedbackSent: "✅ भेज दिया, धन्यवाद!",
     feedbackFailed: "⚠️ अभी नहीं भेजा जा सका, बाद में फिर कोशिश करें।",
-    privacyP5: "फ़ीडबैक वैकल्पिक है। भेजने पर आपका संदेश Telegram के ज़रिए YAP टीम तक पहुँचता है। व्यक्तिगत जानकारी न लिखें; कॉल या चैट की सामग्री नहीं जोड़ी जाती।",
+    privacyP5: "फ़ीडबैक वैकल्पिक है। भेजने पर आपका संदेश Telegram के ज़रिए YAP टीम तक पहुँचता है या हमारे पढ़कर हटाने तक YAP सर्वर पर अस्थायी रूप से रखा जाता है (यह अपने आप समाप्त भी हो जाता है)। व्यक्तिगत जानकारी न लिखें; कॉल या चैट की सामग्री नहीं जोड़ी जाती।",
   },
   th: {
     helloBtn: "👋 สวัสดี",
@@ -1781,7 +1781,7 @@ const I18N = {
     feedbackSending: "กำลังส่ง…",
     feedbackSent: "✅ ส่งแล้ว ขอบคุณ!",
     feedbackFailed: "⚠️ ยังส่งไม่ได้ ลองอีกครั้งภายหลัง",
-    privacyP5: "ความคิดเห็นเป็นทางเลือก หากคุณส่ง ข้อความจะถูกส่งถึงทีม YAP ผ่าน Telegram โปรดอย่าใส่ข้อมูลส่วนตัว เราไม่แนบเนื้อหาการโทรหรือแชท",
+    privacyP5: "ความคิดเห็นเป็นทางเลือก หากคุณส่ง ข้อความจะถูกส่งถึงทีม YAP ผ่าน Telegram หรือเก็บไว้ชั่วคราวบนเซิร์ฟเวอร์ YAP จนกว่าเราจะอ่านแล้วลบ (และหมดอายุอัตโนมัติด้วย) โปรดอย่าใส่ข้อมูลส่วนตัว เราไม่แนบเนื้อหาการโทรหรือแชท",
   },
   vi: {
     helloBtn: "👋 Xin chào",
@@ -1926,7 +1926,7 @@ const I18N = {
     feedbackSending: "Đang gửi…",
     feedbackSent: "✅ Đã gửi, cảm ơn bạn!",
     feedbackFailed: "⚠️ Chưa gửi được, hãy thử lại sau.",
-    privacyP5: "Góp ý là tùy chọn. Nếu bạn gửi, tin nhắn sẽ được chuyển tới đội YAP qua Telegram. Đừng ghi thông tin cá nhân; chúng tôi không đính kèm nội dung cuộc gọi hay trò chuyện.",
+    privacyP5: "Góp ý là tùy chọn. Nếu bạn gửi, tin nhắn sẽ được chuyển tới đội YAP qua Telegram hoặc được giữ tạm thời trên máy chủ YAP cho đến khi chúng tôi đọc rồi xóa (nó cũng tự hết hạn). Đừng ghi thông tin cá nhân; chúng tôi không đính kèm nội dung cuộc gọi hay trò chuyện.",
   },
   bn: {
     helloBtn: "👋 হ্যালো",
@@ -2071,7 +2071,7 @@ const I18N = {
     feedbackSending: "পাঠানো হচ্ছে…",
     feedbackSent: "✅ পাঠানো হয়েছে, ধন্যবাদ!",
     feedbackFailed: "⚠️ এখন পাঠানো যাচ্ছে না, পরে আবার চেষ্টা করুন।",
-    privacyP5: "মতামত ঐচ্ছিক। পাঠালে আপনার বার্তা Telegram-এর মাধ্যমে YAP দলের কাছে পৌঁছায়। ব্যক্তিগত তথ্য লিখবেন না; কল বা চ্যাটের বিষয়বস্তু যোগ করা হয় না।",
+    privacyP5: "মতামত ঐচ্ছিক। পাঠালে আপনার বার্তা Telegram-এর মাধ্যমে YAP দলের কাছে পৌঁছায় অথবা আমরা পড়ে মুছে ফেলা পর্যন্ত YAP সার্ভারে সাময়িকভাবে রাখা হয় (এটি নিজে থেকেও মেয়াদ শেষ হয়)। ব্যক্তিগত তথ্য লিখবেন না; কল বা চ্যাটের বিষয়বস্তু যোগ করা হয় না।",
   },
   nl: {
     helloBtn: "👋 Hallo",
@@ -2216,7 +2216,7 @@ const I18N = {
     feedbackSending: "Versturen…",
     feedbackSent: "✅ Verstuurd, bedankt!",
     feedbackFailed: "⚠️ Nog niet verstuurd, probeer het later opnieuw.",
-    privacyP5: "Feedback is optioneel. Als je het verstuurt, wordt je bericht via Telegram aan het YAP-team bezorgd. Vermeld geen persoonlijke gegevens; we voegen geen gespreks- of chatinhoud toe.",
+    privacyP5: "Feedback is optioneel. Als je het verstuurt, wordt je bericht via Telegram aan het YAP-team bezorgd of tijdelijk op de YAP-server bewaard tot we het lezen en verwijderen (het verloopt ook automatisch). Vermeld geen persoonlijke gegevens; we voegen geen gespreks- of chatinhoud toe.",
   },
   tl: {
     helloBtn: "👋 Kumusta",
@@ -2361,7 +2361,7 @@ const I18N = {
     feedbackSending: "Ipinapadala…",
     feedbackSent: "✅ Naipadala, salamat!",
     feedbackFailed: "⚠️ Hindi pa maipadala, subukan ulit mamaya.",
-    privacyP5: "Opsyonal ang feedback. Kapag ipinadala mo, makakarating ang mensahe mo sa YAP team sa pamamagitan ng Telegram. Huwag maglagay ng personal na impormasyon; hindi namin ikinakabit ang laman ng tawag o chat.",
+    privacyP5: "Opsyonal ang feedback. Kapag ipinadala mo, makakarating ang mensahe mo sa YAP team sa pamamagitan ng Telegram o pansamantalang itatago sa YAP server hanggang mabasa namin at mabura (kusang nag-e-expire din ito). Huwag maglagay ng personal na impormasyon; hindi namin ikinakabit ang laman ng tawag o chat.",
   },
   it: {
     helloBtn: "👋 Ciao",
@@ -2506,7 +2506,7 @@ const I18N = {
     feedbackSending: "Invio…",
     feedbackSent: "✅ Inviato, grazie!",
     feedbackFailed: "⚠️ Non ancora inviato, riprova più tardi.",
-    privacyP5: "Il feedback è facoltativo. Se lo invii, il messaggio viene recapitato al team YAP tramite Telegram. Non inserire dati personali; non alleghiamo contenuti di chiamate o chat.",
+    privacyP5: "Il feedback è facoltativo. Se lo invii, il messaggio viene recapitato al team YAP tramite Telegram o conservato temporaneamente sul server YAP finché non lo leggiamo e lo eliminiamo (scade anche automaticamente). Non inserire dati personali; non alleghiamo contenuti di chiamate o chat.",
   },
   ms: {
     helloBtn: "👋 Hai",
@@ -2651,7 +2651,7 @@ const I18N = {
     feedbackSending: "Menghantar…",
     feedbackSent: "✅ Dihantar, terima kasih!",
     feedbackFailed: "⚠️ Belum dapat dihantar, cuba lagi nanti.",
-    privacyP5: "Maklum balas adalah pilihan. Jika anda menghantarnya, mesej anda disampaikan kepada pasukan YAP melalui Telegram. Jangan sertakan maklumat peribadi; kami tidak melampirkan kandungan panggilan atau sembang.",
+    privacyP5: "Maklum balas adalah pilihan. Jika anda menghantarnya, mesej anda disampaikan kepada pasukan YAP melalui Telegram atau disimpan sementara di pelayan YAP sehingga kami membacanya lalu memadamkannya (ia juga luput secara automatik). Jangan sertakan maklumat peribadi; kami tidak melampirkan kandungan panggilan atau sembang.",
   },
   fa: {
     helloBtn: "👋 سلام",
@@ -2796,7 +2796,7 @@ const I18N = {
     feedbackSending: "در حال ارسال…",
     feedbackSent: "✅ ارسال شد، ممنون!",
     feedbackFailed: "⚠️ هنوز ارسال نشد، بعداً دوباره تلاش کنید.",
-    privacyP5: "بازخورد اختیاری است. اگر آن را بفرستید، پیامتان از طریق Telegram به تیم YAP می‌رسد. اطلاعات شخصی ننویسید؛ محتوای تماس یا گفت‌وگو پیوست نمی‌شود.",
+    privacyP5: "بازخورد اختیاری است. اگر آن را بفرستید، پیامتان از طریق Telegram به تیم YAP می‌رسد یا موقتاً روی سرور YAP نگه داشته می‌شود تا آن را بخوانیم و حذف کنیم (خودکار هم منقضی می‌شود). اطلاعات شخصی ننویسید؛ محتوای تماس یا گفت‌وگو پیوست نمی‌شود.",
   },
   pl: {
     helloBtn: "👋 Cześć",
@@ -2941,7 +2941,7 @@ const I18N = {
     feedbackSending: "Wysyłanie…",
     feedbackSent: "✅ Wysłano, dziękujemy!",
     feedbackFailed: "⚠️ Nie udało się wysłać, spróbuj później.",
-    privacyP5: "Opinia jest dobrowolna. Po wysłaniu wiadomość trafia do zespołu YAP przez Telegram. Nie podawaj danych osobowych; nie dołączamy treści rozmów ani czatu.",
+    privacyP5: "Opinia jest dobrowolna. Po wysłaniu wiadomość trafia do zespołu YAP przez Telegram albo jest tymczasowo przechowywana na serwerze YAP, aż ją przeczytamy i usuniemy (wygasa też automatycznie). Nie podawaj danych osobowych; nie dołączamy treści rozmów ani czatu.",
   },
   sw: {
     helloBtn: "👋 Habari",
@@ -3086,7 +3086,7 @@ const I18N = {
     feedbackSending: "Inatuma…",
     feedbackSent: "✅ Imetumwa, asante!",
     feedbackFailed: "⚠️ Bado haijatumwa, jaribu tena baadaye.",
-    privacyP5: "Maoni ni ya hiari. Ukituma, ujumbe wako hufikishwa kwa timu ya YAP kupitia Telegram. Usiandike taarifa binafsi; hatuambatanishi maudhui ya simu au gumzo.",
+    privacyP5: "Maoni ni ya hiari. Ukituma, ujumbe wako hufikishwa kwa timu ya YAP kupitia Telegram au huhifadhiwa kwa muda kwenye seva ya YAP hadi tuusome kisha tuufute (pia huisha muda wake kiotomatiki). Usiandike taarifa binafsi; hatuambatanishi maudhui ya simu au gumzo.",
   },
   tr: {
     helloBtn: "👋 Merhaba",
@@ -3231,7 +3231,7 @@ const I18N = {
     feedbackSending: "Gönderiliyor…",
     feedbackSent: "✅ Gönderildi, teşekkürler!",
     feedbackFailed: "⚠️ Henüz gönderilemedi, sonra tekrar deneyin.",
-    privacyP5: "Geri bildirim isteğe bağlıdır. Gönderirseniz mesajınız Telegram üzerinden YAP ekibine iletilir. Kişisel bilgi yazmayın; arama veya sohbet içeriği eklenmez.",
+    privacyP5: "Geri bildirim isteğe bağlıdır. Gönderirseniz mesajınız Telegram üzerinden YAP ekibine iletilir veya biz okuyup silene kadar YAP sunucusunda geçici olarak saklanır (kendiliğinden de sona erer). Kişisel bilgi yazmayın; arama veya sohbet içeriği eklenmez.",
   },
   uk: {
     helloBtn: "👋 Привіт",
@@ -3376,7 +3376,7 @@ const I18N = {
     feedbackSending: "Надсилання…",
     feedbackSent: "✅ Надіслано, дякуємо!",
     feedbackFailed: "⚠️ Поки не вдалося надіслати, спробуйте пізніше.",
-    privacyP5: "Відгук необов'язковий. Якщо ви надішлете його, повідомлення надійде команді YAP через Telegram. Не вказуйте особисті дані; вміст дзвінків і чату не додається.",
+    privacyP5: "Відгук необов'язковий. Якщо ви надішлете його, повідомлення надійде команді YAP через Telegram або тимчасово зберігатиметься на сервері YAP, доки ми його не прочитаємо й не видалимо (воно також завершується автоматично). Не вказуйте особисті дані; вміст дзвінків і чату не додається.",
   },
   ur: {
     helloBtn: "👋 السلام علیکم",
@@ -3521,7 +3521,7 @@ const I18N = {
     feedbackSending: "بھیجا جا رہا ہے…",
     feedbackSent: "✅ بھیج دیا، شکریہ!",
     feedbackFailed: "⚠️ ابھی نہیں بھیجا جا سکا، بعد میں دوبارہ کوشش کریں۔",
-    privacyP5: "رائے اختیاری ہے۔ بھیجنے پر آپ کا پیغام Telegram کے ذریعے YAP ٹیم تک پہنچتا ہے۔ ذاتی معلومات نہ لکھیں؛ کال یا چیٹ کا مواد شامل نہیں کیا جاتا۔",
+    privacyP5: "رائے اختیاری ہے۔ بھیجنے پر آپ کا پیغام Telegram کے ذریعے YAP ٹیم تک پہنچتا ہے یا ہمارے پڑھ کر حذف کرنے تک YAP سرور پر عارضی طور پر رکھا جاتا ہے (یہ خودکار طور پر ختم بھی ہو جاتا ہے)۔ ذاتی معلومات نہ لکھیں؛ کال یا چیٹ کا مواد شامل نہیں کیا جاتا۔",
   },
 };
 

@@ -127,7 +127,36 @@ async function iceServers() {
 
 const translateCache = new Map();
 const translateHits = new Map();
-const feedbackHits = new Map(); // hashed IP -> timestamps, anti-spam for Telegram feedback
+const feedbackHits = new Map(); // hashed IP -> timestamps, anti-spam for feedback
+// Fallback feedback inbox, used only when Telegram delivery is not
+// configured or fails. In memory only (a restart clears it), capped,
+// expires after 14 days, and stores no IP or identity. Reading it needs
+// FEEDBACK_INBOX_KEY (at least 24 chars) in the x-feedback-key header;
+// without that env var the inbox is disabled entirely.
+const feedbackInbox = [];
+const FEEDBACK_INBOX_MAX = 200;
+const FEEDBACK_INBOX_TTL_MS = 14 * 24 * 60 * 60 * 1000;
+const inboxAuthHits = new Map();
+function pruneFeedbackInbox() {
+  const cutoff = Date.now() - FEEDBACK_INBOX_TTL_MS;
+  while (feedbackInbox.length && feedbackInbox[0].atMs < cutoff) feedbackInbox.shift();
+  while (feedbackInbox.length > FEEDBACK_INBOX_MAX) feedbackInbox.shift();
+}
+function inboxAuthorized(req) {
+  const expected = process.env.FEEDBACK_INBOX_KEY || '';
+  if (expected.length < 24) return false;
+  const given = String(req.headers['x-feedback-key'] || '');
+  const a = crypto.createHash('sha256').update(given).digest();
+  const b = crypto.createHash('sha256').update(expected).digest();
+  return crypto.timingSafeEqual(a, b);
+}
+function inboxAuthRateLimited(req) {
+  const ipHash = crypto.createHash('sha256').update(String(req.socket.remoteAddress || '?')).digest('hex');
+  const hits = (inboxAuthHits.get(ipHash) || []).filter((x) => Date.now() - x < 600000);
+  hits.push(Date.now()); inboxAuthHits.set(ipHash, hits);
+  if (inboxAuthHits.size > 5000) inboxAuthHits.clear();
+  return hits.length > 20;
+}
 const server = http.createServer((req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'no-referrer');
@@ -216,6 +245,40 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  if (req.url.split('?')[0] === '/feedback/inbox' && req.method === 'GET') {
+    if (inboxAuthRateLimited(req) || !inboxAuthorized(req)) {
+      res.writeHead(404, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+      return res.end(JSON.stringify({ ok: false }));
+    }
+    pruneFeedbackInbox();
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+    return res.end(JSON.stringify({ ok: true, items: feedbackInbox.map(({ atMs, ...item }) => item) }));
+  }
+
+  if (req.url === '/feedback/inbox/ack' && req.method === 'POST') {
+    if (inboxAuthRateLimited(req) || !inboxAuthorized(req)) {
+      res.writeHead(404, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+      return res.end(JSON.stringify({ ok: false }));
+    }
+    let body = '';
+    req.on('data', (c) => { body += c; if (body.length > 20000) req.destroy(); });
+    req.on('end', () => {
+      try {
+        const ids = new Set((JSON.parse(body).ids || []).slice(0, FEEDBACK_INBOX_MAX).map(String));
+        let removed = 0;
+        for (let i = feedbackInbox.length - 1; i >= 0; i--) {
+          if (ids.has(feedbackInbox[i].id)) { feedbackInbox.splice(i, 1); removed++; }
+        }
+        res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+        res.end(JSON.stringify({ ok: true, removed }));
+      } catch {
+        res.writeHead(400, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+        res.end(JSON.stringify({ ok: false }));
+      }
+    });
+    return;
+  }
+
   if (req.url === '/feedback' && req.method === 'POST') {
     // Anti-spam: max 5 feedback per 10 minutes per IP (stored hashed, in memory only).
     const ipHash = crypto.createHash('sha256').update(String(req.socket.remoteAddress || '?')).digest('hex');
@@ -234,18 +297,38 @@ const server = http.createServer((req, res) => {
         const clean = String(text || '').trim().slice(0, 1000);
         if (!clean) throw 0;
         const cats = { suggestion: '💡 Saran', complaint: '😤 Keluhan', bug: '🐞 Bug', report: '🚨 Laporan' };
-        const cat = cats[category] || cats.suggestion;
+        const catKey = cats[category] ? category : 'suggestion';
+        const cat = cats[catKey];
         const langTag = LANGUAGES.includes(lang) ? ' · ' + lang : '';
         const token = process.env.TELEGRAM_BOT_TOKEN, chat = process.env.TELEGRAM_CHAT_ID;
-        if (!token || !chat) throw 0;
-        const msg = '💬 YAP Feedback [' + cat + langTag + ']\n\n' + clean;
-        const r = await fetch('https://api.telegram.org/bot' + token + '/sendMessage', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ chat_id: chat, text: msg, disable_web_page_preview: true }),
-          signal: AbortSignal.timeout(8000) });
-        if (!r.ok) throw 0;
+        let delivered = false;
+        if (token && chat) {
+          try {
+            const msg = '💬 YAP Feedback [' + cat + langTag + ']\n\n' + clean;
+            const r = await fetch('https://api.telegram.org/bot' + token + '/sendMessage', {
+              method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ chat_id: chat, text: msg, disable_web_page_preview: true }),
+              signal: AbortSignal.timeout(8000) });
+            delivered = r.ok;
+          } catch { delivered = false; }
+        }
+        if (!delivered) {
+          // Telegram not configured or unreachable: hold it in the
+          // temporary inbox instead of silently dropping the feedback.
+          if ((process.env.FEEDBACK_INBOX_KEY || '').length < 24) throw 0;
+          pruneFeedbackInbox();
+          feedbackInbox.push({
+            id: crypto.randomUUID(),
+            at: new Date().toISOString(),
+            atMs: Date.now(),
+            category: catKey,
+            lang: LANGUAGES.includes(lang) ? lang : null,
+            text: clean,
+          });
+          pruneFeedbackInbox();
+        }
         res.writeHead(200, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ ok: true }));
+        res.end(JSON.stringify({ ok: true, queued: !delivered }));
       } catch {
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ ok: false }));

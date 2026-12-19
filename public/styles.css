@@ -713,3 +713,4 @@ html[data-theme="light"] #feedbackText{background:rgba(255,255,255,.94)}
 #btnSendFeedback{width:100%;padding:18px;border-radius:18px;font-size:16px;letter-spacing:.08em}
 html[data-theme="light"] #feedbackText{background:rgba(255,255,255,.75)!important;color:#1a120b}
 html[data-theme="light"] #feedbackCats .chip{background:rgba(0,0,0,.04);border-color:rgba(0,0,0,.14);color:#1a120b}
+html[data-theme="light"] #feedbackCats .chip.on{background:linear-gradient(180deg,#ff7a1a,#ff4d00);color:#fff;border-color:transparent}
