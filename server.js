@@ -127,6 +127,7 @@ async function iceServers() {
 
 const translateCache = new Map();
 const translateHits = new Map();
+const feedbackHits = new Map(); // hashed IP -> timestamps, anti-spam for Telegram feedback
 const server = http.createServer((req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'no-referrer');
@@ -210,6 +211,44 @@ const server = http.createServer((req, res) => {
       } catch {
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ translated: null }));
+      }
+    });
+    return;
+  }
+
+  if (req.url === '/feedback' && req.method === 'POST') {
+    // Anti-spam: max 5 feedback per 10 minutes per IP (stored hashed, in memory only).
+    const ipHash = crypto.createHash('sha256').update(String(req.socket.remoteAddress || '?')).digest('hex');
+    const hits = (feedbackHits.get(ipHash) || []).filter((x) => Date.now() - x < 600000);
+    if (hits.length >= 5) {
+      res.writeHead(429, { 'Content-Type': 'application/json' });
+      return res.end(JSON.stringify({ ok: false, reason: 'rate' }));
+    }
+    hits.push(Date.now()); feedbackHits.set(ipHash, hits);
+    if (feedbackHits.size > 5000) feedbackHits.clear();
+    let body = '';
+    req.on('data', (c) => { body += c; if (body.length > 4000) req.destroy(); });
+    req.on('end', async () => {
+      try {
+        const { category, lang, text } = JSON.parse(body);
+        const clean = String(text || '').trim().slice(0, 1000);
+        if (!clean) throw 0;
+        const cats = { suggestion: '💡 Saran', complaint: '😤 Keluhan', bug: '🐞 Bug', report: '🚨 Laporan' };
+        const cat = cats[category] || cats.suggestion;
+        const langTag = LANGUAGES.includes(lang) ? ' · ' + lang : '';
+        const token = process.env.TELEGRAM_BOT_TOKEN, chat = process.env.TELEGRAM_CHAT_ID;
+        if (!token || !chat) throw 0;
+        const msg = '💬 YAP Feedback [' + cat + langTag + ']\n\n' + clean;
+        const r = await fetch('https://api.telegram.org/bot' + token + '/sendMessage', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chat_id: chat, text: msg, disable_web_page_preview: true }),
+          signal: AbortSignal.timeout(8000) });
+        if (!r.ok) throw 0;
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: true }));
+      } catch {
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: false }));
       }
     });
     return;

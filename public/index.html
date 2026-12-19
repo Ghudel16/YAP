@@ -20,7 +20,7 @@
   <meta name="twitter:image" content="https://globalyap.live/og-image.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=DM+Mono:wght@500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=8" />
+  <link rel="stylesheet" href="/styles.css?v=10" />
   <link rel="icon" type="image/svg+xml" href="/logo.svg" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="canonical" href="https://globalyap.live/" />
@@ -202,6 +202,7 @@
         <button type="button" class="link" data-open="privacy" data-i18n="privacy">Privacy Policy</button>
         <button type="button" class="link" data-open="terms" data-i18n="termsOfUse">Terms of Use</button>
         <button type="button" class="link" id="btnShare" data-i18n="shareYAP">Share YAP</button>
+        <button type="button" class="link" id="btnFeedback" data-i18n="feedbackBtn">💬 Feedback</button>
       </nav>
       <p class="footer-keys">Talk to strangers&nbsp;&nbsp;&nbsp;Random voice chat&nbsp;&nbsp;&nbsp;Anonymous chat</p>
       <p class="footer-keys">Omegle alternative</p>
@@ -219,6 +220,24 @@
     </div>
   </div>
 
+
+
+  <div class="modal-backdrop" id="feedbackModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true">
+      <button type="button" class="modal-x" data-close aria-label="Close">✕</button>
+      <h3 data-i18n="feedbackBtn">💬 Feedback</h3>
+      <p class="prefs-note" data-i18n="feedbackNote">Suggestions, complaints, or bug reports — anonymous, no login. Please don't include personal information.</p>
+      <div class="chips" id="feedbackCats">
+        <button type="button" class="chip on" data-cat="suggestion" data-i18n="fbSuggestion">💡 Suggestion</button>
+        <button type="button" class="chip" data-cat="complaint" data-i18n="fbComplaint">😤 Complaint</button>
+        <button type="button" class="chip" data-cat="bug" data-i18n="fbBug">🐞 Bug</button>
+        <button type="button" class="chip" data-cat="report" data-i18n="fbReport">🚨 Report</button>
+      </div>
+      <textarea id="feedbackText" rows="5" maxlength="1000" data-i18n-placeholder="feedbackPlaceholder" placeholder="Write here…"></textarea>
+      <button class="btn-primary btn-done" id="btnSendFeedback" type="button" data-i18n="send">SEND</button>
+      <p class="prefs-note" id="feedbackStatus"></p>
+    </div>
+  </div>
 
   <!-- FRIENDS MODAL -->
   <div class="modal-backdrop" id="friendsModal" hidden>
@@ -341,6 +360,7 @@
       <p data-i18n="privacyP2">Friends are optional: your friend code and friend list are stored only in your own browser. Your code is shared with the other person only after you have talked for over a minute, and the server keeps it in memory only while you have YAP open so a friend can call you back. Anyone who knows your code can try to call you while YAP is open — you can always decline.</p>
       <p data-i18n="privacyP3">The country flag and language your partner sees are the ones you picked yourself — we do not detect or share your precise location. That said, you do not leave no trace at all: our hosting provider, your network, and any TURN relay we use can process IP addresses and connection metadata, as with any website. If a call connects directly (peer-to-peer), the other person's device can see your IP address. We minimize what we collect and never sell data.</p>
       <p data-i18n="privacyP4">Auto-translate and live captions are optional helpers: chat and caption text may be sent to a translation service (MyMemory), and your browser may use built-in speech recognition for captions. Turn captions off with the CC button. We do not store transcripts.</p>
+      <p data-i18n="privacyP5">Feedback is optional. If you send it, your message is delivered to the YAP team through Telegram so we can read and act on it. Please don't include personal information; we don't attach call or chat content to feedback.</p>
       <button class="btn-ghost" data-close data-i18n="close">Close</button>
     </div>
   </div>
@@ -357,6 +377,6 @@
   <audio id="remoteAudio" autoplay playsinline></audio>
   <script src="/socket.io/socket.io.js"></script>
   <script src="/globe.js?v=4"></script>
-  <script src="/app.js?v=6"></script>
+  <script src="/app.js?v=7"></script>
 </body>
 </html>

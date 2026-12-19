@@ -693,3 +693,23 @@ html[data-theme="light"] .chip{border-color:rgba(0,0,0,.28)}
 .friends-count{color:#ff5a1f;font-size:18px}
 .presence-dot{width:9px;height:9px;border-radius:50%;background:#555;display:inline-block}
 .presence-dot.online{background:#22c55e;box-shadow:0 0 8px #22c55e}
+#feedbackText{width:100%;margin:14px 0;padding:14px;border-radius:14px;background:rgba(255,255,255,.06);color:inherit;border:1px solid rgba(255,255,255,.14);font:inherit;resize:vertical}
+
+/* Feedback modal audit 2026-12-19: textarea readable in light mode too */
+html[data-theme="light"] #feedbackText{background:rgba(255,255,255,.75);border-color:rgba(0,0,0,.22)}
+#feedbackText:focus{outline:2px solid #ff5a1f;outline-offset:1px}
+#feedbackStatus{min-height:20px}
+#btnSendFeedback:disabled{opacity:.55}
+#feedbackText{background:rgba(10,10,12,.88)}
+html[data-theme="light"] #feedbackText{background:rgba(255,255,255,.94)}
+#feedbackModal .modal{padding:34px 28px;border-radius:28px}
+#feedbackModal h3{font-size:34px;letter-spacing:-.02em;text-transform:uppercase}
+#feedbackModal .prefs-note{font-size:15px;line-height:1.6;opacity:.75}
+#feedbackCats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 0}
+#feedbackCats .chip{padding:16px 10px;border-radius:16px;font-size:15px;font-weight:600;text-align:center;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);transition:all .2s}
+#feedbackCats .chip.on{background:linear-gradient(180deg,#ff7a1a,#ff4d00);color:#fff;border-color:transparent;box-shadow:0 10px 28px -8px rgba(255,90,0,.65)}
+#feedbackText{background:rgba(0,0,0,.45)!important;border:1px solid rgba(255,255,255,.14)!important;border-radius:18px!important;padding:18px!important;font-size:16px;line-height:1.6;outline:none}
+#feedbackText:focus{border-color:#ff5a1f!important;box-shadow:0 0 0 3px rgba(255,90,31,.18)}
+#btnSendFeedback{width:100%;padding:18px;border-radius:18px;font-size:16px;letter-spacing:.08em}
+html[data-theme="light"] #feedbackText{background:rgba(255,255,255,.75)!important;color:#1a120b}
+html[data-theme="light"] #feedbackCats .chip{background:rgba(0,0,0,.04);border-color:rgba(0,0,0,.14);color:#1a120b}
