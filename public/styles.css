@@ -780,3 +780,8 @@ html[data-theme="light"] .lang-toggle{border-color:rgba(0,0,0,.3)}
 /* SEO/a11y pass 2026-12-20 */
 .skip-link{position:absolute;left:16px;top:-60px;z-index:100;background:#e64d00;color:#fff;padding:10px 16px;border-radius:8px;font-weight:600;transition:top .2s}
 .skip-link:focus{top:12px}
+
+/* Light sphere visibility fix 2026-12-20: canvas now theme-aware, don't wash it out */
+html[data-theme="light"] #bg3d{opacity:1!important}
+html[data-theme="light"] body[data-screen="call"] #bg3d{opacity:.55!important}
+html[data-theme="light"] body[data-screen="ended"] #bg3d,html[data-theme="light"] body[data-screen="finding"] #bg3d{opacity:.6!important}

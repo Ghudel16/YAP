@@ -4,6 +4,8 @@
 
       const canvas=document.createElement('canvas');canvas.id='bg3d';canvas.setAttribute('aria-hidden','true');document.body.prepend(canvas);
       const ctx = canvas.getContext('2d', { alpha: false });
+      const isLight=()=>document.documentElement.dataset.theme==='light';
+      const ink=a=>isLight()?`rgba(43,32,24,${Math.min(1,a*2.6).toFixed(3)})`:`rgba(255,255,255,${a})`;
 
       // Core defaults: punchy aggressive sides + serene calm center + rich dot bounce light
       const DEFAULTS = {
@@ -184,9 +186,8 @@
       // Draw matte architectural obsidian background + subtle film grain tile
       function drawBackground(cx, cy, R) {
         const vig = ctx.createRadialGradient(cx, cy, R * 0.2, cx, cy, Math.max(width, height) * 0.78);
-        vig.addColorStop(0.0, '#0b0b0d');
-        vig.addColorStop(0.55, '#070708');
-        vig.addColorStop(1.0, '#040405');
+        if(isLight()){vig.addColorStop(0.0,'#fffaf1');vig.addColorStop(0.55,'#f7efe2');vig.addColorStop(1.0,'#efe3d0');}
+        else{vig.addColorStop(0.0, '#0b0b0d');vig.addColorStop(0.55, '#070708');vig.addColorStop(1.0, '#040405');}
         ctx.fillStyle = vig;
         ctx.fillRect(0, 0, width, height);
 
@@ -227,7 +228,7 @@
         ctx.setLineDash([]);
 
         // Full-bleed central axes
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.068)';
+        ctx.strokeStyle = ink(0.068);
         ctx.beginPath();
         ctx.moveTo(0, cySnap);
         ctx.lineTo(width, cySnap);
@@ -236,7 +237,7 @@
         ctx.stroke();
 
         // Outer square margin box extending to viewport edges
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.09)';
+        ctx.strokeStyle = ink(0.09);
         ctx.beginPath();
         ctx.moveTo(left, 0);
         ctx.lineTo(left, height);
@@ -249,20 +250,20 @@
         ctx.stroke();
 
         // Smaller grid cells: intermediate lines between frame and center
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+        ctx.strokeStyle = ink(0.05);
         ctx.beginPath();
         [cx-outerRingR/2, cx+outerRingR/2].forEach(x=>{ctx.moveTo(snap(x),0);ctx.lineTo(snap(x),height);});
         [cy-outerRingR/2, cy+outerRingR/2, cy-outerRingR*1.5, cy+outerRingR*1.5].forEach(y=>{ctx.moveTo(0,snap(y));ctx.lineTo(width,snap(y));});
         ctx.stroke();
         // Machined '+' registration crosshairs at the 4 frame intersections
-        const crossCol = 'rgba(255, 255, 255, 0.28)';
+        const crossCol = ink(0.28);
         drawCrosshair(left, top, 7, crossCol, hairline);
         drawCrosshair(right, top, 7, crossCol, hairline);
         drawCrosshair(left, bottom, 7, crossCol, hairline);
         drawCrosshair(right, bottom, 7, crossCol, hairline);
 
         // Mid-edge calibration ticks
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+        ctx.strokeStyle = ink(0.22);
         ctx.beginPath();
         ctx.moveTo(left - 5, cySnap);
         ctx.lineTo(left + 5, cySnap);
@@ -281,13 +282,13 @@
         ctx.beginPath();
         ctx.setLineDash([4, 6]);
         ctx.lineWidth = hairline;
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+        ctx.strokeStyle = ink(0.14);
         ctx.arc(0, 0, innerRingR, 0, Math.PI * 2);
         ctx.stroke();
 
         // Subtle horological cardinal notch markers (0°, 90°, 180°, 270°) on inner ring
         ctx.setLineDash([]);
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.34)';
+        ctx.strokeStyle = ink(0.34);
         for (let k = 0; k < 4; k++) {
           const ang = (k * Math.PI) / 2;
           const x1 = Math.cos(ang) * (innerRingR - 3);
@@ -308,7 +309,7 @@
         ctx.beginPath();
         ctx.setLineDash([5, 9]);
         ctx.lineWidth = hairline;
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.09)';
+        ctx.strokeStyle = ink(0.09);
         ctx.arc(0, 0, outerRingR, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
@@ -323,9 +324,8 @@
           cx - coreR * 0.32, cy - coreR * 0.36, coreR * 0.08,
           cx, cy, coreR
         );
-        grad.addColorStop(0.0, '#0f0f12');
-        grad.addColorStop(0.55, '#070708');
-        grad.addColorStop(1.0, '#040405');
+        if(isLight()){grad.addColorStop(0.0,'#fffdf7');grad.addColorStop(0.55,'#faf2e4');grad.addColorStop(1.0,'#f1e5d2');}
+        else{grad.addColorStop(0.0, '#0f0f12');grad.addColorStop(0.55, '#070708');grad.addColorStop(1.0, '#040405');}
 
         ctx.beginPath();
         ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
@@ -334,7 +334,7 @@
 
         ctx.beginPath();
         ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.045)';
+        ctx.strokeStyle = ink(0.045);
         ctx.lineWidth = Math.max(0.75, 1 / dpr);
         ctx.stroke();
       }
@@ -433,7 +433,7 @@
               ctx.strokeStyle = `rgba(${r}, ${g}, ${bl}, ${alpha.toFixed(3)})`;
               ctx.lineWidth = Math.max(1.15, (1.45 + 0.55 * depth) * Math.min(1.08, b.scale));
             } else {
-              ctx.strokeStyle = 'rgba(226, 62, 20, 0.12)';
+              ctx.strokeStyle = isLight()?'rgba(210,60,10,0.35)':'rgba(226, 62, 20, 0.12)';
               ctx.lineWidth = 0.9;
             }
           } else {
@@ -441,11 +441,11 @@
               const depth = clamp(b.nz, 0, 1);
               const alpha = 0.52 + depth * 0.48;
               ctx.strokeStyle = depth > 0.65
-                ? `rgba(255, 255, 255, ${alpha.toFixed(3)})`
-                : `rgba(244, 244, 240, ${alpha.toFixed(3)})`;
+                ? ink(alpha)
+                : ink(alpha*0.92);
               ctx.lineWidth = Math.max(1.05, (1.25 + 0.4 * depth) * Math.min(1.06, b.scale));
             } else {
-              ctx.strokeStyle = 'rgba(235, 235, 230, 0.10)';
+              ctx.strokeStyle = ink(0.10);
               ctx.lineWidth = 0.85;
             }
           }
@@ -526,14 +526,14 @@
               const burst = Math.pow(0.5 + 0.5 * Math.sin(t * 9.8 + i * 1.4), 2.0) * env;
               capEndR = R * (1.11 + (0.045 + 0.06 * burst) * agg);
 
-              ctx.strokeStyle = 'rgba(235, 235, 235, 0.34)';
+              ctx.strokeStyle = ink(0.34);
               ctx.lineWidth = 0.9;
               ctx.beginPath();
               ctx.moveTo(cx + cosA * startR, cy + sinA * startR);
               ctx.lineTo(cx + cosA * stemEndR, cy + sinA * stemEndR);
               ctx.stroke();
 
-              ctx.strokeStyle = 'rgba(255, 255, 255, 0.92)';
+              ctx.strokeStyle = ink(0.92);
               ctx.lineWidth = 1.35;
               ctx.beginPath();
               ctx.moveTo(cx + cosA * stemEndR, cy + sinA * stemEndR);
@@ -541,14 +541,14 @@
               ctx.stroke();
             } else {
               // Calm dual-segment luxury bezel tick
-              ctx.strokeStyle = 'rgba(215, 215, 215, 0.28)';
+              ctx.strokeStyle = ink(0.28);
               ctx.lineWidth = 0.85;
               ctx.beginPath();
               ctx.moveTo(cx + cosA * startR, cy + sinA * startR);
               ctx.lineTo(cx + cosA * stemEndR, cy + sinA * stemEndR);
               ctx.stroke();
 
-              ctx.strokeStyle = 'rgba(245, 245, 245, 0.72)';
+              ctx.strokeStyle = ink(0.72);
               ctx.lineWidth = 1.1;
               ctx.beginPath();
               ctx.moveTo(cx + cosA * stemEndR, cy + sinA * stemEndR);
@@ -659,7 +659,7 @@
         for (let i = 0; i < backDots.length; i++) {
           const bd = backDots[i];
           const alpha = (0.04 + (1 + bd.nz) * 0.065) * bd.poleFade;
-          ctx.fillStyle = `rgba(115, 115, 124, ${alpha.toFixed(3)})`;
+          ctx.fillStyle = isLight()?`rgba(90,72,54,${(alpha*2.2).toFixed(3)})`:`rgba(115, 115, 124, ${alpha.toFixed(3)})`;
           ctx.beginPath();
           ctx.arc(bd.sx, bd.sy, Math.max(0.45, 0.58 * rScale), 0, Math.PI * 2);
           ctx.fill();
@@ -706,9 +706,9 @@
           const totalIvory = Math.min(1, ivoryRibbonBounce + fresnel + keyLight);
 
           // Base shadowed valley dot color: cool muted slate
-          let r = 88 + (242 - 88) * totalIvory;
-          let g = 88 + (244 - 88) * totalIvory;
-          let b = 96 + (255 - 96) * totalIvory;
+          let r,g,b;
+          if(isLight()){r=150+(38-150)*totalIvory;g=132+(30-132)*totalIvory;b=112+(24-112)*totalIvory;}
+          else{r=88+(242-88)*totalIvory;g=88+(244-88)*totalIvory;b=96+(255-96)*totalIvory;}
 
           // Blend warm amber-vermilion -> peach-highlight bounce light onto lit dots
           if (orangeBounce > 0.02) {
@@ -721,7 +721,7 @@
           }
 
           const bounce = Math.min(1, Math.max(orangeBounce, totalIvory));
-          const alpha = Math.min(1, (0.24 + bounce * 0.76) * pt.poleFade);
+          const alpha = Math.min(1, ((isLight()?0.42:0.24) + bounce * 0.76) * pt.poleFade);
           const radius = Math.max(0.55, (0.65 + pt.nz * 0.42 + bounce * 0.38) * rScale);
 
           // Tight crisp micro-halo strictly on brightest lit dots (2.4x dot radius)
