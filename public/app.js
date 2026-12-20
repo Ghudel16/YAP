@@ -3649,6 +3649,7 @@ function updateFindingScope() {
   else if (elapsed > 8 || prefs().region === 'global') text = t('scopeGlobal').replace('{lang}', lang);
   else text = t('scopeStrict').replace('{lang}', lang).replace('{region}', region);
   $('findingScope').textContent = text;
+  const line=$('findingScopeLine'); if(line) line.textContent=text;
 }
 function startFinding() {
   state = 'finding';
@@ -4311,6 +4312,7 @@ if (langParam && LANGUAGE_NAMES[langParam]) {
 }
 if (location.hash === '#finding') show('finding');
 if (location.hash === '#call') show('call');
+if (location.hash === '#ended') show('ended');
 
 
 document.getElementById('btnAddPartnerCall')?.addEventListener('click', () => {
@@ -4474,7 +4476,9 @@ function renderStats(){
     const s=JSON.parse(localStorage.getItem('yap-stats')||'null');
     const el=$('myStats'); if(!el||!s||!s.calls)return;
     const mins=Math.round(s.seconds/60);
-    el.innerHTML='<span><b>'+s.calls+'</b><small>calls</small></span><span><b>'+mins+'</b><small>min talked</small></span><span><b>'+s.countries.length+'</b><small>countries met</small></span>';
+    const labels=t('statsLine').split('·').map(x=>x.replace(/\{\w+\}/g,'').replace(/[^\p{L}\p{N} ]/gu,'').trim());
+    el.textContent='';
+    [s.calls,mins,s.countries.length].forEach((n,i)=>{const sp=document.createElement('span');const b=document.createElement('b');b.textContent=n;const sm=document.createElement('small');sm.textContent=labels[i]||'';sp.append(b,sm);el.appendChild(sp);});
     el.hidden=false;
   }catch{}
 }

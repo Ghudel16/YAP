@@ -5,7 +5,9 @@
    signaling relay, in-call chat, skip, and partner_left behavior. */
 
 const assert = require('assert');
-process.env.FRIEND_CODE_DELAY_MS = '800'; // friend codes reveal after 800ms in tests
+process.env.FRIEND_CODE_DELAY_MS = '800';
+process.env.FEEDBACK_INBOX_KEY = 'test-inbox-key-0123456789abcdef';
+delete process.env.TELEGRAM_BOT_TOKEN; delete process.env.TELEGRAM_CHAT_ID; // friend codes reveal after 800ms in tests
 process.env.TURN_KEY_ID = 'test-key-id';
 process.env.TURN_KEY_API_TOKEN = 'test-secret';
 // Stub Cloudflare's credential endpoint; everything else uses real fetch.
@@ -171,6 +173,37 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   assert.deepStrictEqual((await pres).online, ['YAP-HHHH']);
   console.log('✓ friend presence works');
   h.disconnect();
+
+  // Feedback fallback inbox: without Telegram configured, feedback is
+  // queued (not silently dropped), readable only with the inbox key,
+  // and removable via ack.
+  const fb = await (await fetch(url + '/feedback', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ category: 'bug', lang: 'id', text: 'tombol CC susah ditemukan' }),
+  })).json();
+  assert.deepStrictEqual(fb, { ok: true, queued: true });
+  const noKey = await fetch(url + '/feedback/inbox');
+  assert.strictEqual(noKey.status, 404, 'inbox must hide without key');
+  const wrongKey = await fetch(url + '/feedback/inbox', { headers: { 'x-feedback-key': 'salah-salah-salah-salah' } });
+  assert.strictEqual(wrongKey.status, 404, 'inbox must hide with wrong key');
+  const inbox = await (await fetch(url + '/feedback/inbox', {
+    headers: { 'x-feedback-key': process.env.FEEDBACK_INBOX_KEY },
+  })).json();
+  assert.strictEqual(inbox.items.length, 1);
+  assert.strictEqual(inbox.items[0].category, 'bug');
+  assert.strictEqual(inbox.items[0].lang, 'id');
+  assert.ok(!('ip' in inbox.items[0]) && !('atMs' in inbox.items[0]), 'inbox item must not expose ip/internal fields');
+  const ack = await (await fetch(url + '/feedback/inbox/ack', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-feedback-key': process.env.FEEDBACK_INBOX_KEY },
+    body: JSON.stringify({ ids: [inbox.items[0].id] }),
+  })).json();
+  assert.deepStrictEqual(ack, { ok: true, removed: 1 });
+  const inbox2 = await (await fetch(url + '/feedback/inbox', {
+    headers: { 'x-feedback-key': process.env.FEEDBACK_INBOX_KEY },
+  })).json();
+  assert.strictEqual(inbox2.items.length, 0);
+  console.log('✓ feedback fallback inbox queues, requires key, and acks');
 
   [a, b, c, d].forEach((s) => s.disconnect());
   server.close();

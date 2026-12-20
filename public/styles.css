@@ -714,3 +714,47 @@ html[data-theme="light"] #feedbackText{background:rgba(255,255,255,.94)}
 html[data-theme="light"] #feedbackText{background:rgba(255,255,255,.75)!important;color:#1a120b}
 html[data-theme="light"] #feedbackCats .chip{background:rgba(0,0,0,.04);border-color:rgba(0,0,0,.14);color:#1a120b}
 html[data-theme="light"] #feedbackCats .chip.on{background:linear-gradient(180deg,#ff7a1a,#ff4d00);color:#fff;border-color:transparent}
+
+/* Audit 2026-12-20 (taste/hallmark/impeccable): hero action inside first
+   screen on phones, readable copy over the sphere, no transition:all,
+   themed selection/scrollbar, call chat never under the input row. */
+::selection{background:#ff5a1f;color:#fff}
+html{scrollbar-color:rgba(255,90,31,.55) transparent}
+#feedbackCats .chip{transition:background-color .2s,border-color .2s,box-shadow .2s,transform .2s}
+.hero-grid{padding-top:27vh}
+h1{font-size:clamp(40px,11.5vw,84px)}
+.eyebrow{opacity:.92}
+.hero-copy .sub{color:#d8d2cb}
+html[data-theme="light"] .hero-copy .sub{color:#3d352c}
+body:not([data-theme="light"]) .eyebrow,body .eyebrow{text-shadow:0 1px 12px rgba(0,0,0,.55)}
+html[data-theme="light"] .eyebrow{text-shadow:none}
+@media(max-width:640px){
+  .hero-grid{padding-top:23vh;padding-bottom:40px}
+  h1{font-size:clamp(38px,11vw,54px);line-height:1.0}
+  .hero-copy .sub{font-size:15.5px;margin-top:14px}
+  .eyebrow{margin-bottom:10px}
+}
+@media(min-width:900px){.hero-grid{padding-top:24vh}}
+.online{gap:7px}
+.chat{padding-bottom:env(safe-area-inset-bottom)}
+.chat-note{margin:10px 0 12px}
+.chat-input-row{bottom:calc(12px + env(safe-area-inset-bottom))}
+@media(prefers-reduced-motion:reduce){
+  .hero-ring,.finding-bar span{animation:none!important}
+}
+
+/* Audit 2026-12-20 round 2 */
+.eyebrow{color:#d9d2c9}
+.hero-copy .sub{text-shadow:0 1px 14px rgba(0,0,0,.6)}
+html[data-theme="light"] .eyebrow{color:#4a4238}
+html[data-theme="light"] .hero-copy .sub{text-shadow:none}
+#screen-call{padding-bottom:96px}
+.friend-row{flex-wrap:wrap}
+.friend-info{flex:1 1 120px}
+html[data-theme="light"] #feedbackModal .prefs-note{opacity:1;color:#4a4238}
+.btn-primary{background:linear-gradient(180deg,#f2620a,#e64d00)}
+.consent{color:#9aa0a8}
+html[data-theme="light"] .consent{color:#5a5148}
+body[data-screen="ended"] #bg3d,body[data-screen="finding"] #bg3d{opacity:.3}
+html[data-theme="light"] body[data-screen="ended"] #bg3d,html[data-theme="light"] body[data-screen="finding"] #bg3d{opacity:.14!important}
+.ended-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
