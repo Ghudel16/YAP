@@ -28,6 +28,7 @@ const crypto = require('crypto');
 const zlib = require('zlib');
 const { Server } = require('socket.io');
 const OG_IMAGE = require('./og-image');
+const APPLE_ICON = require('./apple-touch-icon');
 
 const PORT = process.env.PORT || 3000;
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -236,6 +237,12 @@ const server = http.createServer((req, res) => {
       'Cache-Control': 'public, max-age=86400',
     });
     res.end(OG_IMAGE);
+    return;
+  }
+
+  if (req.url === '/apple-touch-icon.png') {
+    res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400' });
+    res.end(APPLE_ICON);
     return;
   }
 

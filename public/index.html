@@ -26,11 +26,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=DM+Mono:wght@500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=17" />
+  <link rel="stylesheet" href="/styles.css?v=18" />
   <link rel="icon" type="image/svg+xml" href="/logo.svg?v=2" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-title" content="YAP" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="canonical" href="https://globalyap.live/" />
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"YAP","alternateName":"YAP — Talk to a Stranger","url":"https://globalyap.live/","applicationCategory":"CommunicationApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript and microphone permission for calls","inLanguage":["en","id","ar","bn","zh","nl","tl","fr","de","hi","it","ja","ko","ms","fa","pl","pt","ru","es","sw","th","tr","uk","ur","vi"],"description":"Anonymous random 1-to-1 voice chat with strangers. No account, no profile, no recording. 25 languages with live translated captions.","featureList":["Anonymous 1-to-1 voice calls","No account or profile","Live translated captions","In-call chat that is not stored","Skip, end and report controls","Optional friends without login"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","@id":"https://globalyap.live/#website","name":"YAP","alternateName":["YAP — Talk to a Stranger","globalyap.live"],"url":"https://globalyap.live/","description":"Anonymous random 1-to-1 voice chat with strangers. No account, no profile, no recording.","inLanguage":["en","id","ar","bn","zh","nl","tl","fr","de","hi","it","ja","ko","ms","fa","pl","pt","ru","es","sw","th","tr","uk","ur","vi"],"publisher":{"@type":"Organization","@id":"https://globalyap.live/#organization","name":"YAP","url":"https://globalyap.live/","logo":{"@type":"ImageObject","url":"https://globalyap.live/logo.png"}}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is YAP free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Basic calls are free and will never require holding any token."}},{"@type":"Question","name":"Do I need an account?","acceptedAnswer":{"@type":"Answer","text":"No. No sign-up, no email, no phone number, no profile. Open the site and start talking."}},{"@type":"Question","name":"Are calls recorded?","acceptedAnswer":{"@type":"Answer","text":"No. Calls are not recorded, chat is not stored, and there is no call history. Session data lives only in server memory while you are connected."}},{"@type":"Question","name":"What does the other person see?","acceptedAnswer":{"@type":"Answer","text":"Only the country flag, language, and interests you picked in Settings — never your name or exact location. If you talk for over a minute, your optional friend code is shared so you can add each other. Like any website, hosting and network providers can process IP addresses and connection metadata; our Privacy Policy explains this honestly."}},{"@type":"Question","name":"Who will I be matched with?","acceptedAnswer":{"@type":"Answer","text":"A random stranger who is online right now. We first look for your language and region, then widen the search so you are not waiting forever."}},{"@type":"Question","name":"What if someone is rude or inappropriate?","acceptedAnswer":{"@type":"Answer","text":"Tap Skip or End Call to leave instantly, or Report them — repeat offenders get limited. YAP is for adults (18+) only, and you should never share personal information."}}]}</script>
   <meta name="robots" content="index,follow,max-image-preview:large" />
   <meta property="og:locale" content="en_US" />
@@ -69,6 +72,7 @@
       <p class="eyebrow" data-i18n="eyebrow">Two strangers. One voice. No identity.</p>
       <h1 data-i18n-html="title">TALK TO<br />A <span class="accent">STRANGER.</span></h1>
       <p class="sub" data-i18n-html="sub">Open the site. Find a stranger. Start talking.<br />No account. No profile. No recording.</p>
+      <p class="hero-trust" data-i18n="heroTrust">No camera. No download. Just your voice.</p>
 
       <button id="prefSummary" class="pref-summary" type="button">✨ Pick your interests</button>
 
@@ -401,6 +405,6 @@
   <audio id="remoteAudio" autoplay playsinline></audio>
   <script defer src="/socket.io/socket.io.js"></script>
   <script defer src="/globe.js?v=6"></script>
-  <script defer src="/app.js?v=12"></script>
+  <script defer src="/app.js?v=13"></script>
 </body>
 </html>

@@ -820,3 +820,7 @@ html{scrollbar-color:rgba(255,149,0,.6) transparent}
 #btnCC{background:linear-gradient(180deg,#ffc400,#ff8a00);border-color:rgba(255,170,0,.85);color:#2a1500}
 .eyebrow{display:inline-block;padding:5px 10px;border-radius:999px;background:rgba(10,8,4,.38);backdrop-filter:blur(4px)}
 html[data-theme="light"] .eyebrow{background:rgba(255,252,244,.62)}
+
+/* Hero trust line 2026-12-21: no-camera/no-download up front, like peer sites */
+.hero-trust{font-family:"DM Mono",monospace;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-muted);margin:14px 0 0;text-align:start}
+html[data-theme="light"] .hero-trust{color:#6b5636}
