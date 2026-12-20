@@ -1,12 +1,12 @@
-const CACHE='yap-v3';
-const CORE=['/','/styles.css?v=11','/app.js?v=9','/globe.js?v=4','/logo.svg','/manifest.json'];
+const CACHE='yap-v4';
+const CORE=['/','/styles.css?v=12','/app.js?v=10','/globe.js?v=4','/logo.svg','/manifest.json'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   const url=new URL(e.request.url);
   if(e.request.method!=='GET'||url.origin!==location.origin)return;
   // Never cache live/API responses (feedback inbox included: it is private).
-  if(['/socket.io/','/config.json','/translate','/feedback','/healthz'].some(p=>url.pathname.startsWith(p)))return;
+  if(['/socket.io/','/config.json','/translate','/feedback','/healthz','/stats'].some(p=>url.pathname.startsWith(p)))return;
   e.respondWith(fetch(e.request).then(r=>{
     if(r.ok){const c=r.clone();caches.open(CACHE).then(x=>x.put(e.request,c));}
     return r;

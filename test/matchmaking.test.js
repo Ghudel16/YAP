@@ -205,6 +205,56 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   assert.strictEqual(inbox2.items.length, 0);
   console.log('✓ feedback fallback inbox queues, requires key, and acks');
 
+  // Skip from outside a pairing must not be a free queue entry (it would
+  // bypass join rate limits and report cooldowns).
+  const sk1 = clientIo(url); await once(sk1, 'connect');
+  const sk2 = clientIo(url); await once(sk2, 'connect');
+  let skMatched = false;
+  sk1.on('matched', () => { skMatched = true; });
+  sk2.emit('join_queue', { language: 'sw', region: 'africa', country: 'KE' });
+  await sleep(150);
+  sk1.emit('skip');
+  await sleep(400);
+  assert.strictEqual(skMatched, false, 'skip outside a pairing must not match');
+  console.log('✓ skip outside pairing does not bypass queue gate');
+  [sk1, sk2].forEach((x) => x.disconnect());
+
+  // Cancelled friend invite frees the target for another caller.
+  const ci1 = clientIo(url); await once(ci1, 'connect');
+  const ci2 = clientIo(url); await once(ci2, 'connect');
+  const ci3 = clientIo(url); await once(ci3, 'connect');
+  ci2.emit('register_code', { code: 'YAP-CI22' }); await sleep(100);
+  ci1.emit('call_friend', { code: 'YAP-CI22' }); await sleep(150);
+  ci1.emit('cancel_invite'); await sleep(150);
+  const ciInvited = once(ci2, 'friend_invite');
+  ci3.emit('call_friend', { code: 'YAP-CI22' });
+  await ciInvited;
+  console.log('✓ cancelled invite frees the friend');
+  [ci1, ci2, ci3].forEach((x) => x.disconnect());
+
+  // Path traversal and encoded traversal are refused.
+  for (const path of ['/../server.js', '/%2e%2e/server.js', '/..%2fserver.js']) {
+    const r = await fetch(url + path);
+    assert.ok(r.status === 403 || r.status === 404, path + ' must not serve files, got ' + r.status);
+    assert.ok(!(await r.text()).includes('matchmaking'), path + ' leaked server source');
+  }
+  console.log('✓ static path traversal refused');
+
+  // About page + locked aggregate stats (no identity stored).
+  const about = await fetch(url + '/about');
+  assert.strictEqual(about.status, 200);
+  assert.ok((await about.text()).includes('peer-to-peer'), 'about must explain privacy honestly');
+  await fetch(url + '/stats/event', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({type:'visit'}) });
+  await fetch(url + '/stats/event', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({type:'start', country:'ID'}) });
+  const locked = await fetch(url + '/stats');
+  assert.strictEqual(locked.status, 404, 'stats must be locked without key');
+  const statsRes = await fetch(url + '/stats', { headers:{'x-feedback-key': process.env.FEEDBACK_INBOX_KEY} });
+  const statsJson = await statsRes.json();
+  assert.ok(statsJson.ok && statsJson.stats.visits >= 1 && statsJson.stats.starts >= 1, 'stats counters');
+  assert.ok(statsJson.stats.callsConnected >= 1, 'connected calls counted');
+  assert.ok(statsJson.stats.topCountries.some((c) => c.country === 'ID'), 'self-declared country counted');
+  console.log('✓ about page + locked aggregate stats');
+
   [a, b, c, d].forEach((s) => s.disconnect());
   server.close();
   console.log('\nAll tests passed.');

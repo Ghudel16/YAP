@@ -178,6 +178,18 @@ function inboxAuthRateLimited(req) {
   // legitimate collector polls every 10 minutes (6/hour, well under 20/10m).
   return rateHit(inboxAuthHits, ipHash(req), 20, 600000);
 }
+// Privacy-respecting aggregate stats: counters only, in memory (restart =
+// reset). No raw IP, identity, or per-user history is stored; rate-limit
+// maps keep salted hashes only, like the rest of the server.
+const stats = { since:new Date().toISOString(), visits:0, aboutViews:0, starts:0, callsConnected:0, callSeconds:0, callsEnded:0, returning:0, reports:0, skips:0, countries:{} };
+const statsHits = new Map();
+function statsSummary(){ const top=Object.entries(stats.countries).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([country,starts])=>({country,starts}));
+ return {...stats, countries:undefined, topCountries:top, avgCallSeconds: stats.callsEnded?Math.round(stats.callSeconds/stats.callsEnded):0,
+ startRate: stats.visits?+(stats.starts/stats.visits).toFixed(3):0, connectRate: stats.starts?+(stats.callsConnected/Math.max(1,stats.starts)).toFixed(3):0,
+ note:'In-memory aggregates since server start; reset on restart. No raw IP or identity stored. Country is self-declared.'}; }
+function statsAuthorized(req){ const expected=process.env.STATS_KEY||process.env.FEEDBACK_INBOX_KEY||''; if(expected.length<24)return false;
+ const given=String(req.headers['x-stats-key']||req.headers['x-feedback-key']||'');
+ return crypto.timingSafeEqual(crypto.createHash('sha256').update(given).digest(),crypto.createHash('sha256').update(expected).digest()); }
 const gzipCache = new Map(); // filePath -> { mtime: byteLength, buf }
 const server = http.createServer((req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -354,6 +366,18 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  if (req.url.split('?')[0] === '/stats' && req.method === 'GET') {
+    if (rateHit(inboxAuthHits, ipHash(req), 20, 600000) || !statsAuthorized(req)) { res.writeHead(404,{'Content-Type':'application/json','Cache-Control':'no-store'}); return res.end('{"ok":false}'); }
+    res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'}); return res.end(JSON.stringify({ok:true,stats:statsSummary()}));
+  }
+  if (req.url === '/stats/event' && req.method === 'POST') {
+    if (rateHit(statsHits, ipHash(req), 30, 60000)) { res.writeHead(429); return res.end('{}'); }
+    let body=''; req.on('data',c=>{body+=c; if(body.length>1000)req.destroy();});
+    req.on('end',()=>{ try{ const d=JSON.parse(body);
+      if(d.type==='visit')stats.visits++; else if(d.type==='returning')stats.returning++;
+      else if(d.type==='start'){stats.starts++; if(typeof d.country==='string'&&COUNTRY_REGION[d.country])stats.countries[d.country]=(stats.countries[d.country]||0)+1;}
+    }catch{} res.writeHead(204); res.end(); }); return;
+  }
   if (req.url === '/healthz') {
     res.writeHead(200, { 'Content-Type': 'text/plain' });
     res.end('ok');
@@ -365,7 +389,8 @@ const server = http.createServer((req, res) => {
   }
   let cleanPath = req.url.split('?')[0];
   try { cleanPath = decodeURIComponent(cleanPath); } catch { res.writeHead(400); return res.end('Bad request'); }
-  const urlPath = cleanPath === '/' ? '/index.html' : cleanPath;
+  if (cleanPath === '/about') stats.aboutViews++;
+  const urlPath = cleanPath === '/' ? '/index.html' : cleanPath === '/about' ? '/about.html' : cleanPath;
   const filePath = path.normalize(path.join(PUBLIC_DIR, urlPath));
   if (filePath !== PUBLIC_DIR && !filePath.startsWith(PUBLIC_DIR + path.sep)) {
     res.writeHead(403);
@@ -494,6 +519,8 @@ function endPairing(socket, { notifyPartner = true, reason = 'partner_left' } = 
   if (!partnerId) return null;
   partnerOf.delete(socket.id);
   partnerOf.delete(partnerId);
+  const startedAt = pairStartedAt.get(socket.id);
+  if (startedAt) { stats.callSeconds += Math.max(0,(Date.now()-startedAt)/1000); stats.callsEnded++; }
   pairStartedAt.delete(socket.id);
   pairStartedAt.delete(partnerId);
   lastPartnerOf.set(socket.id, { id: partnerId, at: Date.now() });
@@ -510,6 +537,7 @@ function publicPartnerInfo(socketId) {
 }
 
 function pairUp(aId, bId) {
+  stats.callsConnected++;
   removeFromQueue(aId);
   removeFromQueue(bId);
   partnerOf.set(aId, bId);
@@ -756,7 +784,7 @@ io.on('connection', (socket) => {
     }
   });
 
-  socket.on('skip', () => {
+  socket.on('skip', () => { stats.skips++;
     const wasPaired = partnerOf.has(socket.id);
     endPairing(socket, { reason: 'partner_left' });
     // Skip is a queue join: same rate limit and report cooldown, and only
@@ -772,7 +800,7 @@ io.on('connection', (socket) => {
     removeFromQueue(socket.id);
   });
 
-  socket.on('report', (data) => {
+  socket.on('report', (data) => { stats.reports++;
     const partnerId = partnerOf.get(socket.id);
     if (partnerId) {
       const partner = io.sockets.sockets.get(partnerId);

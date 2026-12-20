@@ -3,29 +3,33 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>YAP — Talk to a Stranger</title>
-  <meta name="description" content="Two strangers. One voice. No identity. Anonymous random voice calls — no account, no profile, no recording." />
+  <title>YAP — Talk to a Stranger | Anonymous Random Voice Chat</title>
+  <meta name="description" content="Talk to a random stranger by voice, free and anonymous. No account, no profile, no recording — open YAP, press start, and just talk. 25 languages with live translated captions." />
   <meta name="theme-color" content="#0a0a0b" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="YAP" />
   <meta property="og:title" content="YAP — Talk to a Stranger" />
-  <meta property="og:description" content="Two strangers. One voice. No identity. Anonymous random voice calls — no account, no profile, no recording." />
+  <meta property="og:description" content="Talk to a random stranger by voice, free and anonymous. No account, no profile, no recording — open YAP, press start, and just talk. 25 languages with live translated captions." />
   <meta property="og:url" content="https://globalyap.live/" />
   <meta property="og:image" content="https://globalyap.live/og-image.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="YAP — Talk to a Stranger" />
-  <meta name="twitter:description" content="Two strangers. One voice. No identity. Anonymous random voice calls — no account, no profile, no recording." />
+  <meta name="twitter:description" content="Talk to a random stranger by voice, free and anonymous. No account, no profile, no recording — open YAP, press start, and just talk. 25 languages with live translated captions." />
   <meta name="twitter:image" content="https://globalyap.live/og-image.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=DM+Mono:wght@500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=11" />
+  <link rel="stylesheet" href="/styles.css?v=12" />
   <link rel="icon" type="image/svg+xml" href="/logo.svg" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="canonical" href="https://globalyap.live/" />
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"YAP","url":"https://globalyap.live/","applicationCategory":"CommunicationApplication","operatingSystem":"Web","description":"Anonymous random 1-to-1 voice calls. No account, no profile, no recording.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
-  <meta name="robots" content="index,follow" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is YAP free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Basic calls are free and never require holding any token."}},{"@type":"Question","name":"Do I need an account?","acceptedAnswer":{"@type":"Answer","text":"No sign-up, email, phone number, or profile. Open the site and start talking."}},{"@type":"Question","name":"Are calls recorded?","acceptedAnswer":{"@type":"Answer","text":"No. Calls are not recorded and chat is not stored. Like any website, network and hosting providers can process IP and connection metadata; a direct peer-to-peer call can expose your IP to the other device."}}]}</script>
+  <meta name="robots" content="index,follow,max-image-preview:large" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:image:alt" content="YAP — two strangers, one voice, no identity" />
+  <link rel="alternate" hreflang="x-default" href="https://globalyap.live/" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -38,7 +42,8 @@
   <header class="topbar"><div class="topbar-inner">
     <div class="logo"><img src="/logo.svg" alt="YAP logo" /><span>YAP</span></div>
     <nav class="top-nav">
-      <a href="#faq">FAQ</a>
+      <a href="/about" data-i18n="aboutLink">About</a>
+        <a href="#faq">FAQ</a>
       <button type="button" class="link" data-open="privacy" data-i18n="privacyShort">Privacy</button>
       <button type="button" class="link" data-open="terms" data-i18n="termsShort">Terms</button>
     </nav>
@@ -72,6 +77,16 @@
       
       <p id="homeError" class="error" role="alert"></p>
 
+            <section class="block how-block" aria-labelledby="howTitle">
+      <h2 class="section-title" id="howTitle">How YAP <span class="accent">works</span></h2>
+      <ol class="how-steps">
+        <li><b>1. Open YAP</b><span>No sign-up, email, phone number, or profile.</span></li>
+        <li><b>2. Press Start Talking</b><span>Allow your microphone. We match you with a stranger who is online now — first by language and region, then wider so you are not waiting forever.</span></li>
+        <li><b>3. Just talk</b><span>Voice first, with optional chat, reactions, and live translated captions. Skip, end, or report anytime.</span></li>
+      </ol>
+      <p class="sub">Why YAP is different: no followers, no likes, no profile to perform for. Two strangers, one voice, no identity — and basic calls stay free, never token-gated. <a href="/about">Read how YAP, privacy, and safety work</a>.</p>
+      <p class="sub small">Honestly: calls are not recorded and chat is not stored, but no website is traceless. Hosting, network, and TURN providers can process IP and connection metadata, and a direct peer-to-peer call can expose your IP to the other device.</p>
+    </section>
       <section class="block caption-feature">
       <h2 class="section-title">Different country. Different language. <span class="accent">Same conversation.</span></h2>
       <p class="sub">Live captions translate your partner as they speak — talk in your language, read in theirs.</p>
@@ -199,6 +214,7 @@
       <p class="footer-tag" data-i18n="footerTag">YAP · be kind to the person on the other side.</p>
       <p class="footer-about" data-i18n="footerAbout">YAP is a free anonymous voice chat with real strangers. No account, no profile, no recording. Just talk.</p>
       <nav class="footer-row">
+        <a href="/about" data-i18n="aboutLink">About</a>
         <a href="#faq">FAQ</a>
         <button type="button" class="link" data-open="privacy" data-i18n="privacy">Privacy Policy</button>
         <button type="button" class="link" data-open="terms" data-i18n="termsOfUse">Terms of Use</button>
@@ -378,6 +394,6 @@
   <audio id="remoteAudio" autoplay playsinline></audio>
   <script src="/socket.io/socket.io.js"></script>
   <script src="/globe.js?v=4"></script>
-  <script src="/app.js?v=9"></script>
+  <script src="/app.js?v=10"></script>
 </body>
 </html>
