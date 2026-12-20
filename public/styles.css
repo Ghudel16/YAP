@@ -785,3 +785,30 @@ html[data-theme="light"] .lang-toggle{border-color:rgba(0,0,0,.3)}
 html[data-theme="light"] #bg3d{opacity:1!important}
 html[data-theme="light"] body[data-screen="call"] #bg3d{opacity:.55!important}
 html[data-theme="light"] body[data-screen="ended"] #bg3d,html[data-theme="light"] body[data-screen="finding"] #bg3d{opacity:.6!important}
+
+/* Yellow-logo theme unification 2026-12-21: amber accent from logo (#FFC400→#FF8A00→#F25C05) */
+:root{--accent:#ff9500;--accent-hover:#ffaa1a;--accent-ink:#2a1500}
+h1 .accent,.accent{color:#ffa200!important}
+html[data-theme="light"] h1 .accent,html[data-theme="light"] .accent{color:#b45a00!important}
+.btn-primary,.control-skip,#feedbackCats .chip.on,.about-cta{background:linear-gradient(180deg,#ffc400,#ff8a00 58%,#f25c05)!important;color:#2a1500!important;text-shadow:none;box-shadow:0 12px 34px -10px rgba(255,150,0,.65)}
+.btn-primary:hover{box-shadow:0 16px 40px -10px rgba(255,160,0,.8)}
+.chip.on,.bubble.me{background:linear-gradient(180deg,#ffc400,#ff8a00)!important;color:#2a1500!important}
+html[data-theme="light"] .bubble.me{color:#2a1500!important}
+::selection{background:#ff9500;color:#2a1500}
+.scope-dot,.finding-bar span{background:#ff9500}
+.friends-count{color:#ffa200}
+html[data-theme="light"] .friends-count{color:#b45a00}
+#feedbackText:focus{border-color:#ff9500!important;box-shadow:0 0 0 3px rgba(255,149,0,.22)}
+.rate-btn.picked{background:rgba(255,149,0,.16)}
+#btnMute[aria-pressed="true"]{background:rgba(255,149,0,.18);color:#ffa200}
+.bars span,.bars i,.mock-wave i{background:linear-gradient(180deg,#ffd400,#ff8a00)}
+.volume-slider{accent-color:#ff9500}
+.mic-meter i{background:linear-gradient(90deg,#ff8a00,#ffd400)}
+.about-wrap a{color:#ffa200}
+html[data-theme="light"] .about-wrap a{color:#b45a00}
+.skip-link{background:#f25c05}
+
+/* Hallmark floor fixes 2026-12-21 */
+html,body{overflow-x:clip}
+button:active{transform:translateY(1px) scale(.99)}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}

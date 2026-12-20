@@ -108,7 +108,7 @@
         sCtx.fillRect(0, 0, 32, 32);
         return s;
       }
-      const orangeGlintSprite = createDotGlintSprite(255, 118, 56);
+      const orangeGlintSprite = createDotGlintSprite(255, 180, 0);
       const ivoryGlintSprite = createDotGlintSprite(238, 244, 255);
 
       // Deterministic hash for stable per-tick identity
@@ -426,14 +426,14 @@
             if (isFront) {
               // Subtle 3D depth shading only (#E23E14 -> #FF5A24)
               const depth = clamp(b.nz, 0, 1);
-              const r = Math.round(226 + (255 - 226) * (depth * 0.6 + b.edgeWeight * 0.4));
-              const g = Math.round(62 + (90 - 62) * (depth * 0.6 + b.edgeWeight * 0.4));
-              const bl = Math.round(20 + (36 - 20) * depth);
+              const r = Math.round(242 + (255 - 242) * (depth * 0.6 + b.edgeWeight * 0.4));
+              const g = Math.round(120 + (196 - 120) * (depth * 0.6 + b.edgeWeight * 0.4));
+              const bl = Math.round(0 + (20 - 0) * depth);
               const alpha = 0.58 + depth * 0.42;
               ctx.strokeStyle = `rgba(${r}, ${g}, ${bl}, ${alpha.toFixed(3)})`;
               ctx.lineWidth = Math.max(1.15, (1.45 + 0.55 * depth) * Math.min(1.08, b.scale));
             } else {
-              ctx.strokeStyle = isLight()?'rgba(210,60,10,0.35)':'rgba(226, 62, 20, 0.12)';
+              ctx.strokeStyle = isLight()?'rgba(205,115,0,0.42)':'rgba(242, 140, 0, 0.14)';
               ctx.lineWidth = 0.9;
             }
           } else {
@@ -713,8 +713,8 @@
           // Blend warm amber-vermilion -> peach-highlight bounce light onto lit dots
           if (orangeBounce > 0.02) {
             const targetR = 255;
-            const targetG = orangeBounce > 0.78 ? 209 : 133;
-            const targetB = orangeBounce > 0.78 ? 186 : 71;
+            const targetG = orangeBounce > 0.78 ? 212 : 160;
+            const targetB = orangeBounce > 0.78 ? 60 : 10;
             r = r + (targetR - r) * orangeBounce;
             g = g + (targetG - g) * orangeBounce;
             b = b + (targetB - b) * orangeBounce;

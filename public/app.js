@@ -4177,7 +4177,7 @@ document.getElementById('btnShare')?.addEventListener('click', async () => {
 
 // --- Theme, sound, friends --------------------------------------------------
 const yapSettings = {
-  get theme() { return new URLSearchParams(location.search).get('theme') || store.get('yap-theme') || 'dark'; },
+  get theme() { return new URLSearchParams(location.search).get('theme') || store.get('yap-theme') || 'light'; },
   get sound() { return store.get('yap-sound') !== 'off'; },
 };
 function applyTheme(theme) {
