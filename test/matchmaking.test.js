@@ -255,6 +255,17 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   assert.ok(statsJson.stats.topCountries.some((c) => c.country === 'ID'), 'self-declared country counted');
   console.log('✓ about page + locked aggregate stats');
 
+  // Unknown page URLs get the branded, noindex 404 with a way back in;
+  // missing assets stay a plain 404.
+  const missing = await fetch(url + '/halaman-tidak-ada');
+  assert.strictEqual(missing.status, 404);
+  const missingBody = await missing.text();
+  assert.ok(missingBody.includes('noindex') && missingBody.includes('href="/"'), 'branded 404 links home');
+  const missingAsset = await fetch(url + '/tidak-ada.css');
+  assert.strictEqual(missingAsset.status, 404);
+  assert.ok(!(await missingAsset.text()).includes('<html'), 'asset 404 stays plain');
+  console.log('✓ branded 404 for unknown pages');
+
   [a, b, c, d].forEach((s) => s.disconnect());
   server.close();
   console.log('\nAll tests passed.');

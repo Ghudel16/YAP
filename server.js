@@ -399,7 +399,17 @@ const server = http.createServer((req, res) => {
   }
 
   fs.readFile(filePath, (err, data) => {
-    if (err) {
+    if (err || cleanPath === '/404' || cleanPath === '/404.html') {
+      // Branded 404 for page-like URLs so a mistyped or stale link leads
+      // back into YAP instead of a dead end; assets keep a plain 404.
+      const pageLike = !path.extname(cleanPath) || cleanPath.endsWith('.html');
+      if (pageLike) {
+        return fs.readFile(path.join(PUBLIC_DIR, '404.html'), (e2, page) => {
+          if (e2) { res.writeHead(404, { 'Content-Type': 'text/plain' }); return res.end('Not found'); }
+          res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+          res.end(req.method === 'HEAD' ? undefined : page);
+        });
+      }
       res.writeHead(404, { 'Content-Type': 'text/plain' });
       res.end('Not found');
       return;
