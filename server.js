@@ -390,7 +390,7 @@ const server = http.createServer((req, res) => {
   let cleanPath = req.url.split('?')[0];
   try { cleanPath = decodeURIComponent(cleanPath); } catch { res.writeHead(400); return res.end('Bad request'); }
   if (cleanPath === '/about') stats.aboutViews++;
-  const urlPath = cleanPath === '/' ? '/index.html' : cleanPath === '/about' ? '/about.html' : cleanPath;
+  const urlPath = cleanPath === '/' ? '/index.html' : cleanPath === '/about' ? '/about.html' : cleanPath === '/anonymous-voice-chat' ? '/anonymous-voice-chat.html' : cleanPath;
   const filePath = path.normalize(path.join(PUBLIC_DIR, urlPath));
   if (filePath !== PUBLIC_DIR && !filePath.startsWith(PUBLIC_DIR + path.sep)) {
     res.writeHead(403);
