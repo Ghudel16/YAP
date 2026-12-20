@@ -125,6 +125,29 @@ async function iceServers() {
   }
 }
 
+// Behind Render's proxy, req.socket.remoteAddress is the proxy, so per-IP
+// rate limits keyed on it would be shared by ALL users. The last
+// x-forwarded-for entry is the one the proxy observed; earlier entries can
+// be spoofed by the client, so never use the first.
+function clientIp(req) {
+  const xff = req.headers && req.headers['x-forwarded-for'];
+  if (xff) { const parts = String(xff).split(','); return parts[parts.length - 1].trim(); }
+  return (req.socket && req.socket.remoteAddress) || '?';
+}
+function ipHash(req) {
+  return crypto.createHash('sha256').update(clientIp(req)).digest('hex');
+}
+function rateHit(map, key, limit, windowMs) {
+  const now = Date.now();
+  const hits = (map.get(key) || []).filter((t) => now - t < windowMs);
+  if (hits.length >= limit) { map.set(key, hits); return true; }
+  hits.push(now); map.set(key, hits);
+  if (map.size > 5000) { // prune stale instead of wiping everyone's limits
+    for (const [k, v] of map) if (!v.some((t) => now - t < windowMs)) map.delete(k);
+  }
+  return false;
+}
+const configHits = new Map();
 const translateCache = new Map();
 const translateHits = new Map();
 const feedbackHits = new Map(); // hashed IP -> timestamps, anti-spam for feedback
@@ -151,12 +174,11 @@ function inboxAuthorized(req) {
   return crypto.timingSafeEqual(a, b);
 }
 function inboxAuthRateLimited(req) {
-  const ipHash = crypto.createHash('sha256').update(String(req.socket.remoteAddress || '?')).digest('hex');
-  const hits = (inboxAuthHits.get(ipHash) || []).filter((x) => Date.now() - x < 600000);
-  hits.push(Date.now()); inboxAuthHits.set(ipHash, hits);
-  if (inboxAuthHits.size > 5000) inboxAuthHits.clear();
-  return hits.length > 20;
+  // Only failed attempts should count, but counting all is simpler and the
+  // legitimate collector polls every 10 minutes (6/hour, well under 20/10m).
+  return rateHit(inboxAuthHits, ipHash(req), 20, 600000);
 }
+const gzipCache = new Map(); // filePath -> { mtime: byteLength, buf }
 const server = http.createServer((req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'no-referrer');
@@ -180,6 +202,8 @@ const server = http.createServer((req, res) => {
   );
 
   if (req.url === '/config.json') {
+    // TURN credentials in here cost real relay quota; cap harvesting.
+    if (rateHit(configHits, ipHash(req), 60, 60000)) { res.writeHead(429); return res.end('{}'); }
     iceServers().then((servers) => {
       res.writeHead(200, { 'Content-Type': MIME['.json'], 'Cache-Control': 'no-store' });
       res.end(
@@ -204,10 +228,7 @@ const server = http.createServer((req, res) => {
   }
 
   if (req.url === '/translate' && req.method === 'POST') {
-    const ip = req.socket.remoteAddress || '?';
-    const hits = (translateHits.get(ip) || []).filter((x) => Date.now() - x < 60000);
-    if (hits.length >= 60) { res.writeHead(429); return res.end('{}'); }
-    hits.push(Date.now()); translateHits.set(ip, hits);
+    if (rateHit(translateHits, ipHash(req), 60, 60000)) { res.writeHead(429); return res.end('{}'); }
     let body = '';
     req.on('data', (c) => { body += c; if (body.length > 4000) req.destroy(); });
     req.on('end', async () => {
@@ -281,14 +302,10 @@ const server = http.createServer((req, res) => {
 
   if (req.url === '/feedback' && req.method === 'POST') {
     // Anti-spam: max 5 feedback per 10 minutes per IP (stored hashed, in memory only).
-    const ipHash = crypto.createHash('sha256').update(String(req.socket.remoteAddress || '?')).digest('hex');
-    const hits = (feedbackHits.get(ipHash) || []).filter((x) => Date.now() - x < 600000);
-    if (hits.length >= 5) {
+    if (rateHit(feedbackHits, ipHash(req), 5, 600000)) {
       res.writeHead(429, { 'Content-Type': 'application/json' });
       return res.end(JSON.stringify({ ok: false, reason: 'rate' }));
     }
-    hits.push(Date.now()); feedbackHits.set(ipHash, hits);
-    if (feedbackHits.size > 5000) feedbackHits.clear();
     let body = '';
     req.on('data', (c) => { body += c; if (body.length > 4000) req.destroy(); });
     req.on('end', async () => {
@@ -343,10 +360,14 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  const cleanPath = req.url.split('?')[0];
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    res.writeHead(405); return res.end('Method not allowed');
+  }
+  let cleanPath = req.url.split('?')[0];
+  try { cleanPath = decodeURIComponent(cleanPath); } catch { res.writeHead(400); return res.end('Bad request'); }
   const urlPath = cleanPath === '/' ? '/index.html' : cleanPath;
   const filePath = path.normalize(path.join(PUBLIC_DIR, urlPath));
-  if (!filePath.startsWith(PUBLIC_DIR)) {
+  if (filePath !== PUBLIC_DIR && !filePath.startsWith(PUBLIC_DIR + path.sep)) {
     res.writeHead(403);
     res.end('Forbidden');
     return;
@@ -359,13 +380,17 @@ const server = http.createServer((req, res) => {
       return;
     }
     const type = MIME[path.extname(filePath)] || 'application/octet-stream';
+    // Versioned assets (?v=N) never change under that URL: cache hard.
+    const cache = /[?&]v=/.test(req.url) ? 'public, max-age=31536000, immutable' : 'no-cache';
     const compressible = /text|javascript|json|svg|xml/.test(type);
     if (compressible && /gzip/.test(req.headers['accept-encoding'] || '') && data.length > 1024) {
-      res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-cache', 'Content-Encoding': 'gzip' });
-      return res.end(zlib.gzipSync(data));
+      let gz = gzipCache.get(filePath);
+      if (!gz || gz.mtime !== data.length) { gz = { mtime: data.length, buf: zlib.gzipSync(data) }; gzipCache.set(filePath, gz); }
+      res.writeHead(200, { 'Content-Type': type, 'Cache-Control': cache, 'Content-Encoding': 'gzip', Vary: 'Accept-Encoding' });
+      return res.end(req.method === 'HEAD' ? undefined : gz.buf);
     }
-    res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-cache' });
-    res.end(data);
+    res.writeHead(200, { 'Content-Type': type, 'Cache-Control': cache });
+    res.end(req.method === 'HEAD' ? undefined : data);
   });
 });
 
@@ -443,12 +468,19 @@ function hashId(value) {
 
 function clientHash(socket) {
   const forwarded = socket.handshake.headers['x-forwarded-for'];
-  const ip = (forwarded ? String(forwarded).split(',')[0] : socket.handshake.address) || socket.id;
-  return hashId(ip.trim());
+  // Last entry is proxy-observed; the first can be spoofed to frame others
+  // or dodge a report cooldown.
+  const ip = (forwarded ? String(forwarded).split(',').pop() : socket.handshake.address) || socket.id;
+  return hashId(String(ip).trim());
 }
 
 function broadcastOnline() {
   io.emit('online_count', io.engine.clientsCount);
+}
+
+function clearPendingInvite(socket) {
+  if (socket.data.pendingTimer) { clearTimeout(socket.data.pendingTimer); socket.data.pendingTimer = null; }
+  socket.data.pendingFriend = null;
 }
 
 function removeFromQueue(socketId) {
@@ -537,7 +569,7 @@ function findPartnerFor(socketId, now) {
 function tryMatch(socket) {
   const now = Date.now();
   const prefs = prefsOf.get(socket.id) || { ...sanitizePrefs(null), joinedAt: now };
-  prefs.joinedAt = now;
+  if (!queue.includes(socket.id)) prefs.joinedAt = now;
   prefsOf.set(socket.id, prefs);
 
   const found = findPartnerFor(socket.id, now);
@@ -552,6 +584,12 @@ function tryMatch(socket) {
 // Periodically re-check the queue: as people wait, their search widens.
 setInterval(() => {
   const now = Date.now();
+  for (let i = queue.length - 1; i >= 0; i--) {
+    if (!io.sockets.sockets.has(queue[i])) queue.splice(i, 1);
+  }
+  for (const [k, r] of reports) {
+    if (now - r.firstAt > 2 * 60 * 60 * 1000 && r.cooldownUntil < now) reports.delete(k);
+  }
   for (const id of [...queue]) {
     if (!queue.includes(id) || partnerOf.has(id)) continue;
     const found = findPartnerFor(id, now);
@@ -559,34 +597,41 @@ setInterval(() => {
   }
 }, 1500).unref();
 
+const eventTimes = new Map(); // socket id -> Map(event -> timestamps)
+function socketRateLimited(socket, event, limit, windowMs = 60000) {
+  let per = eventTimes.get(socket.id);
+  if (!per) { per = new Map(); eventTimes.set(socket.id, per); }
+  return rateHit(per, event, limit, windowMs);
+}
+function joinGate(socket) {
+  // Shared anti-spam + report-cooldown gate. Skip and friend calls must not
+  // bypass what join_queue enforces.
+  const now = Date.now();
+  const times = (joinTimes.get(socket.id) || []).filter((t) => now - t < 60000);
+  if (times.length >= 20) { socket.emit('rate_limited'); return false; }
+  times.push(now); joinTimes.set(socket.id, times);
+  const record = reports.get(clientHash(socket));
+  if (record && record.cooldownUntil > now) { socket.emit('cooldown', { until: record.cooldownUntil }); return false; }
+  return true;
+}
+
 io.on('connection', (socket) => {
   broadcastOnline();
 
   socket.on('join_queue', (data) => {
     if (partnerOf.has(socket.id)) return;
-    prefsOf.set(socket.id, { ...sanitizePrefs(data), joinedAt: Date.now() });
-
-    // Anti-spam: at most 20 queue joins per minute per connection.
-    const now = Date.now();
-    const times = (joinTimes.get(socket.id) || []).filter((t) => now - t < 60000);
-    if (times.length >= 20) {
-      socket.emit('rate_limited');
-      return;
-    }
-    times.push(now);
-    joinTimes.set(socket.id, times);
-
-    // Cooldown after reports from 3+ different people within an hour.
-    const record = reports.get(clientHash(socket));
-    if (record && record.cooldownUntil > now) {
-      socket.emit('cooldown', { until: record.cooldownUntil });
-      return;
-    }
-
+    clearPendingInvite(socket);
+    const alreadyQueued = queue.includes(socket.id);
+    const prev = prefsOf.get(socket.id);
+    // Re-joining while queued updates prefs but must not reset the widening
+    // clock, or the search never widens for that user.
+    prefsOf.set(socket.id, { ...sanitizePrefs(data), joinedAt: alreadyQueued && prev ? prev.joinedAt : Date.now() });
+    if (!joinGate(socket)) { removeFromQueue(socket.id); return; }
     tryMatch(socket);
   });
 
   socket.on('signal', (data) => {
+    if (socketRateLimited(socket, 'signal', 240)) return;
     const partnerId = partnerOf.get(socket.id);
     if (!partnerId || !data || typeof data !== 'object') return;
     // Only relay the three WebRTC signaling shapes we expect.
@@ -609,6 +654,7 @@ io.on('connection', (socket) => {
   });
 
   socket.on('caption', (data) => {
+    if (socketRateLimited(socket, 'caption', 90)) return;
     // Live captions: relayed only, never stored.
     const partnerId = partnerOf.get(socket.id);
     if (!partnerId || !data || typeof data.text !== 'string') return;
@@ -617,23 +663,27 @@ io.on('connection', (socket) => {
   });
 
   socket.on('typing', () => {
+    if (socketRateLimited(socket, 'typing', 40)) return;
     const partnerId = partnerOf.get(socket.id);
     if (partnerId) io.to(partnerId).emit('typing');
   });
 
   socket.on('reaction', (data) => {
+    if (socketRateLimited(socket, 'reaction', 40)) return;
     const partnerId = partnerOf.get(socket.id);
     if (!partnerId || !data || !['👍','😂','❤️','🔥','👏'].includes(data.emoji)) return;
     io.to(partnerId).emit('reaction', { emoji: data.emoji });
   });
 
   socket.on('check_friends', (data) => {
+    if (socketRateLimited(socket, 'check_friends', 30)) return;
     const codes = Array.isArray(data && data.codes) ? data.codes.slice(0, 20) : [];
     const online = codes.filter((c) => typeof c === 'string' && codeOf.has(c.toUpperCase()));
     socket.emit('friends_online', { online });
   });
 
   socket.on('register_code', (data) => {
+    if (socketRateLimited(socket, 'register_code', 10)) return;
     const code = data && typeof data.code === 'string' ? data.code.toUpperCase().slice(0, 12) : '';
     if (!/^YAP-[A-Z0-9]{4}$/.test(code)) return;
     // A code already held by another live socket cannot be taken over.
@@ -646,6 +696,8 @@ io.on('connection', (socket) => {
     socket.data.code = code;
   });
   socket.on('call_friend', (data) => {
+    const record = reports.get(clientHash(socket));
+    if (record && record.cooldownUntil > Date.now()) { socket.emit('cooldown', { until: record.cooldownUntil }); return; }
     const code = data && typeof data.code === 'string' ? data.code.toUpperCase() : '';
     const targetId = codeOf.get(code);
     if (!targetId || targetId === socket.id || partnerOf.has(socket.id)) {
@@ -664,14 +716,26 @@ io.on('connection', (socket) => {
     }
     times.push(now);
     inviteTimes.set(socket.id, times);
+    if (data && data.prefs) prefsOf.set(socket.id, { ...sanitizePrefs(data.prefs), joinedAt: now });
     io.to(targetId).emit('friend_invite', { from: socket.data.code || 'A friend' });
     socket.data.pendingFriend = targetId;
+    // An ignored invite must not block the friend (or the caller) forever.
+    clearTimeout(socket.data.pendingTimer);
+    socket.data.pendingTimer = setTimeout(() => {
+      if (socket.data.pendingFriend === targetId) {
+        socket.data.pendingFriend = null;
+        socket.emit('friend_declined');
+      }
+    }, 45000);
+    socket.data.pendingTimer.unref?.();
   });
-  socket.on('friend_accept', () => {
+  socket.on('cancel_invite', () => clearPendingInvite(socket));
+  socket.on('friend_accept', (data) => {
+    if (data && data.prefs) prefsOf.set(socket.id, { ...sanitizePrefs(data.prefs), joinedAt: Date.now() });
     // find who invited me
     for (const [id, sock] of io.sockets.sockets) {
       if (sock.data.pendingFriend === socket.id && !partnerOf.has(id) && !partnerOf.has(socket.id)) {
-        sock.data.pendingFriend = null;
+        clearPendingInvite(sock);
         prefsOf.set(id, prefsOf.get(id) || { ...sanitizePrefs(null), joinedAt: Date.now() });
         prefsOf.set(socket.id, prefsOf.get(socket.id) || { ...sanitizePrefs(null), joinedAt: Date.now() });
         pairUp(id, socket.id);
@@ -681,7 +745,7 @@ io.on('connection', (socket) => {
   });
   socket.on('friend_decline', () => {
     for (const [, sock] of io.sockets.sockets) {
-      if (sock.data.pendingFriend === socket.id) { sock.data.pendingFriend = null; sock.emit('friend_declined'); }
+      if (sock.data.pendingFriend === socket.id) { clearPendingInvite(sock); sock.emit('friend_declined'); }
     }
   });
   socket.on('share_code', () => {
@@ -693,8 +757,11 @@ io.on('connection', (socket) => {
   });
 
   socket.on('skip', () => {
+    const wasPaired = partnerOf.has(socket.id);
     endPairing(socket, { reason: 'partner_left' });
-    tryMatch(socket);
+    // Skip is a queue join: same rate limit and report cooldown, and only
+    // meaningful from inside a pairing (not a free queue entry).
+    if (wasPaired && joinGate(socket)) tryMatch(socket);
   });
 
   socket.on('end_call', () => {
@@ -736,7 +803,8 @@ io.on('connection', (socket) => {
     endPairing(socket, { reason: 'partner_left' });
   });
 
-  socket.on('disconnect', () => { if (socket.data.code && codeOf.get(socket.data.code) === socket.id) codeOf.delete(socket.data.code);
+  socket.on('disconnect', () => { clearPendingInvite(socket); eventTimes.delete(socket.id);
+    if (socket.data.code && codeOf.get(socket.data.code) === socket.id) codeOf.delete(socket.data.code);
     endPairing(socket, { reason: 'partner_left' });
     removeFromQueue(socket.id);
     joinTimes.delete(socket.id);

@@ -3591,6 +3591,10 @@ function applyI18n() {
   renderChatEmpty();
 }
 
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} },
+};
 function savePrefs() {
   try { localStorage.setItem('yap-prefs', JSON.stringify(prefs())); } catch (_) { /* private mode */ }
 }
@@ -3729,18 +3733,21 @@ function connectSocket() {
   socket.on('connect', () => socket.emit('register_code', { code: myFriendCode() }));
   socket.on('partner_code', ({ code }) => { partnerCode = code; });
   socket.on('friend_invite', ({ from }) => {
+    if (state === 'in-call' || state === 'connecting') { socket.emit('friend_decline'); return; }
     document.getElementById('inviteText').textContent = t('inviteCalling').replace('{code}', from);
     document.getElementById('inviteBox').hidden = false;
   });
   socket.on('friend_offline', () => { alert(t('friendOffline')); show('home'); });
   socket.on('friend_busy', () => { alert(t('friendBusy')); show('home'); });
   socket.on('friend_declined', () => { alert(t('friendDeclined')); show('home'); });
+  let captionSeq = 0;
   socket.on('caption', async ({ text }) => {
     if (!ccOn || typeof text !== 'string') return;
+    const seq = ++captionSeq;
     const mine = $('prefLanguage').value;
     if (partnerLangCode && partnerLangCode !== mine) {
       const translated = await translateText(text, partnerLangCode, mine);
-      showCaption(translated || text, text);
+      if (seq === captionSeq) showCaption(translated || text, text);
     } else showCaption(text);
   });
   socket.on('typing', () => {
@@ -3757,6 +3764,10 @@ function connectSocket() {
   socket.on('matched', async ({ initiator, partner }) => {
     stopFinding();
     state = 'connecting';
+    clearTimeout(window._connectTimer);
+    window._connectTimer = setTimeout(() => {
+      if (state === 'connecting') { closePeerConnection(); startFinding(); socket.emit('skip'); }
+    }, 25000);
     clearChat();
     showPartner(partner);
     show('call');
@@ -3765,7 +3776,9 @@ function connectSocket() {
     startCaptions();
   });
 
-  socket.on('chat', async ({ text }) => {
+  let chatChain = Promise.resolve();
+  socket.on('chat', ({ text }) => { chatChain = chatChain.then(() => handleChat(text)).catch(() => {}); });
+  async function handleChat(text) {
     if (typeof text !== 'string') return;
     const clean = maskProfanity(text.slice(0, 500));
     const mine = $('prefLanguage').value;
@@ -3779,7 +3792,7 @@ function connectSocket() {
       } catch {}
     }
     addChatBubble(clean, false);
-  });
+  }
 
   socket.on('signal', async (data) => {
     if (!pc) return;
@@ -3804,6 +3817,7 @@ function connectSocket() {
 
   socket.on('partner_left', () => {
     closePeerConnection();
+    if (state === 'finding' && localStream) { joinQueue(); return; }
     if (state === 'in-call' || state === 'connecting') {
       $('endedDuration').textContent = $('callTimer').textContent;
       $('endedCountry').textContent = $('partnerCountry').textContent;
@@ -3845,6 +3859,7 @@ async function startPeerConnection(initiator) {
   pc.ontrack = (event) => {
     const [remoteStream] = event.streams;
     $('remoteAudio').srcObject = remoteStream;
+    $('remoteAudio').play().catch(() => {});
     watchLevels(remoteStream);
     onConnected();
   };
@@ -3871,6 +3886,7 @@ async function startPeerConnection(initiator) {
 
 function onConnected() {
   if (state === 'in-call') return;
+  clearTimeout(window._connectTimer);
   state = 'in-call';
   if(typeof keepAwake==='function')keepAwake(true);
   playConnectSound();
@@ -3892,9 +3908,12 @@ function updateTimer() {
     String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
 }
 
+let levelToken = 0;
 function watchLevels(remoteStream) {
+  const token = ++levelToken;
   try {
     audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
     const source = audioCtx.createMediaStreamSource(remoteStream);
     analyser = audioCtx.createAnalyser();
     analyser.fftSize = 256;
@@ -3903,7 +3922,7 @@ function watchLevels(remoteStream) {
     const bars = document.querySelectorAll('.bars span');
     const orb = $('voiceOrb');
     const tick = () => {
-      if (!analyser) return;
+      if (!analyser || token !== levelToken) return;
       analyser.getByteFrequencyData(data);
       const level = data.reduce((a, b) => a + b, 0) / data.length / 255;
       orb.classList.toggle('speaking', level > 0.06);
@@ -3948,7 +3967,13 @@ function goHome(message) {
   setError(message || '');
 }
 
+let starting = false;
 async function startTalking() {
+  if (starting || state === 'finding' || state === 'connecting' || state === 'in-call') return;
+  starting = true;
+  try { await startTalkingInner(); } finally { starting = false; }
+}
+async function startTalkingInner() {
   setError('');
   savePrefs();
   try {
@@ -3988,7 +4013,7 @@ updatePrefSummary();
 $('btnSettings').addEventListener('click', () => { $('settingsModal').hidden = false; });
 $('prefSummary').addEventListener('click', () => { $('interestsModal').hidden = false; });
 $('btnStart').addEventListener('click', startTalking);
-$('btnCancel').addEventListener('click', () => { socket.emit('leave_queue'); goHome(''); });
+$('btnCancel').addEventListener('click', () => { socket.emit('leave_queue'); socket.emit('cancel_invite'); goHome(''); });
 $('btnMute').addEventListener('click', () => {
   if (!localStream) return;
   muted = !muted;
@@ -4025,6 +4050,10 @@ document.querySelectorAll('.report-reasons button').forEach((btn) => {
 $('btnSendChat').addEventListener('click', sendChat);
 $('chatInput').addEventListener('keydown', (e) => {
   if (e.key === 'Enter') { e.preventDefault(); sendChat(); }
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  document.querySelectorAll('.modal-backdrop:not([hidden])').forEach((m) => { m.hidden = true; });
 });
 document.querySelectorAll('[data-open]').forEach((btn) => {
   btn.addEventListener('click', (e) => {
@@ -4146,17 +4175,17 @@ document.getElementById('btnShare')?.addEventListener('click', async () => {
 
 // --- Theme, sound, friends --------------------------------------------------
 const yapSettings = {
-  get theme() { return new URLSearchParams(location.search).get('theme') || localStorage.getItem('yap-theme') || 'dark'; },
-  get sound() { return localStorage.getItem('yap-sound') !== 'off'; },
+  get theme() { return new URLSearchParams(location.search).get('theme') || store.get('yap-theme') || 'dark'; },
+  get sound() { return store.get('yap-sound') !== 'off'; },
 };
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
-  localStorage.setItem('yap-theme', theme);
+  store.set('yap-theme', theme);
   document.querySelectorAll('#themeChips .chip').forEach((c) =>
     c.classList.toggle('on', c.dataset.theme === theme));
 }
 function applySound(on) {
-  localStorage.setItem('yap-sound', on ? 'on' : 'off');
+  store.set('yap-sound', on ? 'on' : 'off');
   document.querySelectorAll('#soundChips .chip').forEach((c) =>
     c.classList.toggle('on', (c.dataset.sound === 'on') === on));
 }
@@ -4181,28 +4210,37 @@ function playConnectSound() {
   } catch (_) {}
 }
 // friend code
+let _myCode = null;
 function myFriendCode() {
-  let code = localStorage.getItem('yap-code');
-  if (!code) {
+  if (_myCode) return _myCode;
+  let code = store.get('yap-code');
+  if (!/^YAP-[A-Z0-9]{4}$/.test(code || '')) {
     const chars = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-    code = 'YAP-' + Array.from({length:4}, () => chars[Math.floor(Math.random()*chars.length)]).join('');
-    localStorage.setItem('yap-code', code);
+    const rnd = new Uint8Array(4); crypto.getRandomValues(rnd);
+    code = 'YAP-' + Array.from(rnd, (n) => chars[n % chars.length]).join('');
+    store.set('yap-code', code);
   }
+  _myCode = code;
   return code;
 }
 function friendList() {
   try {
-    const raw = JSON.parse(localStorage.getItem('yap-friends')) || [];
+    const raw = JSON.parse(store.get('yap-friends')) || [];
     return raw.map((f) => typeof f === 'string' ? { code: f } : f).filter((f) => f && f.code);
   } catch (_) { return []; }
 }
-function storeFriends(list) { localStorage.setItem('yap-friends', JSON.stringify(list)); }
-function saveFriend(code, meta) {
+function storeFriends(list) { store.set('yap-friends', JSON.stringify(list)); }
+function saveFriend(code, meta, fromCall) {
   const list = friendList();
   if (!code || code === myFriendCode()) return;
   const found = list.find((f) => f.code === code);
-  if (found) Object.assign(found, meta || {}, { lastTalked: Date.now(), calls: (found.calls || 0) + 1 });
-  else list.push(Object.assign({ code, addedAt: Date.now(), lastTalked: Date.now(), calls: 1 }, meta || {}));
+  if (found) {
+    Object.assign(found, meta || {});
+    if (fromCall) { found.lastTalked = Date.now(); found.calls = (found.calls || 0) + 1; }
+  } else {
+    list.push(Object.assign({ code, addedAt: Date.now(), calls: fromCall ? 1 : 0 },
+      fromCall ? { lastTalked: Date.now() } : {}, meta || {}));
+  }
   storeFriends(list); renderFriends();
 }
 function renderFriends() {
@@ -4230,7 +4268,8 @@ function renderFriends() {
       call.addEventListener('click', async () => {
         document.querySelectorAll('.modal-backdrop').forEach((m) => { m.hidden = true; });
         try { await ensureMicAndSocket(); } catch (_) { show('home'); setError(t('micError')); return; }
-        socket.emit('call_friend', { code: f.code });
+        socket.emit('call_friend', { code: f.code, prefs: prefs() });
+        state = 'finding'; findingSince = Date.now();
         show('finding');
         document.getElementById('findingScope').textContent = t('callingFriend');
       });
@@ -4269,7 +4308,7 @@ renderFriends();
 // partner code sharing after 60s together
 let partnerCode = null, callSeconds = 0, codeShared = false;
 document.getElementById('btnAddPartner')?.addEventListener('click', () => {
-  if (partnerCode) { saveFriend(partnerCode, window._partnerMeta); document.getElementById('btnAddPartner').textContent = t('friendAdded'); }
+  if (partnerCode) { saveFriend(partnerCode, window._partnerMeta, true); document.getElementById('btnAddPartner').textContent = t('friendAdded'); }
 });
 
 
@@ -4279,7 +4318,7 @@ document.getElementById('inviteAccept')?.addEventListener('click', async () => {
     if (socket) socket.emit('friend_decline');
     show('home'); setError(t('micError')); return;
   }
-  socket.emit('friend_accept');
+  socket.emit('friend_accept', { prefs: prefs() });
 });
 document.getElementById('inviteDecline')?.addEventListener('click', () => {
   document.getElementById('inviteBox').hidden = true;
@@ -4317,30 +4356,36 @@ if (location.hash === '#ended') show('ended');
 
 document.getElementById('btnAddPartnerCall')?.addEventListener('click', () => {
   if (partnerCode) {
-    saveFriend(partnerCode, window._partnerMeta);
+    saveFriend(partnerCode, window._partnerMeta, true);
     const b = document.getElementById('btnAddPartnerCall');
     b.textContent = '✓ ' + t('friendAdded'); b.disabled = true;
   }
 });
 
 // --- Auto-translate + live captions -----------------------------------------
+async function fetchTimeout(url, opts, ms) {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), ms || 6000);
+  try { return await fetch(url, { ...(opts || {}), signal: ctl.signal }); }
+  finally { clearTimeout(t); }
+}
 async function translateText(text, from, to) {
   if (!from || !to || from === to) return text;
   try {
-    const r = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=' + from + '&tl=' + to + '&dt=t&q=' + encodeURIComponent(text));
+    const r = await fetchTimeout('https://translate.googleapis.com/translate_a/single?client=gtx&sl=' + from + '&tl=' + to + '&dt=t&q=' + encodeURIComponent(text));
     const j = await r.json();
     const out = j && j[0] && j[0].map((x) => x[0]).join('');
     if (out) return out;
   } catch {}
   try {
-    const r = await fetch('/translate', { method: 'POST',
+    const r = await fetchTimeout('/translate', { method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text, from, to }) });
     const out = (await r.json()).translated;
     if (out) return out;
   } catch {}
   try {
-    const r = await fetch('https://api.mymemory.translated.net/get?q=' +
+    const r = await fetchTimeout('https://api.mymemory.translated.net/get?q=' +
       encodeURIComponent(text) + '&langpair=' + from + '|' + to);
     const j = await r.json();
     const out = j && j.responseData && j.responseData.translatedText;
@@ -4353,7 +4398,7 @@ const BCP47 = { en:'en-US', id:'id-ID', ms:'ms-MY', ja:'ja-JP', ko:'ko-KR', zh:'
   ar:'ar-SA', bn:'bn-IN', nl:'nl-NL', tl:'fil-PH', fr:'fr-FR', de:'de-DE', hi:'hi-IN',
   it:'it-IT', fa:'fa-IR', pl:'pl-PL', pt:'pt-BR', ru:'ru-RU', es:'es-ES', sw:'sw-KE',
   th:'th-TH', tr:'tr-TR', uk:'uk-UA', ur:'ur-PK', vi:'vi-VN' };
-let recognition = null, ccOn = localStorage.getItem('yap-cc') !== 'off', recognitionDead = false;
+let recognition = null, ccOn = store.get('yap-cc') !== 'off', recognitionDead = false;
 function paintCC() {
   const b = document.getElementById('btnCC');
   b.classList.toggle('cc-off', !ccOn);
@@ -4382,12 +4427,16 @@ function startCaptions() {
     for (let i = e.resultIndex; i < e.results.length; i++) {
       const text = e.results[i][0].transcript.trim();
       if (!text) continue;
-      if (e.results[i].isFinal) socket.emit('caption', { text });
+      if (e.results[i].isFinal && !muted) socket.emit('caption', { text });
     }
   };
+  let restartDelay = 300;
+  recognition.onresult = ((orig) => (e) => { restartDelay = 300; orig(e); })(recognition.onresult);
   recognition.onend = () => {
     if (!recognitionDead && ccOn && (state === 'in-call' || state === 'connecting')) {
-      try { recognition.start(); } catch {}
+      const rec = recognition;
+      setTimeout(() => { if (recognition === rec && ccOn) { try { rec.start(); } catch {} } }, restartDelay);
+      restartDelay = Math.min(restartDelay * 2, 5000);
     }
   };
   recognition.onerror = (e) => {
@@ -4401,7 +4450,7 @@ function stopCaptions(keepBox) {
 }
 document.getElementById('btnCC').addEventListener('click', () => {
   ccOn = !ccOn;
-  localStorage.setItem('yap-cc', ccOn ? 'on' : 'off');
+  store.set('yap-cc', ccOn ? 'on' : 'off');
   paintCC();
   if (ccOn) startCaptions(); else stopCaptions();
 });
@@ -4494,9 +4543,9 @@ setInterval(()=>{
 
 // --- Volume + mic test --------------------------------------------------------
 const volSlider=document.getElementById('volumeSlider');
-volSlider.value=localStorage.getItem('yap-volume')||100;
+volSlider.value=store.get('yap-volume')||100;
 function applyVolume(){const a=$('remoteAudio');if(a)a.volume=volSlider.value/100;}
-volSlider.addEventListener('input',()=>{localStorage.setItem('yap-volume',volSlider.value);applyVolume();});
+volSlider.addEventListener('input',()=>{store.set('yap-volume',volSlider.value);applyVolume();});
 applyVolume();
 let micTestStream=null,micTestRAF=null;
 document.getElementById('btnMicTest').addEventListener('click',async(e)=>{
@@ -4539,10 +4588,13 @@ addEventListener('beforeinstallprompt',(e)=>{
 
 
 // --- Friend presence ----------------------------------------------------------
-setInterval(()=>{
-  if(!socket||document.getElementById('settingsModal').hidden)return;
+function checkPresence(){
+  if(!socket||!socket.connected)return;
+  const open=!document.getElementById('settingsModal').hidden||!document.getElementById('friendsModal').hidden;
+  if(!open)return;
   const codes=friendList().map(f=>f.code); if(codes.length)socket.emit('check_friends',{codes});
-},4000);
+}
+setInterval(checkPresence,4000);
 function hookPresence(){
   if(!socket||socket._presenceHooked)return; socket._presenceHooked=true;
   socket.on('friends_online',({online})=>{
@@ -4606,7 +4658,7 @@ document.getElementById('chatInput').addEventListener('input',()=>{
 })();
 
 document.getElementById('btnFriendsHome')?.addEventListener('click',()=>{
-  renderFriends();
+  renderFriends(); setTimeout(checkPresence,300);
   document.getElementById('myCode2').textContent = myFriendCode();
   document.getElementById('friendsModal').hidden = false;
   if (!socket) { try { connectSocket(); } catch (_) {} }

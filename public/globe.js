@@ -564,7 +564,11 @@
       // Main animation loop
       let lastTime = performance.now();
 
+      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reducedMotion) state.paused = true;
       function animate(now) {
+        // Don't burn battery rendering a background nobody can see.
+        if (document.hidden) { lastTime = now; setTimeout(() => requestAnimationFrame(animate), 500); return; }
         const dt = Math.min((now - lastTime) / 1000, 0.05);
         lastTime = now;
 

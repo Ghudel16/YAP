@@ -24,6 +24,7 @@
   <link rel="icon" type="image/svg+xml" href="/logo.svg" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="canonical" href="https://globalyap.live/" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"YAP","url":"https://globalyap.live/","applicationCategory":"CommunicationApplication","operatingSystem":"Web","description":"Anonymous random 1-to-1 voice calls. No account, no profile, no recording.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
   <meta name="robots" content="index,follow" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -147,7 +148,7 @@
         <button type="button" data-emoji="❤️" aria-label="Send reaction ❤️">❤️</button><button type="button" data-emoji="🔥" aria-label="Send reaction 🔥">🔥</button>
         <button type="button" data-emoji="👏" aria-label="Send reaction 👏">👏</button>
       </div>
-      <div class="caption-box" id="captionBox" hidden><div class="caption-text" id="captionText"></div><div class="caption-original" id="captionOriginal"></div></div>
+      <div class="caption-box" id="captionBox" hidden aria-live="polite"><div class="caption-text" id="captionText"></div><div class="caption-original" id="captionOriginal"></div></div>
       <div class="icebreakers" id="icebreakers">
         <button type="button" data-phrase="Hello! Nice to meet you 👋" data-i18n="helloBtn">👋 Hello</button>
         <button type="button" data-phrase="Where are you from?" data-i18n="fromWhereBtn">🌍 From where?</button>
@@ -377,6 +378,6 @@
   <audio id="remoteAudio" autoplay playsinline></audio>
   <script src="/socket.io/socket.io.js"></script>
   <script src="/globe.js?v=4"></script>
-  <script src="/app.js?v=8"></script>
+  <script src="/app.js?v=9"></script>
 </body>
 </html>
