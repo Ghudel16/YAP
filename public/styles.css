@@ -812,3 +812,9 @@ html[data-theme="light"] .about-wrap a{color:#b45a00}
 html,body{overflow-x:clip}
 button:active{transform:translateY(1px) scale(.99)}
 button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+
+/* Expert pass 2026-12-21: unify remaining accents, eyebrow legibility over equator */
+html{scrollbar-color:rgba(255,149,0,.6) transparent}
+#btnCC{background:linear-gradient(180deg,#ffc400,#ff8a00);border-color:rgba(255,170,0,.85);color:#2a1500}
+.eyebrow{display:inline-block;padding:5px 10px;border-radius:999px;background:rgba(10,8,4,.38);backdrop-filter:blur(4px)}
+html[data-theme="light"] .eyebrow{background:rgba(255,252,244,.62)}
