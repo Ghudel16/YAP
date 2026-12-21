@@ -1011,3 +1011,93 @@ html[data-theme="light"] #settingsModal .prefs-note{color:#8a7a63}
 
 #settingsModal .modal{scrollbar-width:none}
 #settingsModal .modal::-webkit-scrollbar{width:0}
+
+/* Settings RTL fix 2026-12-21 — ar/fa/ur: chevron & padding flip to the
+   inline-end side, title pushes the close button to the correct edge, and
+   group labels drop tracked-uppercase mono (letter-spacing breaks Arabic
+   letter joining and the mono face has no Arabic glyphs) */
+html[dir="rtl"] #settingsModal .set-head h3{margin-right:0;margin-left:auto}
+html[dir="rtl"] #settingsModal .pref select{padding:19px 22px 19px 52px;background-position:left 22px center}
+html[dir="rtl"] #settingsModal .set-group h4,
+html[dir="rtl"] #settingsModal .pref>span{font-family:inherit;font-size:14px;letter-spacing:0;text-transform:none}
+#settingsModal .set-foot{text-align:start}
+#settingsModal .chip:focus-visible,#settingsModal .modal-x:focus-visible,
+#settingsModal .link:focus-visible,#settingsModal .btn-send:focus-visible{outline:2px solid #ffa200;outline-offset:2px}
+
+/* Settings v4 2026-12-21 — persis referensi Solana coc2: panel putih bersih
+   (light) / hitam-abu bersih (dark), dropdown pill border abu tipis, teks
+   abu gelap besar lega, label mono abu, tombol kotak rounded kanan atas.
+   Amber YAP hanya chip aktif + tombol utama. Tanpa krem memenuhi panel. */
+#settingsModal{background:rgba(0,0,0,.48)!important;backdrop-filter:none}
+#settingsModal .modal{background:#0a0a0a!important;color:#fafafa;
+  border:1px solid #262626;border-radius:24px;box-shadow:0 40px 100px -32px rgba(0,0,0,.8)}
+html[data-theme="light"] #settingsModal .modal{background:#fff!important;color:#18181b;
+  border-color:#e4e4e7;box-shadow:0 40px 100px -36px rgba(0,0,0,.35)}
+#settingsModal .set-head{background:#0a0a0a;border-bottom:0;padding:28px 28px 8px;gap:14px}
+html[data-theme="light"] #settingsModal .set-head{background:#fff;border-bottom:0}
+#settingsModal .set-head h3{color:#fafafa;font-size:28px;font-weight:650;letter-spacing:-.02em}
+html[data-theme="light"] #settingsModal .set-head h3{color:#09090b}
+#settingsModal .modal-x{width:52px;height:52px;border-radius:14px;background:#171717!important;
+  border:1px solid #262626;color:#fafafa;font-size:18px}
+html[data-theme="light"] #settingsModal .modal-x{background:#fafafa!important;
+  border-color:#e4e4e7;color:#18181b}
+#settingsModal .modal-x:hover{border-color:#a1a1aa;color:inherit}
+#settingsModal .set-body{padding:18px 28px 40px}
+#settingsModal .set-group{padding:26px 0 2px}
+#settingsModal .set-group h4,#settingsModal .pref>span{color:#a1a1aa;font-size:12px;
+  letter-spacing:.24em;font-weight:500}
+html[data-theme="light"] #settingsModal .set-group h4,
+html[data-theme="light"] #settingsModal .pref>span{color:#71717a}
+#settingsModal .pref{gap:12px;padding:0 0 24px}
+#settingsModal .prefs .pref{padding-bottom:16px}
+#settingsModal .pref select{background-color:#0a0a0a;border:1px solid #2e2e2e;
+  border-radius:18px;color:#fafafa;padding:20px 54px 20px 22px;font-size:19px;font-weight:400}
+html[data-theme="light"] #settingsModal .pref select{background-color:#fff;
+  border-color:#e4e4e7;color:#27272a}
+#settingsModal .pref select:hover{border-color:#52525b}
+html[data-theme="light"] #settingsModal .pref select:hover{border-color:#a1a1aa}
+#settingsModal .pref select:focus{border-color:#71717a;box-shadow:0 0 0 3px rgba(161,161,170,.22)}
+#settingsModal .chip{background:#0a0a0a;border:1px solid #2e2e2e;color:#d4d4d8;
+  padding:14px 20px;font-size:16px;font-weight:400}
+html[data-theme="light"] #settingsModal .chip{background:#fff;border-color:#e4e4e7;color:#3f3f46}
+#settingsModal .chip:hover{border-color:#71717a;color:#fff;transform:none}
+html[data-theme="light"] #settingsModal .chip:hover{border-color:#a1a1aa;color:#09090b}
+#settingsModal .chip.on{background:#f59e0b;border-color:#f59e0b;color:#1c1005;
+  font-weight:650;box-shadow:none}
+#settingsModal .segmented .chip{border-radius:18px;padding:19px 10px;font-size:17px}
+#settingsModal .segmented .chip.on{background:#27272a;border-color:#3f3f46;color:#fafafa}
+html[data-theme="light"] #settingsModal .segmented .chip.on{background:#f4f4f5;
+  border-color:#e4e4e7;color:#09090b;font-weight:600}
+#settingsModal .volume-slider{accent-color:#a1a1aa}
+#settingsModal .mic-meter{background:#27272a}
+html[data-theme="light"] #settingsModal .mic-meter{background:#e4e4e7}
+#settingsModal .friend-code{color:#a1a1aa;font-size:17px}
+html[data-theme="light"] #settingsModal .friend-code{color:#52525b}
+#settingsModal .friend-code b{border:1px solid #2e2e2e;color:#fafafa;background:#171717}
+html[data-theme="light"] #settingsModal .friend-code b{border-color:#e4e4e7;color:#18181b;background:#fafafa}
+#settingsModal .friend-add input{background:#0a0a0a;border:1px solid #2e2e2e;color:#fafafa;
+  border-radius:18px;padding:18px 22px;font-size:17px}
+html[data-theme="light"] #settingsModal .friend-add input{background:#fff;border-color:#e4e4e7;color:#27272a}
+#settingsModal .friend-add input:focus{border-color:#71717a;box-shadow:0 0 0 3px rgba(161,161,170,.22)}
+#settingsModal .friend-add .btn-send{background:#f59e0b;color:#1c1005;border-radius:18px;
+  padding:18px 28px;font-size:17px}
+#settingsModal .link{color:#d4d4d8;text-decoration:underline;text-underline-offset:3px}
+html[data-theme="light"] #settingsModal .link{color:#3f3f46}
+#settingsModal .prefs-note{color:#a1a1aa;font-size:15px;line-height:1.75}
+html[data-theme="light"] #settingsModal .prefs-note{color:#71717a}
+#settingsModal .chip:focus-visible,#settingsModal .modal-x:focus-visible,
+#settingsModal .link:focus-visible,#settingsModal .btn-send:focus-visible,
+#settingsModal .pref select:focus-visible,#settingsModal .friend-add input:focus-visible{
+  outline:2px solid #a1a1aa;outline-offset:2px}
+@media(max-width:640px){
+  #settingsModal{padding:0;place-items:stretch start}
+  #settingsModal .modal{width:min(92vw,560px);max-width:92vw;height:100dvh;max-height:100dvh;
+    border-radius:0;border-top:0;border-bottom:0;border-left:0}
+  #settingsModal .set-head{padding:24px 22px 6px}
+  #settingsModal .set-body{padding:16px 22px 36px}
+  #settingsModal .set-head h3{font-size:26px}
+  #settingsModal .modal-x{width:50px;height:50px}
+  html[dir="rtl"] #settingsModal{place-items:stretch end}
+}
+#settingsModal .modal{opacity:1!important;animation:none!important;backdrop-filter:none!important}
+#settingsModal .pref select{font-size:16px;padding-right:44px}
