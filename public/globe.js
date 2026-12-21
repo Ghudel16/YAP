@@ -45,11 +45,14 @@
 
       let width = window.innerWidth;
       let height = window.innerHeight;
-      let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const maxDpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      let dpr = Math.min(maxDpr, window.innerWidth < 640 ? 1.25 : 1.5);
+      let quality = 0; // 0 full, 1 no halos, 2 also sparser back dots
+      let frameEma = 16, frameCount = 0;
 
-      function updateCanvasSize() {
+      function updateCanvasSize(forceDpr) {
         const w = window.innerWidth, h = window.innerHeight;
-        const d = Math.min(window.devicePixelRatio || 1, 1.5);
+        const d = forceDpr || Math.min(maxDpr, w < 640 ? 1.25 : 1.5);
         // Guard: ResizeObserver(documentElement) fires when page height
         // changes (e.g. FAQ opens). Re-setting canvas.width clears it to
         // black (alpha:false) for a frame = the black flash on tap.
@@ -70,8 +73,8 @@
       // height change (FAQ open, chat message, caption, icebreaker) on
       // every screen, and resetting the canvas flashed black. Viewport
       // resizes (rotate, URL bar, keyboard) come through window resize.
-      window.addEventListener('resize', updateCanvasSize);
-      window.addEventListener('orientationchange', updateCanvasSize);
+      window.addEventListener('resize', () => updateCanvasSize());
+      window.addEventListener('orientationchange', () => updateCanvasSize());
       updateCanvasSize();
 
       // Physical half-pixel snap helper for DPR-crisp hairline strokes
@@ -196,17 +199,24 @@
       }
 
       // Draw matte architectural obsidian background + subtle film grain tile
+      let bgCache = null, bgCacheKey = '';
       function drawBackground(cx, cy, R) {
-        const vig = ctx.createRadialGradient(cx, cy, R * 0.2, cx, cy, Math.max(width, height) * 0.78);
-        if(isLight()){vig.addColorStop(0.0,'#fffdf8');vig.addColorStop(0.55,'#faf5ec');vig.addColorStop(1.0,'#f1e9db');}
-        else{vig.addColorStop(0.0, '#0b0b0d');vig.addColorStop(0.55, '#070708');vig.addColorStop(1.0, '#040405');}
-        ctx.fillStyle = vig;
-        ctx.fillRect(0, 0, width, height);
-
-        if (grainPattern) {
-          ctx.fillStyle = grainPattern;
-          ctx.fillRect(0, 0, width, height);
+        const key = width + 'x' + height + '@' + dpr + (isLight() ? 'L' : 'D');
+        if (key !== bgCacheKey) {
+          bgCacheKey = key;
+          bgCache = document.createElement('canvas');
+          bgCache.width = Math.floor(width * dpr);
+          bgCache.height = Math.floor(height * dpr);
+          const b = bgCache.getContext('2d');
+          b.setTransform(dpr, 0, 0, dpr, 0, 0);
+          const vig = b.createRadialGradient(cx, cy, R * 0.2, cx, cy, Math.max(width, height) * 0.78);
+          if(isLight()){vig.addColorStop(0.0,'#fffdf8');vig.addColorStop(0.55,'#faf5ec');vig.addColorStop(1.0,'#f1e9db');}
+          else{vig.addColorStop(0.0, '#0b0b0d');vig.addColorStop(0.55, '#070708');vig.addColorStop(1.0, '#040405');}
+          b.fillStyle = vig;
+          b.fillRect(0, 0, width, height);
+          if (grainPattern) { b.fillStyle = grainPattern; b.fillRect(0, 0, width, height); }
         }
+        ctx.drawImage(bgCache, 0, 0, width, height);
       }
 
       function drawCrosshair(x, y, arm, color, lw) {
@@ -581,8 +591,20 @@
       function animate(now) {
         // Don't burn battery rendering a background nobody can see.
         if (document.hidden) { lastTime = now; setTimeout(() => requestAnimationFrame(animate), 500); return; }
-        const dt = Math.min((now - lastTime) / 1000, 0.05);
+        const frameMs = now - lastTime;
+        const dt = Math.min(frameMs / 1000, 0.05);
         lastTime = now;
+        // Adaptive quality: if frames run long (weak phone GPU), shed
+        // halos/back dots and resolution before the drag feels laggy.
+        if (frameMs > 0 && frameMs < 200) {
+          frameEma += (frameMs - frameEma) * 0.05;
+          if (++frameCount >= 45) {
+            frameCount = 0;
+            if (frameEma > 27 && quality < 2) quality++;
+            else if (frameEma > 27 && dpr > 1) updateCanvasSize(Math.max(1, dpr - 0.25));
+            else if (frameEma < 13 && quality > 0) quality--;
+          }
+        }
 
         if (!state.paused) {
           state.time += dt;
@@ -686,7 +708,7 @@
 
         // 3. Faint Back-Hemisphere Dots & Rear Wave Ribbon Pass
         ctx.save();
-        for (let i = 0; i < backDots.length; i++) {
+        for (let i = 0; i < backDots.length; i += (quality >= 2 ? 2 : 1)) {
           const bd = backDots[i];
           const alpha = (0.04 + (1 + bd.nz) * 0.065) * bd.poleFade;
           ctx.fillStyle = isLight()?`rgba(110,92,72,${(alpha*1.5).toFixed(3)})`:`rgba(115, 115, 124, ${alpha.toFixed(3)})`;
@@ -755,7 +777,7 @@
           const radius = Math.max(0.55, (0.65 + pt.nz * 0.42 + bounce * 0.38) * rScale);
 
           // Tight crisp micro-halo strictly on brightest lit dots (2.4x dot radius)
-          if (bounce > 0.35 && refl > 0.05) {
+          if (bounce > 0.35 && refl > 0.05 && quality === 0 && !state.dragging) {
             const haloR = radius * 2.45;
             ctx.globalAlpha = Math.min(0.75, (bounce - 0.32) * 0.85 * refl * pt.poleFade);
             const sprite = orangeBounce >= totalIvory * 0.7 ? orangeGlintSprite : ivoryGlintSprite;
@@ -816,20 +838,25 @@
         state.lastPointerTime = performance.now();
         if (!drag) { updatePointer(e.clientX, e.clientY); return; }
         if (e.pointerId !== drag.id) return;
-        const now = performance.now();
-        const dtMs = Math.max(now - drag.t, 1);
-        // 1:1 grab: surface point under the finger moves with it.
+        // Apply every coalesced sample so fast swipes track the
+        // finger exactly instead of stepping at event rate.
+        const samples = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
         const R = Math.max(Math.min(width, height) * 0.33, 1);
-        const dRotY = -(e.clientX - drag.x) / R;
-        const dRotX = (e.clientY - drag.y) / R;
-        state.rotY += dRotY;
-        state.rotX = Math.max(-1.1, Math.min(1.1, state.rotX + dRotX));
-        // Smoothed velocity (rad/sec) for the release glide.
-        const blend = 0.35;
-        state.velY += ((dRotY / dtMs) * 1000 - state.velY) * blend;
-        state.velX += ((dRotX / dtMs) * 1000 - state.velX) * blend;
-        drag = { id: e.pointerId, x: e.clientX, y: e.clientY, t: now };
-      });
+        for (const s of (samples.length ? samples : [e])) {
+          const now = performance.now();
+          const dtMs = Math.max(now - drag.t, 1);
+          // Near 1:1 grab with a touch more gain so it feels alive.
+          const gain = 1.18 / R;
+          const dRotY = -(s.clientX - drag.x) * gain;
+          const dRotX = (s.clientY - drag.y) * gain;
+          state.rotY += dRotY;
+          state.rotX = Math.max(-1.1, Math.min(1.1, state.rotX + dRotX));
+          const blend = 0.35;
+          state.velY += ((dRotY / dtMs) * 1000 - state.velY) * blend;
+          state.velX += ((dRotX / dtMs) * 1000 - state.velX) * blend;
+          drag = { id: e.pointerId, x: s.clientX, y: s.clientY, t: now };
+        }
+      }, { passive: true });
       ['pointerup', 'pointercancel'].forEach((ev) => window.addEventListener(ev, (e) => {
         if (!drag || e.pointerId !== drag.id) return;
         // Held still before letting go: no fling.

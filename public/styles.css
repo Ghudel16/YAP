@@ -1329,3 +1329,31 @@ html[dir="rtl"] .bubble.me{border-bottom-right-radius:16px;border-bottom-left-ra
 }
 
 #settingsModal .set-head-actions{display:flex;align-items:center;gap:10px;flex:none}
+
+/* Friends list polish 2026-12-21 — tombol Call/edit/Remove cukup besar
+   untuk jempol (≥44px), nama panjang tidak meluber, garis pemisah
+   terlihat di mode terang, margin Call benar di RTL */
+.friend-row{padding:14px 0;row-gap:10px}
+html[data-theme="light"] .friend-row{border-bottom-color:rgba(0,0,0,.10)}
+.friend-info b{overflow-wrap:anywhere;line-height:1.35}
+.friend-info small{opacity:.72;line-height:1.45;overflow-wrap:anywhere}
+.presence-dot{flex:none}
+html[data-theme="light"] .presence-dot{background:#c9beb0}
+html[data-theme="light"] .presence-dot.online{background:#16a34a}
+.friend-row .btn-send{min-height:48px;padding-inline:22px;margin-inline-start:auto}
+.friend-row .link{min-height:44px;min-width:44px;padding:10px 8px}
+.friend-row .btn-send:focus-visible,.friend-row .link:focus-visible,
+#friendsModal .friend-code .link:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.friend-row .link:active{transform:scale(.97)}
+#friendsModal .friend-code .link{min-height:44px;padding:10px 6px}
+#friendsModal .friend-add input{font-size:16px;min-height:52px}
+#friendsModal .friend-add .btn-send{min-height:52px;padding-inline:24px}
+@media(max-width:420px){
+  .friend-info{flex-basis:100%}
+  .friend-row .btn-send{margin-inline-start:0;flex:1}
+}
+
+/* Globe drag responsiveness 2026-12-21 — horizontal swipes go to the
+   globe instead of being claimed by the browser as scroll gestures;
+   vertical page scroll and pinch zoom keep working. */
+body{touch-action:pan-y pinch-zoom}
