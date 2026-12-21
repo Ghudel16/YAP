@@ -4047,6 +4047,53 @@ function updateMuteUI() {
   $('muteIcon').classList.toggle('muted', muted);
 }
 
+
+// --- Overlay history: tombol kembali HP menutup drawer/modal, bukan keluar
+// situs. Buka overlay = pushState satu entri; back = popstate menutup yang
+// paling atas; tutup lewat UI mengonsumsi entri itu (history.back teredam).
+const overlayStack = [];
+let overlaySuppressPop = false;
+let overlayTransfer = false;
+function openOverlay(el) {
+  if (!el || !el.hidden) return;
+  el.hidden = false;
+  try {
+    if (overlayTransfer) {
+      overlayTransfer = false;
+      if (overlayStack.length) overlayStack[overlayStack.length - 1] = el.id;
+      else overlayStack.push(el.id);
+      history.replaceState({ yapOverlay: el.id }, '');
+      return;
+    }
+    overlayStack.push(el.id);
+    history.pushState({ yapOverlay: el.id }, '');
+  } catch (_) {}
+}
+function closeOverlay(el) {
+  if (!el || el.hidden) return;
+  el.hidden = true;
+  const i = overlayStack.lastIndexOf(el.id);
+  if (i < 0) return;
+  const wasTop = i === overlayStack.length - 1;
+  overlayStack.splice(i, 1);
+  if (wasTop) {
+    try { overlaySuppressPop = true; history.back(); } catch (_) { overlaySuppressPop = false; }
+  }
+}
+function closeAllOverlays() {
+  closeAllOverlays();
+  const depth = overlayStack.length;
+  overlayStack.length = 0;
+  if (depth) {
+    try { overlaySuppressPop = true; history.go(-depth); } catch (_) { overlaySuppressPop = false; }
+  }
+}
+window.addEventListener('popstate', () => {
+  if (overlaySuppressPop) { overlaySuppressPop = false; return; }
+  const topId = overlayStack.pop();
+  if (topId) { const el = document.getElementById(topId); if (el) el.hidden = true; }
+});
+
 // --- UI wiring -------------------------------------------------------------
 loadPrefs();
 applyI18n();
@@ -4062,8 +4109,8 @@ function updatePrefSummary() {
 ['prefLanguage', 'prefRegion', 'prefCountry'].forEach((id) =>
   $(id).addEventListener('change', updatePrefSummary));
 updatePrefSummary();
-$('btnSettings').addEventListener('click', () => { $('settingsModal').hidden = false; });
-$('prefSummary').addEventListener('click', () => { $('interestsModal').hidden = false; });
+$('btnSettings').addEventListener('click', () => { openOverlay($('settingsModal')); });
+$('prefSummary').addEventListener('click', () => { openOverlay($('interestsModal')); });
 $('btnStart').addEventListener('click', startTalking);
 $('btnCancel').addEventListener('click', () => { socket.emit('leave_queue'); socket.emit('cancel_invite'); goHome(''); });
 $('btnMute').addEventListener('click', () => {
@@ -4090,11 +4137,11 @@ $('btnEnd').addEventListener('click', () => {
 });
 $('btnAgain').addEventListener('click', startTalking);
 $('btnHome').addEventListener('click', () => goHome(''));
-$('btnReport').addEventListener('click', () => { $('reportModal').hidden = false; });
-$('reportCancel').addEventListener('click', () => { $('reportModal').hidden = true; });
+$('btnReport').addEventListener('click', () => { openOverlay($('reportModal')); });
+$('reportCancel').addEventListener('click', () => { closeOverlay($('reportModal')); });
 document.querySelectorAll('.report-reasons button').forEach((btn) => {
   btn.addEventListener('click', () => {
-    $('reportModal').hidden = true;
+    closeOverlay($('reportModal'));
     socket.emit('report', { reason: btn.dataset.reason });
     goHome(t('reported'));
   });
@@ -4110,15 +4157,15 @@ document.addEventListener('keydown', (e) => {
 document.querySelectorAll('[data-open]').forEach((btn) => {
   btn.addEventListener('click', (e) => {
     e.preventDefault();
-    $(btn.dataset.open + 'Modal').hidden = false;
+    openOverlay($(btn.dataset.open + 'Modal'));
   });
 });
 document.querySelectorAll('[data-close]').forEach((btn) => {
-  btn.addEventListener('click', () => { btn.closest('.modal-backdrop').hidden = true; });
+  btn.addEventListener('click', () => { closeOverlay(btn.closest('.modal-backdrop')); });
 });
 document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
   backdrop.addEventListener('click', (e) => {
-    if (e.target === backdrop) backdrop.hidden = true;
+    if (e.target === backdrop) closeOverlay(backdrop);
   });
 });
 window.addEventListener('beforeunload', () => { if (socket) socket.disconnect(); });
@@ -4318,7 +4365,7 @@ function renderFriends() {
       info.append(dot, name, sub);
       const call = document.createElement('button'); call.className = 'btn-send'; call.textContent = '📞 ' + t('callBtn');
       call.addEventListener('click', async () => {
-        document.querySelectorAll('.modal-backdrop').forEach((m) => { m.hidden = true; });
+        closeAllOverlays();
         try { await ensureMicAndSocket(); } catch (_) { show('home'); setError(t('micError')); return; }
         socket.emit('call_friend', { code: f.code, prefs: prefs() });
         state = 'finding'; findingSince = Date.now();
@@ -4386,13 +4433,13 @@ show = function (name) {
     btn.textContent = t('addFriend');
   }
 };
-if (location.hash === '#settings') document.getElementById('settingsModal').hidden = false;
+if (location.hash === '#settings') openOverlay(document.getElementById('settingsModal'));
 document.querySelectorAll('#settingsModal details.acc').forEach(d=>d.addEventListener('toggle',()=>{
   if(d.open)document.querySelectorAll('#settingsModal details.acc[open]').forEach(o=>{if(o!==d)o.open=false;});
 }));
-if (location.hash === '#settings-how') { document.getElementById('settingsModal').hidden = false;
+if (location.hash === '#settings-how') { openOverlay(document.getElementById('settingsModal'));
   const h=document.querySelector('#settingsModal details.acc:has(#howTitle)'); if(h){h.open=true;setTimeout(()=>h.scrollIntoView(),50);} }
-if (location.hash === '#interests') document.getElementById('interestsModal').hidden = false;
+if (location.hash === '#interests') openOverlay(document.getElementById('interestsModal'));
 
 
 function updateInterestsEntry() {
@@ -4717,7 +4764,7 @@ document.getElementById('chatInput').addEventListener('input',()=>{
 document.getElementById('btnFriendsHome')?.addEventListener('click',()=>{
   renderFriends(); setTimeout(checkPresence,300);
   document.getElementById('myCode2').textContent = myFriendCode();
-  document.getElementById('friendsModal').hidden = false;
+  openOverlay(document.getElementById('friendsModal'));
   if (!socket) { try { connectSocket(); } catch (_) {} }
 });
 document.getElementById('copyCode2')?.addEventListener('click', async () => {
@@ -4738,7 +4785,7 @@ if (location.hash === '#friends') document.getElementById('btnFriendsHome')?.cli
 
 // --- Feedback to Telegram ---------------------------------------------------
 document.getElementById('btnFeedback')?.addEventListener('click',()=>{
-  document.getElementById('feedbackModal').hidden=false;
+  openOverlay(document.getElementById('feedbackModal'));
   document.getElementById('feedbackStatus').textContent='';
   setTimeout(()=>document.getElementById('feedbackText')?.focus(),50);
 });
@@ -4762,7 +4809,7 @@ document.getElementById('btnSendFeedback')?.addEventListener('click',async()=>{
   btn.disabled=false;
 });
 if (location.hash === '#feedback') document.getElementById('btnFeedback')?.click();
-if (location.hash === '#feedback') document.getElementById('feedbackModal').hidden = false;
+if (location.hash === '#feedback') openOverlay(document.getElementById('feedbackModal'));
 
 // Aggregate, anonymous stats beacon (no identity sent; see /about).
 try{ const seen=store.get('yap-visited'); statsEvent('visit'); if(seen) statsEvent('returning'); store.set('yap-visited','1'); }catch(_){}
@@ -4770,15 +4817,26 @@ try{ const seen=store.get('yap-visited'); statsEvent('visit'); if(seen) statsEve
 // Menu drawer items: close drawer, then run the existing action.
 document.querySelectorAll('[data-menu]').forEach((btn) => {
   btn.addEventListener('click', () => {
-    document.getElementById('settingsModal').hidden = true;
     const k = btn.dataset.menu;
+    const drawer = document.getElementById('settingsModal');
+    // Pindah ke modal lain: entri history drawer dipakai ulang (replaceState)
+    // supaya satu tombol kembali tetap cukup untuk menutup modal tujuan.
+    const toModal = ['friends', 'interests', 'feedback', 'privacy', 'terms'].includes(k);
+    if (toModal) { overlayTransfer = true; drawer.hidden = true; }
+    else closeOverlay(drawer);
     if (k === 'start') document.getElementById('btnStart')?.focus();
     else if (k === 'friends') document.getElementById('btnFriendsHome')?.click();
-    else if (k === 'interests') document.getElementById('interestsModal').hidden = false;
+    else if (k === 'interests') openOverlay(document.getElementById('interestsModal'));
     else if (k === 'faq') document.getElementById('faq')?.scrollIntoView({ behavior: 'smooth' });
     else if (k === 'feedback') document.getElementById('btnFeedback')?.click();
     else if (k === 'share') document.getElementById('btnShare')?.click();
-    else if (k === 'privacy') document.getElementById('privacyModal').hidden = false;
-    else if (k === 'terms') document.getElementById('termsModal').hidden = false;
+    else if (k === 'privacy') openOverlay(document.getElementById('privacyModal'));
+    else if (k === 'terms') openOverlay(document.getElementById('termsModal'));
+    if (overlayTransfer) { // tujuan gagal terbuka: konsumsi entri drawer
+      overlayTransfer = false;
+      const i = overlayStack.lastIndexOf('settingsModal');
+      if (i >= 0) overlayStack.splice(i, 1);
+      try { overlaySuppressPop = true; history.back(); } catch (_) { overlaySuppressPop = false; }
+    }
   });
 });

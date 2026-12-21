@@ -1328,15 +1328,4 @@ html[dir="rtl"] .bubble.me{border-bottom-right-radius:16px;border-bottom-left-ra
   .chat-input-row .btn-send{padding-inline:18px;min-width:68px}
 }
 
-/* Menu close ✕ sticky di header drawer 2026-12-21 — keluar tanpa scroll
-   ke bawah; samping toggle dark/light, kotak rounded yang sama */
 #settingsModal .set-head-actions{display:flex;align-items:center;gap:10px;flex:none}
-#settingsModal .menu-x{width:52px;height:52px;flex:none;border-radius:14px;
-  display:grid;place-items:center;cursor:pointer;background:#171717;
-  border:1px solid #262626;color:#fafafa;transition:border-color .2s}
-html[data-theme="light"] #settingsModal .menu-x{background:#fafafa;
-  border-color:#e4e4e7;color:#18181b}
-#settingsModal .menu-x:hover{border-color:#a1a1aa}
-#settingsModal .menu-x:focus-visible{outline:2px solid #a1a1aa;outline-offset:2px}
-#settingsModal .menu-x:active{transform:scale(.96)}
-@media(max-width:640px){#settingsModal .menu-x{width:50px;height:50px}}

@@ -1,0 +1,113 @@
+{
+ "start": "2026-12-16T22:57:15.759Z",
+ "round": 2,
+ "idle": 0,
+ "errors": 2,
+ "status": "fail",
+ "history": [
+  {
+   "at": "2026-12-20T19:04:03.869Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 1,
+   "round": 1,
+   "reused": false,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-20T19:04:22.229Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 1,
+   "round": 2,
+   "reused": false,
+   "stopHookActive": false
+  }
+ ],
+ "max": 3,
+ "marker": {
+  "page": "public/index.html",
+  "url": null,
+  "root": null,
+  "kind": "software",
+  "category": "anonymous voice chat",
+  "primary": "Start talking",
+  "rounds": 3,
+  "start": "2026-12-16T22:57:15.759Z",
+  "by": "gate.mjs --start"
+ },
+ "manual": true,
+ "roundKey": "4ca849e89a053f56:da39a3ee",
+ "roundFree": false,
+ "idleFree": false,
+ "blockKey": null,
+ "fp": "4ca849e89a053f56",
+ "page": "public/index.html",
+ "found": {
+  "fails": [
+   {
+    "check": "copy-negation",
+    "msg": "negation runs \"No X, no Y\": 3, budget 1 (a tic, not a device)",
+    "fix": "keep one, and only if each item is a refusal a buyer can check (references/copy-tells.md)",
+    "widths": [],
+    "from": "copy",
+    "where": "copy x3: \"No account. No profile\", \"No sign-up, no email,...\", \"No account, n...",
+    "exact": true,
+    "ids": [
+     "copy-negation"
+    ],
+    "wheres": [
+     "copy x3: \"No account. No profile\", \"No sign-up, no email,...\", \"No account, n..."
+    ]
+   }
+  ],
+  "warns": [
+   {
+    "check": "copy-em-dash",
+    "msg": "5 em dashes in the body (budget 2)",
+    "fix": "use a comma, a colon, parentheses or a full stop where each is natural (references/copy-tells.md)",
+    "widths": [],
+    "from": "copy",
+    "where": "(the copy)",
+    "exact": false
+   },
+   {
+    "check": "copy-rhythm",
+    "msg": "34% of sentences are 4 words or fewer",
+    "fix": "join the fragments that carry one thought (references/copy-tells.md)",
+    "widths": [],
+    "from": "copy",
+    "where": "(the copy)",
+    "exact": false
+   }
+  ],
+  "crashed": [
+   "consistency.mjs gave no report (exit 1: Error: Chrome exited early (1))",
+   "check.mjs could not run (exit 2: check: Chrome did not start)"
+  ],
+  "seconds": {
+   "consistency": 0,
+   "layout": 15
+  }
+ },
+ "open": [
+  {
+   "check": "copy-negation",
+   "msg": "negation runs \"No X, no Y\": 3, budget 1 (a tic, not a device)",
+   "fix": "keep one, and only if each item is a refusal a buyer can check (references/copy-tells.md)",
+   "widths": [],
+   "from": "copy",
+   "where": "copy x3: \"No account. No profile\", \"No sign-up, no email,...\", \"No account, n...",
+   "exact": true,
+   "ids": [
+    "copy-negation"
+   ],
+   "wheres": [
+    "copy x3: \"No account. No profile\", \"No sign-up, no email,...\", \"No account, n..."
+   ]
+  }
+ ],
+ "waived": [],
+ "warnCount": 2,
+ "at": "2026-12-20T19:04:22.230Z"
+}
