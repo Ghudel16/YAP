@@ -45,21 +45,30 @@
       let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
 
       function updateCanvasSize() {
-        width = window.innerWidth;
-        height = window.innerHeight;
-        dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        const w = window.innerWidth, h = window.innerHeight;
+        const d = Math.min(window.devicePixelRatio || 1, 1.5);
+        // Guard: ResizeObserver(documentElement) fires when page height
+        // changes (e.g. FAQ opens). Re-setting canvas.width clears it to
+        // black (alpha:false) for a frame = the black flash on tap.
+        if (w === width && h === height && d === dpr && canvas.width) return;
+        width = w; height = h; dpr = d;
         canvas.width = Math.floor(width * dpr);
         canvas.height = Math.floor(height * dpr);
         canvas.style.width = width + 'px';
         canvas.style.height = height + 'px';
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        // Paint theme background immediately so a real resize never
+        // shows a black frame before the next animation tick.
+        ctx.fillStyle = isLight() ? '#faf5ec' : '#070708';
+        ctx.fillRect(0, 0, width, height);
       }
 
-      if (typeof ResizeObserver !== 'undefined') {
-        const ro = new ResizeObserver(updateCanvasSize);
-        ro.observe(document.documentElement);
-      }
+      // No ResizeObserver on documentElement: it fires on every content
+      // height change (FAQ open, chat message, caption, icebreaker) on
+      // every screen, and resetting the canvas flashed black. Viewport
+      // resizes (rotate, URL bar, keyboard) come through window resize.
       window.addEventListener('resize', updateCanvasSize);
+      window.addEventListener('orientationchange', updateCanvasSize);
       updateCanvasSize();
 
       // Physical half-pixel snap helper for DPR-crisp hairline strokes
