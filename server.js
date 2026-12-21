@@ -485,7 +485,7 @@ const COUNTRY_REGION = {
   DZ: 'africa', TN: 'africa', ET: 'africa', TZ: 'africa', AO: 'africa',
   AU: 'oceania', NZ: 'oceania', FJ: 'oceania', PG: 'oceania',
   AE: 'middle-east', SA: 'middle-east', QA: 'middle-east', KW: 'middle-east',
-  IL: 'middle-east', TR: 'middle-east', IQ: 'middle-east', IR: 'middle-east',
+  TR: 'middle-east', IQ: 'middle-east', IR: 'middle-east',
   JO: 'middle-east', LB: 'middle-east', OM: 'middle-east', BH: 'middle-east',
 };
 

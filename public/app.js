@@ -16,7 +16,7 @@ const COUNTRIES = [
   'MM','KH','LA','BN','MN','GB','IE','FR','DE','ES','PT','IT','NL','BE','CH','AT',
   'PL','SE','NO','DK','FI','CZ','GR','RO','UA','RU','HU','US','CA','MX','GT','CU',
   'DO','PA','CR','BR','AR','CL','CO','PE','VE','EC','UY','NG','ZA','KE','GH','EG',
-  'MA','DZ','TN','ET','TZ','AO','AU','NZ','FJ','PG','AE','SA','QA','KW','IL','TR',
+  'MA','DZ','TN','ET','TZ','AO','AU','NZ','FJ','PG','AE','SA','QA','KW','TR',
   'IQ','IR','JO','LB','OM','BH',
 ];
 const REGION_KEYS = ['global','asia','europe','north-america','south-america','africa','oceania','middle-east'];
