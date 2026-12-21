@@ -1291,3 +1291,19 @@ html[dir="rtl"] #settingsModal details.acc[open] .acc-chev{transform:scaleX(-1) 
 #settingsModal .acc-body .set-group{padding:8px 0 2px}
 #settingsModal .acc-body .set-info{padding:10px 0 2px;border-top:0}
 #settingsModal summary.acc-head:focus-visible{outline:2px solid #a1a1aa;outline-offset:2px}
+
+/* Finding screen polish 2026-12-21 — bar terlihat di mode terang,
+   tip sejajar kiri seperti judul, Cancel jelas + aman home indicator */
+html[data-theme="light"] .finding-bar{background:rgba(0,0,0,.10)}
+#screen-finding{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+#screen-finding .finding-tip{text-align:start;opacity:.82;font-size:14px;line-height:1.5}
+#screen-finding .finding-scope-line{text-align:start}
+#screen-finding .scope-dot{margin-inline:0 10px}
+#screen-finding .status-title{overflow-wrap:break-word}
+#btnCancel{min-height:56px;margin-top:10px}
+#btnCancel:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#btnCancel:active{transform:scale(.99)}
+@media(max-height:700px){
+  #screen-finding{padding-top:20px}
+  #screen-finding .radar{height:118px;margin-top:6px}
+}
