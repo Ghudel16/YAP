@@ -5,7 +5,7 @@
       const canvas=document.createElement('canvas');canvas.id='bg3d';canvas.setAttribute('aria-hidden','true');document.body.prepend(canvas);
       const ctx = canvas.getContext('2d', { alpha: false });
       const isLight=()=>document.documentElement.dataset.theme==='light';
-      const ink=a=>isLight()?`rgba(43,32,24,${Math.min(1,a*2.6).toFixed(3)})`:`rgba(255,255,255,${a})`;
+      const ink=a=>isLight()?`rgba(82,66,50,${Math.min(1,a*1.35).toFixed(3)})`:`rgba(255,255,255,${a})`;
 
       // Core defaults: punchy aggressive sides + serene calm center + rich dot bounce light
       const DEFAULTS = {
@@ -186,7 +186,7 @@
       // Draw matte architectural obsidian background + subtle film grain tile
       function drawBackground(cx, cy, R) {
         const vig = ctx.createRadialGradient(cx, cy, R * 0.2, cx, cy, Math.max(width, height) * 0.78);
-        if(isLight()){vig.addColorStop(0.0,'#fffaf1');vig.addColorStop(0.55,'#f7efe2');vig.addColorStop(1.0,'#efe3d0');}
+        if(isLight()){vig.addColorStop(0.0,'#fffdf8');vig.addColorStop(0.55,'#faf5ec');vig.addColorStop(1.0,'#f1e9db');}
         else{vig.addColorStop(0.0, '#0b0b0d');vig.addColorStop(0.55, '#070708');vig.addColorStop(1.0, '#040405');}
         ctx.fillStyle = vig;
         ctx.fillRect(0, 0, width, height);
@@ -324,7 +324,7 @@
           cx - coreR * 0.32, cy - coreR * 0.36, coreR * 0.08,
           cx, cy, coreR
         );
-        if(isLight()){grad.addColorStop(0.0,'#fffdf7');grad.addColorStop(0.55,'#faf2e4');grad.addColorStop(1.0,'#f1e5d2');}
+        if(isLight()){grad.addColorStop(0.0,'#fffefb');grad.addColorStop(0.55,'#fbf6ee');grad.addColorStop(1.0,'#f3eadc');}
         else{grad.addColorStop(0.0, '#0f0f12');grad.addColorStop(0.55, '#070708');grad.addColorStop(1.0, '#040405');}
 
         ctx.beginPath();
@@ -433,7 +433,7 @@
               ctx.strokeStyle = `rgba(${r}, ${g}, ${bl}, ${alpha.toFixed(3)})`;
               ctx.lineWidth = Math.max(1.15, (1.45 + 0.55 * depth) * Math.min(1.08, b.scale));
             } else {
-              ctx.strokeStyle = isLight()?'rgba(205,115,0,0.42)':'rgba(242, 140, 0, 0.14)';
+              ctx.strokeStyle = isLight()?'rgba(196,112,10,0.30)':'rgba(242, 140, 0, 0.14)';
               ctx.lineWidth = 0.9;
             }
           } else {
@@ -503,14 +503,14 @@
             capEndR = R * Math.min(1.29, 1.07 + flareLen);
 
             // Vermilion stem + brighter signal vermilion outer cap
-            ctx.strokeStyle = 'rgba(226, 62, 20, 0.46)';
+            ctx.strokeStyle = isLight()?'rgba(217,119,6,0.34)':'rgba(226, 62, 20, 0.46)';
             ctx.lineWidth = 1.05;
             ctx.beginPath();
             ctx.moveTo(cx + cosA * startR, cy + sinA * startR);
             ctx.lineTo(cx + cosA * stemEndR, cy + sinA * stemEndR);
             ctx.stroke();
 
-            ctx.strokeStyle = eqFactor > 0.5 ? '#FF5A24' : '#E23E14';
+            ctx.strokeStyle = isLight()?(eqFactor > 0.5 ? 'rgba(217,119,6,0.62)' : 'rgba(180,83,9,0.52)'):(eqFactor > 0.5 ? '#FF5A24' : '#E23E14');
             ctx.lineWidth = isNeedle ? 1.55 : 1.25;
             ctx.beginPath();
             ctx.moveTo(cx + cosA * stemEndR, cy + sinA * stemEndR);
@@ -659,7 +659,7 @@
         for (let i = 0; i < backDots.length; i++) {
           const bd = backDots[i];
           const alpha = (0.04 + (1 + bd.nz) * 0.065) * bd.poleFade;
-          ctx.fillStyle = isLight()?`rgba(90,72,54,${(alpha*2.2).toFixed(3)})`:`rgba(115, 115, 124, ${alpha.toFixed(3)})`;
+          ctx.fillStyle = isLight()?`rgba(110,92,72,${(alpha*1.5).toFixed(3)})`:`rgba(115, 115, 124, ${alpha.toFixed(3)})`;
           ctx.beginPath();
           ctx.arc(bd.sx, bd.sy, Math.max(0.45, 0.58 * rScale), 0, Math.PI * 2);
           ctx.fill();
@@ -707,7 +707,7 @@
 
           // Base shadowed valley dot color: cool muted slate
           let r,g,b;
-          if(isLight()){r=150+(38-150)*totalIvory;g=132+(30-132)*totalIvory;b=112+(24-112)*totalIvory;}
+          if(isLight()){r=168+(92-168)*totalIvory;g=150+(74-150)*totalIvory;b=128+(54-128)*totalIvory;}
           else{r=88+(242-88)*totalIvory;g=88+(244-88)*totalIvory;b=96+(255-96)*totalIvory;}
 
           // Blend warm amber-vermilion -> peach-highlight bounce light onto lit dots
@@ -721,7 +721,7 @@
           }
 
           const bounce = Math.min(1, Math.max(orangeBounce, totalIvory));
-          const alpha = Math.min(1, ((isLight()?0.42:0.24) + bounce * 0.76) * pt.poleFade);
+          const alpha = Math.min(1, ((isLight()?0.30:0.24) + bounce * 0.76) * pt.poleFade);
           const radius = Math.max(0.55, (0.65 + pt.nz * 0.42 + bounce * 0.38) * rScale);
 
           // Tight crisp micro-halo strictly on brightest lit dots (2.4x dot radius)
