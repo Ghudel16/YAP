@@ -4243,10 +4243,6 @@ function applySound(on) {
 }
 document.getElementById('btnThemeToggle')?.addEventListener('click', () =>
   applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
-document.querySelectorAll('a[href="#faq"]').forEach((a) => a.addEventListener('click', (e) => {
-  e.preventDefault(); $('settingsModal').hidden = false;
-  requestAnimationFrame(() => document.getElementById('faq')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
-}));
 document.querySelectorAll('#soundChips .chip').forEach((c) =>
   c.addEventListener('click', () => applySound(c.dataset.sound === 'on')));
 applyTheme(yapSettings.theme); applySound(yapSettings.sound);
