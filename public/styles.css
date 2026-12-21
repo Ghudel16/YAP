@@ -1101,3 +1101,47 @@ html[data-theme="light"] #settingsModal .prefs-note{color:#71717a}
 }
 #settingsModal .modal{opacity:1!important;animation:none!important;backdrop-filter:none!important}
 #settingsModal .pref select{font-size:16px;padding-right:44px}
+
+/* Settings v5: toggle tema 1 tombol kotak rounded kanan atas (Solana),
+   section How/Safety/FAQ pindah ke Pengaturan, tulisan lega */
+#settingsModal .theme-toggle{width:52px;height:52px;flex:none;border-radius:14px;
+  display:grid;place-items:center;cursor:pointer;background:#171717;
+  border:1px solid #262626;color:#fafafa;transition:border-color .2s}
+html[data-theme="light"] #settingsModal .theme-toggle{background:#fafafa;
+  border-color:#e4e4e7;color:#18181b}
+#settingsModal .theme-toggle:hover{border-color:#a1a1aa}
+#settingsModal .theme-toggle .icon-sun{display:none}
+html[data-theme="dark"] #settingsModal .theme-toggle .icon-sun{display:block}
+html[data-theme="dark"] #settingsModal .theme-toggle .icon-moon{display:none}
+#settingsModal .set-info{padding:38px 0 6px;margin:0;border-top:1px solid #262626}
+html[data-theme="light"] #settingsModal .set-info{border-top-color:#e4e4e7}
+#settingsModal .set-info .section-title{font-size:27px;line-height:1.2;font-weight:650;
+  letter-spacing:-.02em;color:#fafafa;margin:0 0 22px;text-align:left}
+html[data-theme="light"] #settingsModal .set-info .section-title{color:#09090b}
+#settingsModal .set-info .section-title .accent{color:#f59e0b}
+#settingsModal .set-info .how-steps{display:grid;gap:26px;margin:0;padding:0;list-style:none}
+#settingsModal .set-info .how-steps li{display:grid;gap:7px;padding:0;border:0;background:none}
+#settingsModal .set-info .how-steps b{font-size:19px;font-weight:550;color:#fafafa}
+html[data-theme="light"] #settingsModal .set-info .how-steps b{color:#27272a}
+#settingsModal .set-info .how-steps span{font-size:16.5px;line-height:1.75;color:#a1a1aa}
+html[data-theme="light"] #settingsModal .set-info .how-steps span{color:#52525b}
+#settingsModal .set-info .sub{font-size:16.5px;line-height:1.8;color:#a1a1aa;margin:24px 0 0;text-align:left}
+html[data-theme="light"] #settingsModal .set-info .sub{color:#52525b}
+#settingsModal .set-info a{color:#fafafa;text-underline-offset:3px}
+html[data-theme="light"] #settingsModal .set-info a{color:#18181b}
+#settingsModal .set-info .faq{display:grid;gap:4px}
+#settingsModal .set-info .faq details{border:0;border-bottom:1px solid #262626;
+  padding:18px 0;background:none;border-radius:0;opacity:1;transform:none}
+html[data-theme="light"] #settingsModal .set-info .faq details{border-bottom-color:#e4e4e7}
+#settingsModal .set-info .faq summary{font-size:18.5px;font-weight:500;color:#fafafa;
+  cursor:pointer;line-height:1.5;list-style:none}
+html[data-theme="light"] #settingsModal .set-info .faq summary{color:#27272a}
+#settingsModal .set-info .faq p{font-size:16px;line-height:1.8;color:#a1a1aa;margin:12px 0 2px}
+html[data-theme="light"] #settingsModal .set-info .faq p{color:#52525b}
+@media(max-width:640px){#settingsModal .theme-toggle{width:50px;height:50px}}
+#settingsModal .segmented .chip.on{background:#27272a;border-color:#3f3f46;color:#fafafa;box-shadow:none}
+html[data-theme="light"] #settingsModal .segmented .chip.on{background:#f4f4f5;border-color:#e4e4e7;color:#09090b}
+#settingsModal .friend-add{box-sizing:border-box;max-width:100%}
+#settingsModal .friend-add input{min-width:0;width:100%}
+#settingsModal .friend-add .btn-send{padding:18px 22px}
+#settingsModal .prefs-note{overflow-wrap:break-word}

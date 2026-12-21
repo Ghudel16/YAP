@@ -4233,16 +4233,20 @@ const yapSettings = {
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
   store.set('yap-theme', theme);
-  document.querySelectorAll('#themeChips .chip').forEach((c) =>
-    c.classList.toggle('on', c.dataset.theme === theme));
+  const tg = document.getElementById('btnThemeToggle');
+  if (tg) tg.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
 }
 function applySound(on) {
   store.set('yap-sound', on ? 'on' : 'off');
   document.querySelectorAll('#soundChips .chip').forEach((c) =>
     c.classList.toggle('on', (c.dataset.sound === 'on') === on));
 }
-document.querySelectorAll('#themeChips .chip').forEach((c) =>
-  c.addEventListener('click', () => applyTheme(c.dataset.theme)));
+document.getElementById('btnThemeToggle')?.addEventListener('click', () =>
+  applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'));
+document.querySelectorAll('a[href="#faq"]').forEach((a) => a.addEventListener('click', (e) => {
+  e.preventDefault(); $('settingsModal').hidden = false;
+  requestAnimationFrame(() => document.getElementById('faq')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+}));
 document.querySelectorAll('#soundChips .chip').forEach((c) =>
   c.addEventListener('click', () => applySound(c.dataset.sound === 'on')));
 applyTheme(yapSettings.theme); applySound(yapSettings.sound);
