@@ -24,6 +24,9 @@
         time: 0,
         rotY: 0,
         rotX: 0.06,
+        velY: 0, // rad/sec, applied only after release (inertia)
+        velX: 0,
+        dragging: false,
         ringAngleCW: 0,
         ringAngleCCW: 0,
         targetParallaxX: 0,
@@ -583,9 +586,22 @@
 
         if (!state.paused) {
           state.time += dt;
-          state.rotY += dt * state.rotSpeed * 0.28;
-          if (state.velY) { state.rotY += state.velY; state.velY *= Math.pow(0.02, dt); if (Math.abs(state.velY) < 0.0001) state.velY = 0; }
-          if (state.velX) { state.rotX = Math.max(-1.1, Math.min(1.1, state.rotX + state.velX)); state.velX *= Math.pow(0.02, dt); if (Math.abs(state.velX) < 0.0001) state.velX = 0; }
+          // Idle spin pauses while the finger is down so the globe
+          // stays glued to the drag instead of fighting it.
+          if (!state.dragging) state.rotY += dt * state.rotSpeed * 0.28;
+          // Inertia: velocity is rad/sec and integrated with dt, so the
+          // glide is identical at 60Hz and 120Hz. It is NOT applied
+          // while dragging (the drag itself moves the globe), which
+          // previously double-applied every move and felt rough.
+          if (!state.dragging && (state.velY || state.velX)) {
+            state.rotY += state.velY * dt;
+            state.rotX = Math.max(-1.1, Math.min(1.1, state.rotX + state.velX * dt));
+            const decay = Math.exp(-dt * 2.4);
+            state.velY *= decay;
+            state.velX *= decay;
+            if (Math.abs(state.velY) < 0.005) state.velY = 0;
+            if (Math.abs(state.velX) < 0.005) state.velX = 0;
+          }
           state.ringAngleCW += dt * 0.025;
           state.ringAngleCCW -= dt * 0.014;
 
@@ -613,8 +629,13 @@
           goalX += Math.sin(state.time * 0.45) * 0.035;
           goalY += Math.cos(state.time * 0.38) * 0.028;
         }
-        state.parallaxX += (goalX - state.parallaxX) * 0.06;
-        state.parallaxY += (goalY - state.parallaxY) * 0.06;
+        if (!state.dragging) {
+          // Frame-rate independent smoothing (was a fixed 0.06/frame,
+          // twice as fast on 120Hz screens).
+          const ease = 1 - Math.exp(-dt * 5);
+          state.parallaxX += (goalX - state.parallaxX) * ease;
+          state.parallaxY += (goalY - state.parallaxY) * ease;
+        }
 
         const cx = width * 0.5;
         const cy = height * 0.30;
@@ -759,39 +780,66 @@
       }
 
       // Pointer & Touch Parallax
+      // Sign convention (projectPoint): increasing rotY moves the
+      // front face LEFT, increasing rotX moves it DOWN. So to make the
+      // globe follow the finger/cursor, horizontal input SUBTRACTS
+      // from rotY and vertical input ADDS to rotX. (Previously both
+      // added, so dragging right spun the globe left.)
       function updatePointer(clientX, clientY) {
         const nx = (clientX / width) * 2 - 1;
         const ny = (clientY / height) * 2 - 1;
-        state.targetParallaxX = nx * 0.2;
-        state.targetParallaxY = -ny * 0.2;
+        state.targetParallaxX = -nx * 0.14;
+        state.targetParallaxY = ny * 0.10;
         state.lastPointerTime = performance.now();
       }
 
-      window.addEventListener('mousemove', (e) => updatePointer(e.clientX, e.clientY));
-      window.addEventListener('touchmove', (e) => {
-        if (e.touches && e.touches.length > 0) {
-          updatePointer(e.touches[0].clientX, e.touches[0].clientY);
-        }
-      }, { passive: true });
       window.addEventListener('mouseleave', () => {
         state.targetParallaxX = 0;
         state.targetParallaxY = 0;
       });
 
-      // UI Controls Wiring
-            // Drag to spin the sphere (play when bored)
-      let drag=null;
-      window.addEventListener('pointerdown',e=>{
-        if(e.target.closest('button,input,select,textarea,a,.modal,.modal-backdrop,details,summary'))return;
-        drag={x:e.clientX,y:e.clientY};state.lastPointerTime=performance.now();
+      // Drag to spin the sphere (play when bored). One pointermove
+      // handler drives both parallax and drag — previously mousemove
+      // and pointermove set conflicting parallax targets (opposite
+      // vertical signs), which made the motion jitter.
+      let drag = null;
+      window.addEventListener('pointerdown', (e) => {
+        if (drag) return;
+        if (e.target.closest && e.target.closest('button,input,select,textarea,a,.modal,.modal-backdrop,details,summary')) return;
+        drag = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() };
+        state.dragging = true;
+        state.velY = 0;
+        state.velX = 0;
+        state.lastPointerTime = performance.now();
       });
-      window.addEventListener('pointermove',e=>{
-        state.lastPointerTime=performance.now();
-        if(!drag){state.targetParallaxX=(e.clientX/width-.5)*.35;state.targetParallaxY=(e.clientY/height-.5)*.22;return;}
-        state.velY=((e.clientX-drag.x)*.008);state.rotY+=state.velY;
-        state.velX=(e.clientY-drag.y)*.006;state.rotX=Math.max(-1.1,Math.min(1.1,state.rotX+state.velX));
-        drag={x:e.clientX,y:e.clientY};
+      window.addEventListener('pointermove', (e) => {
+        state.lastPointerTime = performance.now();
+        if (!drag) { updatePointer(e.clientX, e.clientY); return; }
+        if (e.pointerId !== drag.id) return;
+        const now = performance.now();
+        const dtMs = Math.max(now - drag.t, 1);
+        // 1:1 grab: surface point under the finger moves with it.
+        const R = Math.max(Math.min(width, height) * 0.33, 1);
+        const dRotY = -(e.clientX - drag.x) / R;
+        const dRotX = (e.clientY - drag.y) / R;
+        state.rotY += dRotY;
+        state.rotX = Math.max(-1.1, Math.min(1.1, state.rotX + dRotX));
+        // Smoothed velocity (rad/sec) for the release glide.
+        const blend = 0.35;
+        state.velY += ((dRotY / dtMs) * 1000 - state.velY) * blend;
+        state.velX += ((dRotX / dtMs) * 1000 - state.velX) * blend;
+        drag = { id: e.pointerId, x: e.clientX, y: e.clientY, t: now };
       });
-      ['pointerup','pointercancel'].forEach(ev=>window.addEventListener(ev,()=>drag=null));
+      ['pointerup', 'pointercancel'].forEach((ev) => window.addEventListener(ev, (e) => {
+        if (!drag || e.pointerId !== drag.id) return;
+        // Held still before letting go: no fling.
+        if (performance.now() - drag.t > 90) { state.velY = 0; state.velX = 0; }
+        const cap = 6; // rad/sec, avoids a wild spin on a fast flick
+        state.velY = Math.max(-cap, Math.min(cap, state.velY));
+        state.velX = Math.max(-cap, Math.min(cap, state.velX));
+        drag = null;
+        state.dragging = false;
+        updatePointer(e.clientX, e.clientY);
+      }));
       requestAnimationFrame(animate);
     })();
