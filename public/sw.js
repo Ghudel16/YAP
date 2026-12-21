@@ -1,5 +1,5 @@
-const CACHE='yap-v37';
-const CORE=['/','/styles.css?v=40','/app.js?v=20','/globe.js?v=10','/logo.svg?v=2','/manifest.json'];
+const CACHE='yap-v42';
+const CORE=['/','/styles.css?v=45','/app.js?v=20','/globe.js?v=10','/logo.svg?v=2','/manifest.json'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
