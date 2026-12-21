@@ -922,3 +922,92 @@ html[data-theme="light"] #settingsModal .set-head{background:rgba(255,253,248,.9
 #settingsModal .modal::-webkit-scrollbar-thumb{background:rgba(255,160,0,.45);border-radius:99px}
 #settingsModal .friend-add .btn-send{flex:none;padding:12px 20px;border-radius:13px}
 #settingsModal .friend-add input{min-width:0}
+
+/* Settings v3 2026-12-21 — bahasa desain referensi coc2 (Solana dev menu):
+   hitam bersih / krem bersih, dropdown pill border tipis, item aktif pill,
+   label grup mono kecil tracking lebar, teks besar lega, tombol pill outline */
+#settingsModal{background:rgba(0,0,0,.55)!important;backdrop-filter:blur(6px)}
+#settingsModal .modal{width:min(560px,100%);max-height:94dvh;border-radius:28px;
+  background:rgba(26,20,14,.96)!important;border:1px solid rgba(255,180,80,.18);
+  box-shadow:0 50px 120px -30px rgba(0,0,0,.95);backdrop-filter:none;
+  animation:setIn .38s cubic-bezier(.22,1,.36,1)}
+html[data-theme="light"] #settingsModal .modal{background:#fffdf8!important;
+  border-color:rgba(90,65,35,.14);box-shadow:0 50px 110px -34px rgba(105,72,28,.5)}
+@keyframes setIn{from{opacity:0;transform:translateY(26px) scale(.985)}to{opacity:1;transform:none}}
+#settingsModal .set-head{padding:26px 28px 20px;gap:14px;justify-content:flex-start;
+  background:rgba(26,20,14,.96);border-bottom:1px solid rgba(255,180,80,.12)}
+html[data-theme="light"] #settingsModal .set-head{background:#fffdf8;border-bottom-color:rgba(90,65,35,.1)}
+#settingsModal .set-logo{width:40px;height:40px;border-radius:50%;flex:none}
+#settingsModal .set-head h3{font-size:30px;font-weight:700;letter-spacing:-.03em;margin-right:auto}
+#settingsModal .modal-x{width:46px;height:46px;border-radius:14px;font-size:17px;
+  background:transparent!important;border:1px solid rgba(255,180,80,.3);color:#f5e9d8;
+  transition:border-color .2s,transform .2s}
+html[data-theme="light"] #settingsModal .modal-x{border-color:rgba(90,65,35,.25);color:#2b2118;background:transparent!important}
+#settingsModal .modal-x:hover{border-color:#ffa200;transform:none;color:#ffa200}
+#settingsModal .set-body{padding:8px 28px 34px}
+#settingsModal .set-group{padding:30px 0 6px;border-bottom:0}
+#settingsModal .set-group h4,#settingsModal .pref>span{
+  font-family:var(--font-mono);font-size:12px;font-weight:500;letter-spacing:.22em;
+  text-transform:uppercase;color:#a89880}
+html[data-theme="light"] #settingsModal .set-group h4,
+html[data-theme="light"] #settingsModal .pref>span{color:#8a7a63}
+#settingsModal .set-group h4{margin:0 0 18px}
+#settingsModal .pref{display:grid;gap:14px;margin:0;padding:0 0 26px}
+#settingsModal .prefs .pref{grid-template-columns:1fr;gap:12px;border-bottom:0;padding-bottom:18px}
+#settingsModal .pref select{appearance:none;-webkit-appearance:none;width:100%;
+  background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 22px center;
+  border:1px solid rgba(255,190,100,.28);border-radius:18px;color:#fdf6ea;
+  padding:19px 52px 19px 22px;font-size:18px;font-weight:450;font-family:inherit;cursor:pointer;
+  transition:border-color .2s}
+html[data-theme="light"] #settingsModal .pref select{background-color:transparent;border-color:rgba(90,65,35,.28);color:#241a10}
+#settingsModal .pref select:hover{border-color:rgba(255,162,0,.65)}
+#settingsModal .pref select:focus{outline:none;border-color:#ffa200;box-shadow:0 0 0 3px rgba(255,162,0,.18)}
+#settingsModal .chips{gap:10px;margin-top:2px}
+#settingsModal .chip{padding:13px 20px;font-size:16px;border-radius:99px;
+  background:transparent;border:1px solid rgba(255,190,100,.28);color:#e6d9c4;
+  transition:border-color .2s,color .2s,background-color .2s,transform .15s}
+html[data-theme="light"] #settingsModal .chip{background:transparent;border-color:rgba(90,65,35,.28);color:#4a3d2c}
+#settingsModal .chip:hover{border-color:#ffa200;color:#fff7e8;transform:translateY(-1px)}
+html[data-theme="light"] #settingsModal .chip:hover{color:#241a10}
+#settingsModal .chip.on{background:linear-gradient(120deg,#ffc400,#ff8a00);border-color:transparent;
+  color:#2a1500;font-weight:650;box-shadow:0 10px 26px -10px rgba(255,150,0,.75)}
+#settingsModal .segmented{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0;
+  background:transparent;border:0;border-radius:0}
+html[data-theme="light"] #settingsModal .segmented{background:transparent;border:0}
+#settingsModal .segmented .chip{border:1px solid rgba(255,190,100,.28);background:transparent;
+  border-radius:18px;padding:18px 10px;font-size:17px;text-align:center}
+html[data-theme="light"] #settingsModal .segmented .chip{border-color:rgba(90,65,35,.28)}
+#settingsModal .segmented .chip.on{background:rgba(255,162,0,.16);border-color:rgba(255,162,0,.55);color:#ffc766;box-shadow:none}
+html[data-theme="light"] #settingsModal .segmented .chip.on{background:#f3e7d3;color:#7a4400}
+#settingsModal .volume-slider{width:100%;height:34px;accent-color:#ffa200;cursor:pointer}
+#settingsModal .mic-test{display:flex;align-items:center;gap:16px}
+#settingsModal .mic-meter{flex:1;height:6px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+html[data-theme="light"] #settingsModal .mic-meter{background:rgba(90,65,35,.16)}
+#settingsModal .friend-code{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:16px;color:#b3a28a}
+html[data-theme="light"] #settingsModal .friend-code{color:#7a6a55}
+#settingsModal .friend-code b{font-family:var(--font-mono);font-size:18px;letter-spacing:.08em;
+  padding:10px 18px;border-radius:99px;background:transparent;border:1px dashed rgba(255,162,0,.6);color:#ffa200}
+html[data-theme="light"] #settingsModal .friend-code b{color:#9c5200;background:transparent}
+#settingsModal .friend-add{display:flex;gap:10px;margin-top:16px}
+#settingsModal .friend-add input{flex:1;min-width:0;background:transparent;
+  border:1px solid rgba(255,190,100,.28);border-radius:99px;padding:16px 22px;
+  font-size:16px;color:inherit;font-family:inherit}
+html[data-theme="light"] #settingsModal .friend-add input{background:transparent;border-color:rgba(90,65,35,.28)}
+#settingsModal .friend-add input:focus{outline:none;border-color:#ffa200;box-shadow:0 0 0 3px rgba(255,162,0,.18)}
+#settingsModal .friend-add .btn-send{flex:none;border-radius:99px;padding:16px 28px;font-size:16px;font-weight:650}
+#settingsModal .link{color:#ffa200;font-size:15px}
+#settingsModal .prefs-note{font-size:14.5px;line-height:1.7;color:#a89880;margin:12px 0 0}
+html[data-theme="light"] #settingsModal .prefs-note{color:#8a7a63}
+#settingsModal .set-foot{padding-top:26px;text-align:left}
+#settingsModal .friends-list{display:grid;gap:6px;margin-top:14px}
+@media(max-width:480px){
+  #settingsModal{padding:0;place-items:end stretch}
+  #settingsModal .modal{width:100%;max-width:100%;max-height:96dvh;border-radius:28px 28px 0 0;border-bottom:0}
+  #settingsModal .set-head{padding:22px 22px 16px}
+  #settingsModal .set-body{padding:4px 22px 30px}
+  #settingsModal .set-head h3{font-size:27px}
+}
+@media(prefers-reduced-motion:reduce){#settingsModal .modal{animation:none}}
+
+#settingsModal .modal{scrollbar-width:none}
+#settingsModal .modal::-webkit-scrollbar{width:0}
