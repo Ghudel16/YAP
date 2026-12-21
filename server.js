@@ -30,6 +30,7 @@ const { Server } = require('socket.io');
 const OG_IMAGE = require('./og-image');
 const APPLE_ICON = require('./apple-touch-icon');
 const ICON_192 = require('./icon-192');
+const FAVICON = require('./favicon');
 
 const PORT = process.env.PORT || 3000;
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -238,6 +239,20 @@ const server = http.createServer((req, res) => {
       'Cache-Control': 'public, max-age=86400',
     });
     res.end(OG_IMAGE);
+    return;
+  }
+
+  // Favicon for Google Search (multiples of 48px; embedded, see favicon.js).
+  // Stable URLs without query strings so Google can crawl and cache them.
+  const faviconPath = req.url.split('?')[0];
+  if (faviconPath === '/favicon.ico') {
+    res.writeHead(200, { 'Content-Type': 'image/x-icon', 'Cache-Control': 'public, max-age=86400' });
+    res.end(FAVICON.ico);
+    return;
+  }
+  if (faviconPath === '/favicon-48.png' || faviconPath === '/favicon-96.png') {
+    res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=86400' });
+    res.end(faviconPath === '/favicon-48.png' ? FAVICON.png48 : FAVICON.png96);
     return;
   }
 
