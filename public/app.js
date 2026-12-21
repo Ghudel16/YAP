@@ -4761,3 +4761,19 @@ if (location.hash === '#feedback') document.getElementById('feedbackModal').hidd
 
 // Aggregate, anonymous stats beacon (no identity sent; see /about).
 try{ const seen=store.get('yap-visited'); statsEvent('visit'); if(seen) statsEvent('returning'); store.set('yap-visited','1'); }catch(_){}
+
+// Menu drawer items: close drawer, then run the existing action.
+document.querySelectorAll('[data-menu]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.getElementById('settingsModal').hidden = true;
+    const k = btn.dataset.menu;
+    if (k === 'start') document.getElementById('btnStart')?.focus();
+    else if (k === 'friends') document.getElementById('btnFriendsHome')?.click();
+    else if (k === 'interests') document.getElementById('interestsModal').hidden = false;
+    else if (k === 'faq') document.getElementById('faq')?.scrollIntoView({ behavior: 'smooth' });
+    else if (k === 'feedback') document.getElementById('btnFeedback')?.click();
+    else if (k === 'share') document.getElementById('btnShare')?.click();
+    else if (k === 'privacy') document.getElementById('privacyModal').hidden = false;
+    else if (k === 'terms') document.getElementById('termsModal').hidden = false;
+  });
+});

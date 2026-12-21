@@ -1145,3 +1145,87 @@ html[data-theme="light"] #settingsModal .segmented .chip.on{background:#f4f4f5;b
 #settingsModal .friend-add input{min-width:0;width:100%}
 #settingsModal .friend-add .btn-send{padding:18px 22px}
 #settingsModal .prefs-note{overflow-wrap:break-word}
+
+/* Menu drawer v6 2026-12-21 — isi panel kaya menu garis tiga (Solana):
+   drawer samping, logo kiri atas, toggle tema kotak kanan atas, dropdown
+   pill di atas, daftar tulisan/menu lega. Ikon pembuka tetap gear. */
+#settingsModal{padding:0;place-items:stretch start}
+html[dir="rtl"] #settingsModal{place-items:stretch end}
+#settingsModal .modal{width:min(88vw,430px);max-width:88vw;height:100dvh;max-height:100dvh;
+  border-radius:0;border-top:0;border-bottom:0;border-left:0;overflow-y:auto}
+#settingsModal .set-head{position:sticky;top:0;z-index:3;display:flex;align-items:center;
+  justify-content:space-between;padding:26px 24px 18px}
+#settingsModal .menu-brand{display:flex;align-items:center;gap:13px}
+#settingsModal .set-logo{width:44px;height:44px;border-radius:50%}
+#settingsModal .menu-wordmark{display:grid;line-height:1.05}
+#settingsModal .menu-wordmark span{font-size:25px;font-weight:750;letter-spacing:.01em;color:#fafafa}
+html[data-theme="light"] #settingsModal .menu-wordmark span{color:#09090b}
+#settingsModal .menu-wordmark small{font-family:"DM Mono",monospace;font-size:10.5px;
+  letter-spacing:.34em;color:#a1a1aa;margin-top:3px}
+html[data-theme="light"] #settingsModal .menu-wordmark small{color:#71717a}
+#settingsModal .set-body{padding:6px 24px 40px}
+#settingsModal .menu-pills .prefs{display:grid;gap:14px}
+#settingsModal .menu-pills .pref{padding:0;gap:0}
+#settingsModal .menu-pills .pref>span{position:absolute;width:1px;height:1px;overflow:hidden;
+  clip:rect(0 0 0 0);white-space:nowrap}
+#settingsModal .menu-nav{display:grid;margin-top:30px}
+#settingsModal .menu-item{display:flex;align-items:center;justify-content:space-between;gap:16px;
+  width:100%;box-sizing:border-box;padding:15px 6px;background:none;border:0;cursor:pointer;
+  font:inherit;font-size:20px;font-weight:450;line-height:1.35;text-align:start;
+  color:#e4e4e7;text-decoration:none;border-radius:14px;transition:background .15s,color .15s}
+html[data-theme="light"] #settingsModal .menu-item{color:#3f3f46}
+#settingsModal .menu-item:hover{background:#171717;color:#fff}
+html[data-theme="light"] #settingsModal .menu-item:hover{background:#f4f4f5;color:#09090b}
+#settingsModal .menu-item-active{background:#262626;color:#fafafa;padding-inline:16px;font-weight:600}
+html[data-theme="light"] #settingsModal .menu-item-active{background:#f0f0f1;color:#18181b}
+#settingsModal .menu-chev{color:#71717a;font-size:22px;line-height:1;flex:none}
+#settingsModal .menu-group-label{font-family:"DM Mono",monospace;font-size:12px;font-weight:500;
+  letter-spacing:.28em;color:#a1a1aa;margin:34px 0 10px;padding-inline:6px}
+html[data-theme="light"] #settingsModal .menu-group-label{color:#71717a}
+html[dir="rtl"] #settingsModal .menu-group-label{letter-spacing:0}
+#settingsModal .menu-close{margin-top:36px;border-top:1px solid #262626;border-radius:0;padding-top:22px}
+html[data-theme="light"] #settingsModal .menu-close{border-top-color:#e4e4e7}
+#settingsModal .menu-item:focus-visible,#settingsModal .theme-toggle:focus-visible{
+  outline:2px solid #a1a1aa;outline-offset:2px}
+@media(max-width:640px){
+  #settingsModal .modal{width:min(88vw,430px);max-width:88vw}
+  #settingsModal .set-head{padding:24px 22px 16px}
+  #settingsModal .set-body{padding:4px 22px 36px}
+  #settingsModal .menu-item{font-size:19.5px;padding-block:14px}
+}
+@keyframes menuDrawerIn{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+@keyframes menuDrawerInRtl{from{transform:translateX(100%)}to{transform:translateX(0)}}
+#settingsModal:not([hidden]) .modal{animation:menuDrawerIn .32s cubic-bezier(.32,.72,.24,1)!important}
+html[dir="rtl"] #settingsModal:not([hidden]) .modal{animation-name:menuDrawerInRtl!important}
+@media(prefers-reduced-motion:reduce){#settingsModal:not([hidden]) .modal{animation:none!important}}
+
+/* Menu drawer v7: tanpa gelembung/kotak pembungkus — tulisan polos lega.
+   Dropdown pill tipis (Bahasa/Negara/Wilayah) tetap, persis referensi. */
+#settingsModal .chip{background:none!important;border:0!important;border-radius:0;
+  padding:10px 14px 10px 0;font-size:18px;color:#a1a1aa;box-shadow:none!important}
+html[data-theme="light"] #settingsModal .chip{color:#71717a}
+#settingsModal .chip:hover{background:none!important;color:#fff}
+html[data-theme="light"] #settingsModal .chip:hover{color:#09090b}
+#settingsModal .chip.on{background:none!important;color:#f59e0b;font-weight:700;
+  text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+#settingsModal .chips{gap:4px 10px}
+#settingsModal .segmented .chip{padding:10px 22px 10px 0;font-size:19px;text-align:start}
+#settingsModal .segmented .chip.on{background:none!important;color:#f59e0b;font-weight:700;
+  text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+#settingsModal .friend-code b{border:0!important;background:none!important;padding:0;
+  color:#f59e0b;font-family:"DM Mono",monospace;letter-spacing:.08em}
+#settingsModal .friend-add input{background:none!important;border:0!important;
+  border-bottom:1px solid #3f3f46!important;border-radius:0;padding:14px 2px}
+html[data-theme="light"] #settingsModal .friend-add input{border-bottom-color:#d4d4d8!important}
+#settingsModal .friend-add input:focus{box-shadow:none;border-bottom-color:#f59e0b!important}
+#settingsModal .friend-add .btn-send{background:none!important;color:#f59e0b;
+  border-radius:0;padding:14px 6px 14px 18px;font-size:18px;font-weight:700}
+#settingsModal .mic-meter{border-radius:2px;height:4px}
+#settingsModal .friends-list .friend-row{background:none!important;border:0!important;
+  border-bottom:1px solid #262626;border-radius:0;padding-inline:0}
+html[data-theme="light"] #settingsModal .friends-list .friend-row{border-bottom-color:#e4e4e7}
+html[data-theme] #settingsModal .chip.on,html[data-theme] #settingsModal .segmented .chip.on{
+  background:none!important;color:#d97706;font-weight:700;
+  text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+html[data-theme="dark"] #settingsModal .chip.on,
+html[data-theme="dark"] #settingsModal .segmented .chip.on{color:#f59e0b}
