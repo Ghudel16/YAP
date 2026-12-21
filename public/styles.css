@@ -842,3 +842,83 @@ html[data-theme="light"] .pref-summary{background:rgba(255,255,255,.92);border-c
 /* Browser chrome (scrollbar, form controls, overscroll) follows the YAP theme */
 :root{color-scheme:dark}
 html[data-theme="light"]{color-scheme:light}
+
+/* Settings redesign 2026-12-21 (coc2): grouped list like pro apps —
+   hairline groups, label-left rows, segmented controls, no stacked cards */
+#settingsModal .modal{padding:0!important;width:min(520px,100%);max-height:92dvh;border-radius:26px;
+  background:rgba(26,20,15,.86)!important;backdrop-filter:blur(22px) saturate(1.2);
+  border:1px solid rgba(255,180,80,.16);box-shadow:0 44px 100px -24px rgba(0,0,0,.9)}
+html[data-theme="light"] #settingsModal .modal{background:rgba(255,253,248,.9)!important;
+  border-color:rgba(140,100,50,.18);box-shadow:0 44px 100px -28px rgba(110,75,30,.45)}
+#settingsModal .set-head{position:sticky;top:0;z-index:6;display:flex;align-items:center;
+  justify-content:space-between;gap:16px;padding:22px 24px 16px;
+  background:rgba(26,20,15,.82);backdrop-filter:blur(18px);border-bottom:1px solid rgba(255,255,255,.08)}
+html[data-theme="light"] #settingsModal .set-head{background:rgba(255,253,248,.86);border-bottom-color:rgba(120,90,50,.14)}
+#settingsModal .set-head h3{margin:0;font-size:27px;letter-spacing:-.02em}
+#settingsModal .modal-x{position:static;float:none;margin:0;flex:none;width:38px;height:38px;
+  background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.1);color:var(--ink-muted)}
+html[data-theme="light"] #settingsModal .modal-x{background:rgba(120,90,50,.08)!important;border-color:rgba(120,90,50,.16)}
+#settingsModal .modal-x:hover{color:var(--ink);border-color:var(--accent)}
+#settingsModal .set-body{padding:6px 24px 26px}
+#settingsModal .set-group{padding:20px 0 4px;border-bottom:1px solid rgba(255,255,255,.08)}
+html[data-theme="light"] #settingsModal .set-group{border-bottom-color:rgba(120,90,50,.14)}
+#settingsModal .set-group:last-of-type{border-bottom:0}
+#settingsModal .set-group h4{margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:.02em;
+  color:#ffa200;text-transform:uppercase}
+html[data-theme="light"] #settingsModal .set-group h4{color:#a84e00}
+#settingsModal .prefs{display:grid;gap:0;margin:0}
+#settingsModal .pref{display:grid;gap:10px;margin:0;padding:14px 0}
+#settingsModal .prefs .pref{grid-template-columns:118px 1fr;align-items:center;gap:14px;
+  border-bottom:1px solid rgba(255,255,255,.05)}
+html[data-theme="light"] #settingsModal .prefs .pref{border-bottom-color:rgba(120,90,50,.1)}
+#settingsModal .prefs .pref:last-child{border-bottom:0}
+#settingsModal .pref>span{font-size:15px;font-weight:600;color:var(--ink)}
+#settingsModal .pref select{appearance:none;-webkit-appearance:none;width:100%;min-width:0;
+  background:rgba(255,255,255,.06) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23ffa200' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 14px center;
+  border:1px solid rgba(255,255,255,.1);border-radius:13px;color:var(--ink);
+  padding:12px 38px 12px 14px;font-size:15px;font-weight:550;font-family:inherit;cursor:pointer;
+  transition:border-color .18s var(--ease),background-color .18s var(--ease)}
+html[data-theme="light"] #settingsModal .pref select{background-color:rgba(255,255,255,.85);border-color:rgba(120,90,50,.2)}
+#settingsModal .pref select:hover{border-color:rgba(255,160,0,.55)}
+#settingsModal .pref select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,149,0,.22)}
+#settingsModal .chips{margin-top:2px;gap:8px}
+#settingsModal .chip{padding:9px 15px;font-size:14px;background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.12);color:var(--ink-muted);
+  transition:background-color .18s var(--ease),border-color .18s var(--ease),color .18s var(--ease),transform .18s var(--ease)}
+html[data-theme="light"] #settingsModal .chip{background:rgba(255,255,255,.8);border-color:rgba(120,90,50,.22);color:#4a4238}
+#settingsModal .chip:hover{border-color:rgba(255,160,0,.6);color:var(--ink)}
+#settingsModal .chip.on{border-color:transparent;color:#2a1500;font-weight:700}
+#settingsModal .segmented{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;
+  border-radius:15px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08)}
+html[data-theme="light"] #settingsModal .segmented{background:rgba(120,90,50,.09);border-color:rgba(120,90,50,.14)}
+#settingsModal .segmented .chip{border:0;background:transparent;border-radius:11px;padding:11px 8px;
+  text-align:center;font-weight:600}
+#settingsModal .segmented .chip:hover{transform:none}
+#settingsModal .segmented .chip.on{box-shadow:0 6px 18px -6px rgba(255,150,0,.7)}
+#settingsModal .volume-slider{width:100%;height:28px;cursor:pointer}
+#settingsModal .mic-test{display:flex;align-items:center;gap:14px}
+#settingsModal .mic-meter{height:8px;background:rgba(255,255,255,.1)}
+html[data-theme="light"] #settingsModal .mic-meter{background:rgba(120,90,50,.16)}
+#settingsModal .friend-code{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14.5px}
+#settingsModal .friend-code b{font-family:var(--font-mono);font-size:16px;letter-spacing:.06em;
+  padding:7px 13px;border-radius:10px;background:rgba(255,160,0,.12);border:1px dashed rgba(255,160,0,.45);color:#ffa200}
+html[data-theme="light"] #settingsModal .friend-code b{color:#a84e00;background:rgba(255,160,0,.14)}
+#settingsModal .friend-add{margin-top:12px}
+#settingsModal .friend-add input{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+  border-radius:13px;padding:12px 15px}
+html[data-theme="light"] #settingsModal .friend-add input{background:rgba(255,255,255,.85);border-color:rgba(120,90,50,.22)}
+#settingsModal .friend-add input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,149,0,.22)}
+#settingsModal .prefs-note{font-size:13.5px;line-height:1.6;color:var(--ink-subtle);margin:10px 0 0}
+#settingsModal .set-foot{padding-top:16px;text-align:center}
+@media(max-width:420px){
+  #settingsModal .set-body{padding:2px 18px 22px}
+  #settingsModal .set-head{padding:18px 18px 14px}
+  #settingsModal .prefs .pref{grid-template-columns:96px 1fr;gap:10px}
+}
+#settingsModal .set-head{width:100%;box-sizing:border-box;background:rgba(26,20,15,.94)}
+html[data-theme="light"] #settingsModal .set-head{background:rgba(255,253,248,.96)}
+#settingsModal .modal{scrollbar-width:thin;scrollbar-color:rgba(255,160,0,.45) transparent}
+#settingsModal .modal::-webkit-scrollbar{width:5px}
+#settingsModal .modal::-webkit-scrollbar-thumb{background:rgba(255,160,0,.45);border-radius:99px}
+#settingsModal .friend-add .btn-send{flex:none;padding:12px 20px;border-radius:13px}
+#settingsModal .friend-add input{min-width:0}
