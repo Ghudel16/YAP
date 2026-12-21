@@ -4387,6 +4387,11 @@ show = function (name) {
   }
 };
 if (location.hash === '#settings') document.getElementById('settingsModal').hidden = false;
+document.querySelectorAll('#settingsModal details.acc').forEach(d=>d.addEventListener('toggle',()=>{
+  if(d.open)document.querySelectorAll('#settingsModal details.acc[open]').forEach(o=>{if(o!==d)o.open=false;});
+}));
+if (location.hash === '#settings-how') { document.getElementById('settingsModal').hidden = false;
+  const h=document.querySelector('#settingsModal details.acc:has(#howTitle)'); if(h){h.open=true;setTimeout(()=>h.scrollIntoView(),50);} }
 if (location.hash === '#interests') document.getElementById('interestsModal').hidden = false;
 
 

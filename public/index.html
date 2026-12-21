@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=DM+Mono:wght@500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=29" />
+  <link rel="stylesheet" href="/styles.css?v=31" />
   <link rel="icon" type="image/svg+xml" href="/logo.svg?v=2" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-title" content="YAP" />
@@ -326,7 +326,8 @@
         <button type="button" class="menu-item" data-menu="privacy"><span data-i18n="privacy">Privacy Policy</span><span class="menu-chev" aria-hidden="true">›</span></button>
         <button type="button" class="menu-item" data-menu="terms"><span data-i18n="termsOfUse">Terms of Use</span><span class="menu-chev" aria-hidden="true">›</span></button>
       </nav>
-      <section class="set-group"><h4 data-i18n="setMatch">Matching</h4>
+      <p class="menu-group-label" data-i18n="settingsTitle">Settings</p>
+      <details class="acc" name="menu-acc"><summary class="menu-item acc-head"><span><span data-i18n="setMatch">Matching</span></span><span class="menu-chev acc-chev" aria-hidden="true">›</span></summary><div class="acc-body"><section class="set-group">
       <div class="prefs">
         <label class="pref">
           <span data-i18n="prefRegion">Region</span>
@@ -343,20 +344,22 @@
         </label>
       </div></section>
       <section class="set-group"><div class="pref"><span data-i18n="interestsLabel">Interests — meet people who like the same things</span>
-        <div class="chips" id="interestChips"></div></div></section>
-      <section class="set-group">      <div class="pref"><span data-i18n="soundLabel">Sound when connected</span>
+        <div class="chips" id="interestChips"></div></div></section></div></details>
+
+      <details class="acc" name="menu-acc"><summary class="menu-item acc-head"><span><span data-i18n="setAudio">Audio</span></span><span class="menu-chev acc-chev" aria-hidden="true">›</span></summary><div class="acc-body"><section class="set-group">      <div class="pref"><span data-i18n="soundLabel">Sound when connected</span>
         <div class="chips segmented" id="soundChips">
           <button type="button" class="chip" data-sound="on" data-i18n="soundOn">🔔 On</button>
           <button type="button" class="chip" data-sound="off" data-i18n="soundOff">🔕 Off</button>
         </div></div>
       </section>
-      <section class="set-group"><h4 data-i18n="setAudio">Audio</h4>
+      <section class="set-group">
       <div class="pref"><span data-i18n="partnerVolume">🔊 Partner volume</span>
         <input type="range" id="volumeSlider" min="0" max="100" value="100" class="volume-slider"></div>
       <div class="pref"><span data-i18n="micTestLabel">🎙️ Microphone test</span>
         <div class="mic-test"><button type="button" class="chip" id="btnMicTest" data-i18n="testMic">Test mic</button>
-        <div class="mic-meter"><i id="micLevel"></i></div></div></div></section>
-      <section class="set-group"><h4 data-i18n="friendsLabel">Friends</h4><div class="pref" id="friendsSection">
+        <div class="mic-meter"><i id="micLevel"></i></div></div></div></section></div></details>
+
+      <details class="acc" name="menu-acc"><summary class="menu-item acc-head"><span><span data-i18n="friendsLabel">Friends</span></span><span class="menu-chev acc-chev" aria-hidden="true">›</span></summary><div class="acc-body"><section class="set-group"><div class="pref" id="friendsSection">
         <p class="friend-code"><span data-i18n="yourCode">Your code:</span> <b id="myCode">—</b>
           <button type="button" class="link" id="copyCode" data-i18n="copy">Copy</button></p>
         <div class="friend-add"><input id="friendCodeInput" placeholder="Friend code, e.g. YAP-8K2P" data-i18n-placeholder="friendCodePlaceholder" maxlength="12">
@@ -364,9 +367,8 @@
         <div id="friendsList" class="friends-list"></div>
         <p class="prefs-note" data-i18n="friendsNote">Talk with someone for over a minute and you can add each other as friends, then call back whenever they have YAP open. Your code and friend list stay in this browser only.</p>
       </div>
-      </section>
-<section class="block set-info how-block" aria-labelledby="howTitle">
-      <h2 class="section-title" id="howTitle">How YAP <span class="accent">works</span></h2>
+      </section></div></details>
+<details class="acc" name="menu-acc"><summary class="menu-item acc-head"><span><span id="howTitle">How YAP <span class="accent">works</span></span></span><span class="menu-chev acc-chev" aria-hidden="true">›</span></summary><div class="acc-body"><section class="block set-info how-block" aria-labelledby="howTitle">
       <ol class="how-steps">
         <li><b>1. Open YAP</b><span>No sign-up, email, phone number, or profile.</span></li>
         <li><b>2. Press Start Talking</b><span>Allow your microphone. We match you with a stranger who is online now — first by language and region, then wider so you are not waiting forever.</span></li>
@@ -375,15 +377,16 @@
       <p class="sub">Why YAP is different: no followers, no likes, no profile to perform for. Two strangers, one voice, no identity — and basic calls stay free, never token-gated. <a href="/about">Read how YAP, privacy, and safety work</a>.</p>
       <p class="sub">Looking for an Omegle alternative built for voice instead of video? YAP is <a href="/anonymous-voice-chat">anonymous random voice chat</a>: talk to strangers worldwide without a profile, camera, or sign-up.</p>
       <p class="sub small">Honestly: calls are not recorded and chat is not stored, but no website is traceless. Hosting, network, and TURN providers can process IP and connection metadata, and a direct peer-to-peer call can expose your IP to the other device.</p>
-    </section>
-<section class="block set-info" id="safety" aria-labelledby="safetyTitle">
-      <h2 class="section-title" id="safetyTitle">Anonymous, with <span class="accent">your hand on the exit.</span></h2>
+    </section></div></details>
+
+<details class="acc" name="menu-acc"><summary class="menu-item acc-head"><span><span id="safetyTitle">Anonymous, with <span class="accent">your hand on the exit.</span></span></span><span class="menu-chev acc-chev" aria-hidden="true">›</span></summary><div class="acc-body"><section class="block set-info" id="safety">
       <ul class="how-steps">
         <li><b>Leave in one tap</b><span>Skip or end any call instantly, no explanation needed. Report anyone rude or inappropriate; repeat offenders get limited.</span></li>
         <li><b>Keep the anonymity yours</b><span>Never share your real name, address, school, workplace, social accounts, passwords, or money details with a stranger.</span></li>
         <li><b>Voice only, 18+ only</b><span>No camera, no recording, and in-call chat is not stored. YAP is for adults only, so stay careful even when a conversation feels friendly. <a href="/about">Read the honest privacy and safety details</a>.</span></li>
       </ul>
-    </section>
+    </section></div></details>
+
       <button type="button" class="menu-item menu-close" data-close><span data-i18n="close">Close</span><span class="menu-chev" aria-hidden="true">✕</span></button>
       <p class="prefs-note set-foot" data-i18n="prefsNote">Your partner only sees your country flag and language — never your exact location.</p>
       </div>
@@ -430,6 +433,6 @@
   <audio id="remoteAudio" autoplay playsinline></audio>
   <script defer src="/socket.io/socket.io.js"></script>
   <script defer src="/globe.js?v=8"></script>
-  <script defer src="/app.js?v=18"></script>
+  <script defer src="/app.js?v=19"></script>
 </body>
 </html>
