@@ -1,5 +1,5 @@
-const CACHE='yap-v612';
-const CORE=['/','/about','/anonymous-voice-chat','/styles.css?v=160','/app.js?v=304','/about.js?v=43','/globe.js?v=13','/logo.svg?v=2','/manifest.json'];
+const CACHE='yap-v624';
+const CORE=['/','/about','/anonymous-voice-chat','/styles.css?v=160','/app.js?v=316','/about.js?v=43','/globe.js?v=13','/logo.svg?v=2','/manifest.json'];
 // Precache per item, bukan addAll: addAll all-or-nothing — satu aset CORE
 // gagal (404 sesaat, jaringan putus di tengah install di HP) membatalkan
 // seluruh install, jadi tidak ada cache offline sama sekali dan percobaan

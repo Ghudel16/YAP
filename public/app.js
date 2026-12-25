@@ -4581,6 +4581,7 @@ let homeErrorKey = '';
 // punya interval 1 detik seperti pencarian acak, jadi applyI18n harus
 // me-render ulangnya sendiri saat bahasa diganti selagi menunggu.
 let findingFriendCall = false;
+let friendCallTimer = null; // batas tunggu telepon teman keluar (lihat handler Call)
 let pendingInviteFrom = '';
 function renderInviteText() {
   if (!pendingInviteFrom) return;
@@ -4862,6 +4863,15 @@ let rtcConfig = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
 function show(name) {
   const prev = document.body.dataset.screen;
   document.body.dataset.screen = name;
+  // Wake lock mengikuti state, bukan hanya panggilan tersambung: layar
+  // Finding (antre acak bisa lama, telepon teman berdering sampai 50
+  // detik) sebelumnya tidak menahan layar, jadi HP bisa tidur selagi
+  // menunggu dan match/undangan terlewat. Idle (beranda/selesai,
+  // termasuk layar hash pratinjau) melepasnya. closePeerConnection
+  // tidak lagi melepas sendiri: Skip/connect-timeout/startPeerConnection
+  // menutup pc lama tepat sebelum Finding/connecting berikutnya, dan
+  // melepas di sana membuat layar bisa tidur di tengah penantian.
+  if (typeof keepAwake === 'function') keepAwake(state !== 'idle');
   Object.entries(screens).forEach(([key, el]) => el.classList.toggle('active', key === name));
   // Focus management (2026-12-21): ganti layar menyembunyikan tombol yang
   // sedang fokus (START/SKIP/END), fokus jatuh ke body dan pengguna
@@ -4947,7 +4957,7 @@ function startFinding() {
   clearInterval(findingInterval);
   findingInterval = setInterval(updateFindingScope, 1000);
 }
-function stopFinding() { clearInterval(findingInterval); findingFriendCall = false; }
+function stopFinding() { clearInterval(findingInterval); clearTimeout(friendCallTimer); friendCallTimer = null; findingFriendCall = false; }
 
 let partnerLangCode = null;
 function showPartner(partner) {
@@ -5092,7 +5102,7 @@ function connectSocket() {
     if (state === 'in-call' || state === 'connecting') return;
     // Mic yang sudah diambil untuk telepon teman harus mati juga:
     // tanpa ini indikator mic tetap menyala di beranda tanpa batas.
-    state = 'idle'; stopMic(); show('home'); setError(key);
+    state = 'idle'; stopFinding(); stopMic(); show('home'); setError(key);
     const err = $('homeError');
     if (err) err.scrollIntoView({ block: 'center',
       behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
@@ -5128,7 +5138,10 @@ function connectSocket() {
     if (state !== 'in-call' && state !== 'connecting') return;
     const note = document.getElementById('typingNote');
     if (!note) return; note.hidden = false;
-    clearTimeout(note._t); note._t = setTimeout(() => { note.hidden = true; }, 2600);
+    // Tenggat disimpan agar balik ke tab sesudah 2,6 detik lewat bisa
+    // menyembunyikan seketika (timeout tab latar diperlambat browser).
+    note._goneAt = Date.now() + 2600;
+    clearTimeout(note._t); note._t = setTimeout(() => { note._goneAt = 0; note.hidden = true; }, 2600);
   });
   socket.on('reaction', ({ emoji } = {}) => {
     if (state !== 'in-call' && state !== 'connecting') return;
@@ -5279,6 +5292,14 @@ function connectSocket() {
       const lbl = (d.dataset.name || d.dataset.code) + ': ' + t('offline');
       d.setAttribute('aria-label', lbl); d.title = lbl;
     });
+    // Kotak undangan masuk ikut mati saat socket KITA putus: undangan di
+    // server menunjuk socket lama, jadi Accept sesudahnya hanya ter-buffer
+    // socket.io lalu terkirim dari socket baru yang tidak dikenal server —
+    // tidak terjadi apa-apa dan mic tertinggal menyala di beranda.
+    // inviteSeq++ juga membatalkan Accept yang sedang menunggu izin mic
+    // (jalur seq-mismatch-nya mematikan mic + memberi tahu pengguna).
+    inviteSeq++; pendingInviteFrom = '';
+    document.getElementById('inviteBox').hidden = true;
     if (state !== 'idle') goHome('disconnected');
   });
 }
@@ -5408,12 +5429,12 @@ function watchLevels(remoteStream) {
 function closePeerConnection() {
   callEpoch++;
   if(typeof recordStats==='function')recordStats();
-  if (pc) { pc.close(); pc = null; } if (typeof stopCaptions === 'function') stopCaptions(); if(typeof keepAwake==='function')keepAwake(false);
+  if (pc) { pc.close(); pc = null; } if (typeof stopCaptions === 'function') stopCaptions(); // wake lock disinkronkan show() dari state (lihat di sana)
   pendingIce = [];
   $('remoteAudio').srcObject = null;
   clearInterval(timerInterval);
   const qualityDot=document.getElementById('qualityDot'); if(qualityDot)qualityDot.hidden=true;
-  const typingNote=document.getElementById('typingNote'); if(typingNote){clearTimeout(typingNote._t);typingNote.hidden=true;}
+  const typingNote=document.getElementById('typingNote'); if(typingNote){clearTimeout(typingNote._t);typingNote._goneAt=0;typingNote.hidden=true;}
   // Reaksi melayang hidup 2,4 detik: tanpa dibersihkan, reaksi lawan lama
   // masih melayang di layar panggilan orang berikutnya setelah skip cepat.
   document.querySelectorAll('.float-reaction').forEach((el) => el.remove());
@@ -6002,7 +6023,12 @@ function showLeftToast() {
   // Batalkan juga timer sembunyi fade-out toast sebelumnya: toast baru
   // yang muncul dalam 400ms fade itu tidak boleh ikut disembunyikan.
   clearTimeout(leftToastHideTimer);
+  // Tenggat toast disimpan: timer 6 detik diperlambat di tab latar,
+  // jadi handler visibilitychange menyembunyikannya seketika saat
+  // balik ke tab sesudah tenggat lewat (pola caption/typing).
+  toast._goneAt = Date.now() + 6000;
   leftToastTimer = setTimeout(() => {
+    toast._goneAt = 0;
     toast.classList.remove('show');
     leftToastHideTimer = setTimeout(() => { toast.hidden = true; }, 400);
   }, 6000);
@@ -6315,6 +6341,12 @@ function saveFriend(code, meta, fromCall) {
 let friendCallStarting = false; // satu telepon teman dalam proses saja
 let lastFriendRemovedAt = 0; // jeda anti double-tap Remove (lihat handler del)
 function renderFriends() {
+  // Render ulang (ganti bahasa, tambah/hapus/ganti nama, sinkron antar-tab)
+  // membuat titik presence baru yang semuanya offline: teman yang sedang
+  // online terlihat pergi sampai cek presence berikutnya (≤4 detik).
+  // Pertahankan kode yang sedang hijau, labelnya ikut bahasa saat ini;
+  // cek berikutnya tetap mengoreksi bila statusnya memang berubah.
+  const onlineCodes = new Set([...document.querySelectorAll('.presence-dot.online')].map((d) => d.dataset.code));
   const list = friendList();
   const count = document.getElementById('friendsCount');
   if (count) count.textContent = list.length ? '(' + list.length + ')' : '';
@@ -6335,7 +6367,9 @@ function renderFriends() {
       // tidak menjelaskan siapa yang online, konsisten tombol Call/Hapus.
       dot.dataset.name = f.name || f.code;
       dot.setAttribute('role', 'img');
-      dot.setAttribute('aria-label', dot.dataset.name + ': ' + t('offline')); dot.title = dot.getAttribute('aria-label');
+      const isOnline = onlineCodes.has(f.code);
+      if (isOnline) dot.classList.add('online');
+      dot.setAttribute('aria-label', dot.dataset.name + ': ' + t(isOnline ? 'online' : 'offline')); dot.title = dot.getAttribute('aria-label');
       const name = document.createElement('b');
       name.dir = 'auto'; // nama teman bisa aksara RTL walau UI LTR (dan sebaliknya)
       // Bendera/🧑 dekoratif aria-hidden: SR cukup mendengar nama teman
@@ -6392,6 +6426,17 @@ function renderFriends() {
         show('finding');
         findingFriendCall = true;
         document.getElementById('findingScopeLine').textContent = t('callingFriend');
+        // Server membatalkan undangan tak terjawab dalam 45 detik, tetapi
+        // bila socket kita putus sebelum call_friend terkirim, emit-nya
+        // ter-buffer dan tidak ada jawaban yang akan datang: layar
+        // Finding "Calling friend…" menetap selamanya dengan mic menyala.
+        // Batas klien 50 detik memulangkan pengguna + membatalkan undangan
+        // yang mungkin baru terkirim sesudah reconnect; timer dibersihkan
+        // stopFinding() di jalur matched/gagal/Cancel/disconnect.
+        clearTimeout(friendCallTimer);
+        friendCallTimer = setTimeout(() => {
+          if (state === 'finding' && findingFriendCall) { socket?.emit('cancel_invite'); goHome('friendOffline'); }
+        }, 50000);
       });
       const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'link'; edit.textContent = '✏️';
       edit.title = t('renameFriend').replace('{code}', f.code); edit.setAttribute('aria-label', edit.title);
@@ -6804,7 +6849,11 @@ function showCaption(main, original, isHint) {
   $('captionText').textContent = main;
   $('captionOriginal').textContent = original && original !== main ? original : '';
   clearTimeout(box._t);
-  box._t = setTimeout(() => { box.hidden = true; }, 6000);
+  // Tenggat disimpan: timeout tab latar diperlambat browser, jadi
+  // caption ucapan lawan bisa menetap jauh lewat 6 detik saat balik
+  // ke tab — handler visibilitychange menyembunyikannya seketika.
+  box._goneAt = Date.now() + 6000;
+  box._t = setTimeout(() => { box._goneAt = 0; box.hidden = true; }, 6000);
 }
 function startCaptions(quiet) {
   if (!ccOn || muted) return;
@@ -6842,7 +6891,7 @@ function startCaptions(quiet) {
 }
 function stopCaptions(keepBox) {
   if (recognition) { recognition.onend = null; try { recognition.abort(); } catch {} recognition = null; }
-  if (!keepBox) { const box = $('captionBox'); if (box) box.hidden = true; }
+  if (!keepBox) { const box = $('captionBox'); if (box) { clearTimeout(box._t); box._goneAt = 0; box.hidden = true; } }
 }
 document.getElementById('btnCC').addEventListener('click', () => {
   // Ketukan CC yang terantre bisa mendarat sesudah End/Skip (state
@@ -6907,7 +6956,58 @@ async function keepAwake(on){
   }catch{}
 }
 document.addEventListener('visibilitychange',()=>{
-  if(document.visibilityState==='visible'&&(state==='in-call'||state==='connecting'))keepAwake(true);
+  // Tes mic hanya meter visual di drawer Pengaturan: tab disembunyikan
+  // (pindah app/tab) meternya tidak terlihat, jadi mic tes jangan tetap
+  // menangkap suara di belakang layar — pola sama dengan menutup drawer.
+  // Panggilan/Finding tidak disentuh: itu memang jalan di latar.
+  if(document.visibilityState!=='visible'){if(typeof stopMicTest==='function')stopMicTest();return;}
+  if(state!=='idle')keepAwake(true); // termasuk Finding: lock lepas saat tab disembunyikan browser
+  // Timer tab latar diperlambat browser (interval presence 4 detik bisa
+  // jadi semenit): balik ke tab dengan Pengaturan/Friends terbuka, titik
+  // hijau teman jangan basi sampai interval berikutnya — cek seketika,
+  // pola buka Pengaturan/reconnect. checkPresence menjaga sendiri
+  // socket tersambung + modal terbuka.
+  if(typeof checkPresence==='function')checkPresence();
+  // Interval timer panggilan (500ms) + status Finding (1 detik) ikut
+  // diperlambat di tab latar (bisa semenit): balik ke tab, jam panggilan,
+  // tombol Add as friend (>=60 detik), dan tingkat cakupan Finding jangan
+  // basi sampai tick berikutnya — segarkan seketika dari Date.now().
+  // Finding telepon teman teksnya "Calling friend…", bukan cakupan acak.
+  if(state==='in-call'){updateTimer();
+    // Indikator ping (interval 3 detik) ikut diperlambat di tab latar:
+    // balik ke tab selagi panggilan jalan, angka ms/warna jangan basi
+    // semenit — ukur ulang seketika, pola timer di atas.
+    if(typeof updateConnectionQuality==='function')updateConnectionQuality();}
+  else if(state==='finding'&&!findingFriendCall)updateFindingScope();
+  // Timeout icebreaker 45 detik ikut diperlambat di tab latar: balik ke
+  // tab sesudah tenggatnya lewat, pembuka jangan tetap nongol sampai
+  // timer yang tertunda akhirnya jalan — sembunyikan seketika.
+  const ice=document.getElementById('icebreakers');
+  if(ice&&!ice.classList.contains('gone')&&ice._goneAt&&Date.now()>=ice._goneAt){
+    clearTimeout(ice._t);ice._goneAt=0;ice.classList.add('gone');
+  }
+  // Sama untuk caption: timeout sembunyi 6 detiknya diperlambat di tab
+  // latar, jadi ucapan lawan jangan tetap terbaca saat balik ke tab
+  // sesudah tenggatnya lewat — sembunyikan seketika.
+  const cap=document.getElementById('captionBox');
+  if(cap&&!cap.hidden&&cap._goneAt&&Date.now()>=cap._goneAt){
+    clearTimeout(cap._t);cap._goneAt=0;cap.hidden=true;
+  }
+  // Sama untuk indikator mengetik: timeout 2,6 detiknya diperlambat di
+  // tab latar, jadi "lawan mengetik" jangan tetap tampil saat balik ke
+  // tab lama sesudah lawan berhenti — sembunyikan seketika.
+  const typing=document.getElementById('typingNote');
+  if(typing&&!typing.hidden&&typing._goneAt&&Date.now()>=typing._goneAt){
+    clearTimeout(typing._t);typing._goneAt=0;typing.hidden=true;
+  }
+  // Sama untuk toast "lawan pergi": timeout 6 detik + fade 400ms-nya
+  // diperlambat di tab latar, jadi toast lama jangan tetap nongol
+  // saat balik ke tab sesudah tenggatnya lewat — sembunyikan seketika.
+  const toast=document.getElementById('leftToast');
+  if(toast&&!toast.hidden&&toast._goneAt&&Date.now()>=toast._goneAt){
+    clearTimeout(leftToastTimer);clearTimeout(leftToastHideTimer);
+    toast._goneAt=0;toast.classList.remove('show');toast.hidden=true;
+  }
 });
 
 
@@ -7211,7 +7311,7 @@ setInterval(hookPresence,1500);
 
 
 // --- Connection quality indicator ---------------------------------------------
-setInterval(async()=>{
+async function updateConnectionQuality(){
   const el=document.getElementById('qualityDot');
   if(!el)return;
   if(!pc||state!=='in-call'){el.hidden=true;return;}
@@ -7230,7 +7330,8 @@ setInterval(async()=>{
     el.title=pingLabel;
     el.setAttribute('aria-label',pingLabel);
   }catch{if(pc===currentPc)el.hidden=true;}
-},3000);
+}
+setInterval(updateConnectionQuality,3000);
 
 
 // --- Call screen declutter: icebreakers fade after 45s or first chat ---------
@@ -7238,7 +7339,8 @@ function resetIcebreakers(){
   const el=document.getElementById('icebreakers');
   el.classList.remove('gone');
   clearTimeout(el._t);
-  el._t=setTimeout(()=>el.classList.add('gone'),45000);
+  el._goneAt=Date.now()+45000;
+  el._t=setTimeout(()=>{el._goneAt=0;el.classList.add('gone');},45000);
 }
 // Reset hanya saat match baru (handler 'matched'): interval berkala lama
 // bisa memunculkan lagi pembuka yang sudah disembunyikan karena mengetik,
@@ -7251,7 +7353,7 @@ document.getElementById('chatInput').addEventListener('input',(e)=>{
   // yang asli selalu membuat field berisi.
   if(!e.currentTarget.value)return;
   const el=document.getElementById('icebreakers');
-  clearTimeout(el._t);
+  clearTimeout(el._t);el._goneAt=0;
   el.classList.add('gone');
 });
 
