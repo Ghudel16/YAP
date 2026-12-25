@@ -4582,6 +4582,7 @@ let homeErrorKey = '';
 // me-render ulangnya sendiri saat bahasa diganti selagi menunggu.
 let findingFriendCall = false;
 let friendCallTimer = null; // batas tunggu telepon teman keluar (lihat handler Call)
+let friendCallDeadline = 0; // tenggatnya, untuk cek seketika saat balik ke tab
 let pendingInviteFrom = '';
 function renderInviteText() {
   if (!pendingInviteFrom) return;
@@ -4957,7 +4958,7 @@ function startFinding() {
   clearInterval(findingInterval);
   findingInterval = setInterval(updateFindingScope, 1000);
 }
-function stopFinding() { clearInterval(findingInterval); clearTimeout(friendCallTimer); friendCallTimer = null; findingFriendCall = false; }
+function stopFinding() { clearInterval(findingInterval); clearTimeout(friendCallTimer); friendCallTimer = null; friendCallDeadline = 0; findingFriendCall = false; }
 
 let partnerLangCode = null;
 function showPartner(partner) {
@@ -5092,6 +5093,16 @@ function connectSocket() {
     renderInviteText();
     const inviteBox = document.getElementById('inviteBox');
     inviteBox.hidden = false;
+    // Server mengakhiri undangan di 45 detik dan mengirim cancelled,
+    // tetapi sinyal itu bisa terlewat (tab latar/socket tersendat):
+    // kotak jangan tetap "memanggil" untuk undangan yang sudah mati.
+    // Tenggat klien sama 45 detik; visibilitychange menutup yang lewat.
+    inviteBox._goneAt = Date.now() + 45000;
+    clearTimeout(inviteBox._t);
+    inviteBox._t = setTimeout(() => {
+      inviteBox._goneAt = 0;
+      if (!inviteBox.hidden) { inviteSeq++; pendingInviteFrom = ''; inviteBox.hidden = true; }
+    }, 45000);
     inviteBox.focus();
   });
   // Panggilan teman gagal: banner error beranda yang menetap (role=alert,
@@ -5109,7 +5120,7 @@ function connectSocket() {
   };
   // Penelepon membatalkan/timeout/putus: kotak undangan harus hilang,
   // bukan tetap "memanggil" selamanya lalu Accept-nya diam saja.
-  socket.on('friend_invite_cancelled', () => { inviteSeq++; document.getElementById('inviteBox').hidden = true; });
+  socket.on('friend_invite_cancelled', () => { inviteSeq++; const b = document.getElementById('inviteBox'); clearTimeout(b._t); b._goneAt = 0; b.hidden = true; });
   socket.on('friend_offline', () => friendCallFailed('friendOffline'));
   socket.on('friend_busy', () => friendCallFailed('friendBusy'));
   socket.on('friend_declined', () => friendCallFailed('friendDeclined'));
@@ -5173,7 +5184,12 @@ function connectSocket() {
     matchedAt = Date.now();
     state = 'connecting';
     clearTimeout(window._connectTimer);
+    // Tenggat disimpan: timeout 25 detik diperlambat di tab latar, jadi
+    // handler visibilitychange menjalankannya seketika saat balik ke tab
+    // sesudah tenggat lewat (pola caption/typing/toast).
+    window._connectDeadline = Date.now() + 25000;
     window._connectTimer = setTimeout(() => {
+      window._connectDeadline = 0;
       if (state === 'connecting') { closePeerConnection(); startFinding(); socket.emit('skip'); }
     }, 25000);
     clearChat();
@@ -5299,7 +5315,7 @@ function connectSocket() {
     // inviteSeq++ juga membatalkan Accept yang sedang menunggu izin mic
     // (jalur seq-mismatch-nya mematikan mic + memberi tahu pengguna).
     inviteSeq++; pendingInviteFrom = '';
-    document.getElementById('inviteBox').hidden = true;
+    const ib = document.getElementById('inviteBox'); clearTimeout(ib._t); ib._goneAt = 0; ib.hidden = true;
     if (state !== 'idle') goHome('disconnected');
   });
 }
@@ -5369,7 +5385,7 @@ async function startPeerConnection(initiator) {
 
 function onConnected() {
   if (state === 'in-call') return;
-  clearTimeout(window._connectTimer);
+  clearTimeout(window._connectTimer); window._connectDeadline = 0;
   state = 'in-call';
   if(typeof keepAwake==='function')keepAwake(true);
   playConnectSound();
@@ -5981,6 +5997,12 @@ loadConfig().then(connectSocket);
 window.addEventListener('load', () => {
   setTimeout(() => document.getElementById('skeleton')?.classList.add('done'), 650);
 });
+// Tenggat fallback disimpan: halaman yang dibuka di tab latar timer-nya
+// diperlambat browser (bisa semenit), jadi skeleton jangan tetap menutupi
+// landing saat tab pertama kali dilihat sesudah tenggat lewat — handler
+// visibilitychange menyelesaikannya seketika (pola caption/toast).
+const skeletonEl = document.getElementById('skeleton');
+if (skeletonEl) skeletonEl._goneAt = Date.now() + 2600;
 setTimeout(() => document.getElementById('skeleton')?.classList.add('done'), 2600);
 (function staggerReveal() {
   document.querySelectorAll('.faq details').forEach((el, i) => el.style.setProperty('--i', i % 7));
@@ -6018,7 +6040,6 @@ function showLeftToast() {
   document.getElementById('leftToastText').textContent = msg;
   announceStatus(msg);
   toast.hidden = false;
-  requestAnimationFrame(() => toast.classList.add('show'));
   clearTimeout(leftToastTimer);
   // Batalkan juga timer sembunyi fade-out toast sebelumnya: toast baru
   // yang muncul dalam 400ms fade itu tidak boleh ikut disembunyikan.
@@ -6027,6 +6048,16 @@ function showLeftToast() {
   // jadi handler visibilitychange menyembunyikannya seketika saat
   // balik ke tab sesudah tenggat lewat (pola caption/typing).
   toast._goneAt = Date.now() + 6000;
+  // rAF ikut berhenti di tab latar: toast yang muncul selagi tab
+  // disembunyikan baru menerima kelas 'show' saat balik ke tab —
+  // sesudah handler visibilitychange menyembunyikan toast yang sudah
+  // kedaluwarsa. Tanpa penjaga tenggat ini 'show' menempel di toast
+  // tersembunyi, dan toast berikutnya tampil seketika tanpa transisi
+  // fade/slide karena kelasnya sudah ada sejak awal.
+  const goneAt = toast._goneAt;
+  requestAnimationFrame(() => {
+    if (!toast.hidden && toast._goneAt === goneAt) toast.classList.add('show');
+  });
   leftToastTimer = setTimeout(() => {
     toast._goneAt = 0;
     toast.classList.remove('show');
@@ -6127,6 +6158,13 @@ function floatReaction(emoji) {
   el.className = 'float-reaction'; el.textContent = emoji;
   el.style.left = (42 + Math.random() * 16) + '%';
   document.getElementById('screen-call').appendChild(el);
+  // Timeout hapus 2,4 detik diperlambat browser di tab latar; animasi
+  // floatUp memang berakhir opacity 0, tetapi mode reduced-motion
+  // mematikan animasinya sehingga emoji tetap terlihat penuh sampai
+  // timer tertunda jalan. Simpan tenggatnya agar handler
+  // visibilitychange menghapus yang kedaluwarsa seketika saat balik
+  // ke tab (pola caption/typing/toast).
+  el._goneAt = Date.now() + 2400;
   setTimeout(() => el.remove(), 2400);
 }
 // Satu share sheet saja: ketukan kedua selagi sheet pertama masih terbuka
@@ -6434,7 +6472,12 @@ function renderFriends() {
         // yang mungkin baru terkirim sesudah reconnect; timer dibersihkan
         // stopFinding() di jalur matched/gagal/Cancel/disconnect.
         clearTimeout(friendCallTimer);
+        // Tenggat disimpan seperti _connectDeadline: timeout 50 detik
+        // diperlambat di tab latar, handler visibilitychange
+        // menjalankannya seketika saat balik ke tab sesudah lewat.
+        friendCallDeadline = Date.now() + 50000;
         friendCallTimer = setTimeout(() => {
+          friendCallDeadline = 0;
           if (state === 'finding' && findingFriendCall) { socket?.emit('cancel_invite'); goHome('friendOffline'); }
         }, 50000);
       });
@@ -6523,7 +6566,11 @@ function copyFeedback(btn,ok,codeEl){
   // selamanya bila tombol Copy/Share lain ditekan dalam 2 detik (timer
   // lama dibatalkan, yang baru hanya membersihkan tombol kedua).
   clearTimeout(btn._copyTimer);
-  btn._copyTimer=setTimeout(()=>btn.classList.remove('copied','copy-failed'),2000);
+  // Tenggat disimpan: timeout 2 detik diperlambat di tab latar, jadi
+  // handler visibilitychange melepas tanda kedaluwarsa seketika saat
+  // balik ke tab (pola caption/typing/toast/reaksi).
+  btn._goneAt=Date.now()+2000;
+  btn._copyTimer=setTimeout(()=>{btn._goneAt=0;btn.classList.remove('copied','copy-failed');},2000);
 }
 // Salin berurutan cepat (Copy kode lalu Share-fallback salin link, atau
 // sebaliknya): writeText async yang selesai belakangan bisa menimpa
@@ -6584,21 +6631,23 @@ function addFriendByInput(input){
     // Sukses jangan hanya ring hijau: umumkan sebagai kata ke SR
     // (WCAG 4.1.3 status message), sama seperti hasil salin kode.
     announceStatus(t('friendAddedLabel')+' '+v);
-    input._codeTimer=setTimeout(()=>input.classList.remove('code-ok'),2000);
+    input._goneAt=Date.now()+2000;
+    input._codeTimer=setTimeout(()=>{input._goneAt=0;input.classList.remove('code-ok');},2000);
   }else{
     input.classList.add('code-bad');input.setAttribute('aria-invalid','true');
     input.focus();try{input.select();}catch(_){}
     // Error diumumkan sebagai kata + saran formatnya (WCAG 3.3.1/3.3.3),
     // bukan simbol ⚠ + placeholder yang tidak menjelaskan apa-apa.
     announceStatus(v===myFriendCode()?t('yourCode')+' '+v:t('invalidFriendCode'));
-    input._codeTimer=setTimeout(()=>input.classList.remove('code-bad'),1600);
+    input._goneAt=Date.now()+1600;
+    input._codeTimer=setTimeout(()=>{input._goneAt=0;input.classList.remove('code-bad');},1600);
   }
 }
 // Begitu pengguna mulai memperbaiki kode yang salah, status invalid
 // lama harus hilang (sama seperti textarea feedback) — kalau tidak,
 // screen reader tetap mengumumkan field invalid padahal isinya sudah
 // diganti, dan ring merah bertahan sampai timeout.
-['friendCodeInput','friendCodeInput2'].forEach((id)=>document.getElementById(id)?.addEventListener('input',(e)=>{clearTimeout(e.currentTarget._codeTimer);e.currentTarget.classList.remove('code-bad');e.currentTarget.removeAttribute('aria-invalid');}));
+['friendCodeInput','friendCodeInput2'].forEach((id)=>document.getElementById(id)?.addEventListener('input',(e)=>{clearTimeout(e.currentTarget._codeTimer);e.currentTarget._goneAt=0;e.currentTarget.classList.remove('code-bad');e.currentTarget.removeAttribute('aria-invalid');}));
 document.getElementById('btnAddFriend')?.addEventListener('click', () => addFriendByInput(document.getElementById('friendCodeInput')));
 document.getElementById('friendCodeInput')?.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) addFriendByInput(e.currentTarget); });
 renderFriends();
@@ -6666,8 +6715,15 @@ document.getElementById('inviteAccept')?.addEventListener('click', async () => {
   // tanpa ini mic dinyalakan di beranda untuk undangan yang sudah mati
   // dan friend_accept terkirim percuma. Accept/Decline pertama yang
   // menyembunyikan kotak mengonsumsi undangannya.
-  if (document.getElementById('inviteBox').hidden) return;
-  document.getElementById('inviteBox').hidden = true;
+  const _ib = document.getElementById('inviteBox');
+  if (_ib.hidden) return;
+  // Tenggat 45 detik sudah lewat tapi timernya tertunda di tab latar:
+  // undangan sudah mati di server, Accept jangan menyalakan mic percuma.
+  if (_ib._goneAt && Date.now() >= _ib._goneAt) {
+    clearTimeout(_ib._t); _ib._goneAt = 0; inviteSeq++; pendingInviteFrom = ''; _ib.hidden = true; return;
+  }
+  clearTimeout(_ib._t); _ib._goneAt = 0;
+  _ib.hidden = true;
   const seq = inviteSeq;
   try { await ensureMicAndSocket(); } catch (_) {
     if (socket && seq === inviteSeq) socket.emit('friend_decline');
@@ -6692,9 +6748,11 @@ document.getElementById('inviteDecline')?.addEventListener('click', () => {
   // tampil berarti undangan baru, jadi yang dijaga di sini adalah
   // Decline saat tidak ada undangan sama sekali (kotak tersembunyi):
   // inviteSeq++-nya akan membatalkan Accept yang sedang menunggu mic.
-  if (document.getElementById('inviteBox').hidden) return;
+  const _ib2 = document.getElementById('inviteBox');
+  if (_ib2.hidden) return;
+  clearTimeout(_ib2._t); _ib2._goneAt = 0;
   inviteSeq++;
-  document.getElementById('inviteBox').hidden = true;
+  _ib2.hidden = true;
   if (socket) socket.emit('friend_decline');
   // Mic sisa Accept yang batal jangan tertinggal menyala di beranda;
   // saat finding acak mic masih dibutuhkan antrean, jadi hanya idle.
@@ -6837,6 +6895,7 @@ const BCP47 = { en:'en-US', id:'id-ID', ms:'ms-MY', ja:'ja-JP', ko:'ko-KR', zh:'
   it:'it-IT', fa:'fa-IR', pl:'pl-PL', pt:'pt-BR', ru:'ru-RU', es:'es-ES', sw:'sw-KE',
   th:'th-TH', tr:'tr-TR', uk:'uk-UA', ur:'ur-PK', vi:'vi-VN' };
 let recognition = null, ccOn = store.get('yap-cc') !== 'off', recognitionDead = false;
+let recognitionRestartTimer = null, recognitionRestartAt = 0;
 function paintCC() {
   const b = document.getElementById('btnCC');
   b.classList.toggle('cc-off', !ccOn);
@@ -6880,7 +6939,15 @@ function startCaptions(quiet) {
   recognition.onend = () => {
     if (!recognitionDead && ccOn && !muted && (state === 'in-call' || state === 'connecting')) {
       const rec = recognition;
-      setTimeout(() => { if (recognition === rec && ccOn) { try { rec.start(); } catch {} } }, restartDelay);
+      // Tenggat restart disimpan: timeout tab latar diperlambat browser,
+      // jadi caption bisa mati semenit sesudah balik ke tab — handler
+      // visibilitychange menyalakannya seketika bila tenggat lewat.
+      recognitionRestartAt = Date.now() + restartDelay;
+      clearTimeout(recognitionRestartTimer);
+      recognitionRestartTimer = setTimeout(() => {
+        recognitionRestartTimer = null; recognitionRestartAt = 0;
+        if (recognition === rec && ccOn && !muted && (state === 'in-call' || state === 'connecting')) { try { rec.start(); } catch {} }
+      }, restartDelay);
       restartDelay = Math.min(restartDelay * 2, 5000);
     }
   };
@@ -6890,6 +6957,7 @@ function startCaptions(quiet) {
   try { recognition.start(); } catch {}
 }
 function stopCaptions(keepBox) {
+  clearTimeout(recognitionRestartTimer); recognitionRestartTimer = null; recognitionRestartAt = 0;
   if (recognition) { recognition.onend = null; try { recognition.abort(); } catch {} recognition = null; }
   if (!keepBox) { const box = $('captionBox'); if (box) { clearTimeout(box._t); box._goneAt = 0; box.hidden = true; } }
 }
@@ -6973,12 +7041,22 @@ document.addEventListener('visibilitychange',()=>{
   // tombol Add as friend (>=60 detik), dan tingkat cakupan Finding jangan
   // basi sampai tick berikutnya — segarkan seketika dari Date.now().
   // Finding telepon teman teksnya "Calling friend…", bukan cakupan acak.
+  // Restart pengenal suara caption (backoff 300ms–5 detik) ikut
+  // diperlambat di tab latar: balik ke tab selagi panggilan jalan,
+  // caption jangan mati sampai timer tertunda akhirnya jalan.
+  if(recognition&&recognitionRestartAt&&Date.now()>=recognitionRestartAt&&!recognitionDead&&ccOn&&!muted&&(state==='in-call'||state==='connecting')){
+    clearTimeout(recognitionRestartTimer);recognitionRestartTimer=null;recognitionRestartAt=0;
+    try{recognition.start();}catch{}
+  }
   if(state==='in-call'){updateTimer();
     // Indikator ping (interval 3 detik) ikut diperlambat di tab latar:
     // balik ke tab selagi panggilan jalan, angka ms/warna jangan basi
     // semenit — ukur ulang seketika, pola timer di atas.
     if(typeof updateConnectionQuality==='function')updateConnectionQuality();}
   else if(state==='finding'&&!findingFriendCall)updateFindingScope();
+  // Tips Finding (interval 1 detik, ganti tiap 4 detik) ikut diperlambat
+  // di tab latar: balik ke tab selagi Finding, tipsnya jangan basi.
+  if(state==='finding'&&typeof updateFindingTip==='function')updateFindingTip();
   // Timeout icebreaker 45 detik ikut diperlambat di tab latar: balik ke
   // tab sesudah tenggatnya lewat, pembuka jangan tetap nongol sampai
   // timer yang tertunda akhirnya jalan — sembunyikan seketika.
@@ -7007,6 +7085,52 @@ document.addEventListener('visibilitychange',()=>{
   if(toast&&!toast.hidden&&toast._goneAt&&Date.now()>=toast._goneAt){
     clearTimeout(leftToastTimer);clearTimeout(leftToastHideTimer);
     toast._goneAt=0;toast.classList.remove('show');toast.hidden=true;
+  }
+  // Sama untuk emoji reaksi melayang: timeout hapus 2,4 detiknya
+  // diperlambat di tab latar, dan tanpa animasi (reduced-motion)
+  // emojinya tetap terlihat penuh — hapus yang kedaluwarsa seketika.
+  document.querySelectorAll('.float-reaction').forEach((el)=>{
+    if(el._goneAt&&Date.now()>=el._goneAt)el.remove();
+  });
+  // Sama untuk tanda hasil salin (✓/⚠, 2 detik) dan ring hasil kode
+  // teman (hijau 2 detik/merah 1,6 detik) di Pengaturan/Friends:
+  // timeout-nya diperlambat di tab latar, jadi tanda lama jangan
+  // tetap tampil seolah baru terjadi saat balik ke tab.
+  document.querySelectorAll('.copied,.copy-failed').forEach((btn)=>{
+    if(btn._goneAt&&Date.now()>=btn._goneAt){
+      clearTimeout(btn._copyTimer);btn._goneAt=0;
+      btn.classList.remove('copied','copy-failed');
+    }
+  });
+  document.querySelectorAll('.code-ok,.code-bad').forEach((input)=>{
+    if(input._goneAt&&Date.now()>=input._goneAt){
+      clearTimeout(input._codeTimer);input._goneAt=0;
+      input.classList.remove('code-ok','code-bad');
+    }
+  });
+  // Sama untuk skeleton loading (fallback 2,6 detik): halaman dibuka di
+  // tab latar, balik sesudah tenggat lewat jangan disambut skeleton.
+  const skel=document.getElementById('skeleton');
+  if(skel&&!skel.classList.contains('done')&&skel._goneAt&&Date.now()>=skel._goneAt){
+    skel._goneAt=0;skel.classList.add('done');
+  }
+  // Sama untuk kotak undangan teman masuk (45 detik, sama dengan
+  // server): sinyal cancelled bisa terlewat di tab latar, jadi kotak
+  // undangan yang sudah mati jangan tetap tampil saat balik ke tab.
+  const inv=document.getElementById('inviteBox');
+  if(inv&&!inv.hidden&&inv._goneAt&&Date.now()>=inv._goneAt){
+    clearTimeout(inv._t);inv._goneAt=0;inviteSeq++;pendingInviteFrom='';inv.hidden=true;
+  }
+  // Batas connecting 25 detik + telepon teman 50 detik ikut diperlambat
+  // di tab latar: balik ke tab sesudah tenggatnya lewat, jangan tetap
+  // macet di layar Connecting/Calling friend sampai timer tertunda
+  // akhirnya jalan — jalankan batasnya seketika, sama seperti timernya.
+  if(state==='connecting'&&window._connectDeadline&&Date.now()>=window._connectDeadline){
+    clearTimeout(window._connectTimer);window._connectDeadline=0;
+    closePeerConnection();startFinding();socket?.emit('skip');
+  }else if(state==='finding'&&findingFriendCall&&friendCallDeadline&&Date.now()>=friendCallDeadline){
+    clearTimeout(friendCallTimer);friendCallTimer=null;friendCallDeadline=0;
+    socket?.emit('cancel_invite');goHome('friendOffline');
   }
 });
 
@@ -7126,13 +7250,18 @@ renderStats();
 // ikut seketika, jangan basi sampai reload. renderStats membaca ulang
 // storage (sudah dinormalkan), jadi nilai rusak pun aman.
 window.addEventListener('storage',(e)=>{if(e.key==='yap-stats')renderStats();});
-setInterval(()=>{
+// Tips Finding berganti tiap 4 detik dari Date.now(): diekstrak agar
+// handler visibilitychange bisa menyegarkannya seketika saat balik ke
+// tab (interval 1 detik diperlambat browser di tab latar, bisa semenit,
+// jadi tips lama jangan tetap tampil seolah baru).
+function updateFindingTip(){
   const el=$('findingTip');
   if(el&&document.body.dataset.screen==='finding'){
     const tips=[t('tip1'),t('tip2'),t('tip3'),t('tip4'),t('tip5')];
     el.textContent=tips[Math.floor(Date.now()/4000)%tips.length];
   }
-},1000);
+}
+setInterval(updateFindingTip,1000);
 
 
 // --- Volume + mic test --------------------------------------------------------
@@ -7281,6 +7410,11 @@ function checkPresence(){
   const pages=Math.ceil(codes.length/20);
   presenceChecked=codes.slice((presencePage%pages)*20,(presencePage%pages)*20+20);
   presencePage=(presencePage+1)%pages;
+  // Listener friends_online dipasang interval hookPresence 1,5 detik:
+  // socket baru + Friends dibuka / balik ke tab sebelum tick itu,
+  // permintaan terkirim tetapi jawabannya tidak ada yang mendengar,
+  // titik hijau basi sampai cek berikutnya. Pasang dulu, baru emit.
+  hookPresence();
   socket.emit('check_friends',{codes:presenceChecked});
 }
 setInterval(checkPresence,4000);
