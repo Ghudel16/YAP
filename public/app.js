@@ -4584,6 +4584,30 @@ let findingFriendCall = false;
 let friendCallTimer = null; // batas tunggu telepon teman keluar (lihat handler Call)
 let friendCallDeadline = 0; // tenggatnya, untuk cek seketika saat balik ke tab
 let pendingInviteFrom = '';
+// Kotak undangan mengambil fokus saat datang (inviteBox.focus()).
+// Bila undangan batal/timeout/decline/putus selagi fokus masih di
+// kotak/Accept/Decline, menyembunyikannya menjatuhkan fokus keyboard
+// ke body dan pengguna pembaca layar kehilangan tempatnya. Ingat
+// elemen sebelum undangan datang dan kembalikan fokus ke sana;
+// cadangan tombol START di beranda.
+let invitePrevFocus = null;
+function hideInviteBox(box) {
+  if (!box) return;
+  const hadFocus = box.contains(document.activeElement);
+  box.hidden = true;
+  if (!hadFocus) return;
+  const prev = invitePrevFocus; invitePrevFocus = null;
+  if (prev && prev !== document.body && prev.isConnected && !prev.closest('[hidden]')) prev.focus();
+  else if (document.body.dataset.screen === 'home') document.getElementById('btnStart')?.focus();
+}
+// Undangan yang hilang bukan karena pilihan pengguna (penelepon
+// batal/timeout 45 detik/kedaluwarsa saat balik ke tab) hanya terlihat
+// dari kotak yang hilang + fokus pindah: umumkan siapa yang batal agar
+// pengguna pembaca layar tahu kenapa fokusnya berpindah (pola tolak
+// undangan, kunci cancel/inviteCalling yang sudah ada di 25 bahasa).
+function announceInviteCancelled(from) {
+  if (from) announceStatus(t('cancel') + ': ' + t('inviteCalling').replace('{code}', from));
+}
 function renderInviteText() {
   if (!pendingInviteFrom) return;
   const inviteMsg = t('inviteCalling').replace('{code}', pendingInviteFrom);
@@ -4694,7 +4718,36 @@ function applyI18n() {
       c.setAttribute('aria-label', `${label.slice(label.indexOf(' ') + 1)}: ${t('pickTitle')}`);
     }
   });
-  try { renderFriends(); } catch (_) { /* friends UI not built yet */ }
+  // Sedang ganti nama teman: render ulang daftar menghancurkan input +
+  // nama yang belum disimpan (ganti bahasa di drawer yang sama, atau dari
+  // tab YAP lain lewat storage yap-prefs). Lewati seperti handler storage
+  // yap-friends — Simpan/Batal render ulang dari storage terbaru dengan
+  // bahasa baru, jadi daftar ikut berganti sesudahnya.
+  try {
+    if (!document.querySelector('.friend-rename')) renderFriends();
+    else {
+      // Render dilewati demi input rename, tetapi label baris teman +
+      // form rename-nya jangan tertinggal bahasa lama: perbarui di
+      // tempat dari dataset baris (nama/kode), input tidak disentuh.
+      document.querySelectorAll('.friend-row').forEach((row) => {
+        const name = row.dataset.name || row.dataset.code || '';
+        const dot = row.querySelector('.presence-dot');
+        if (dot) { const lbl = name + ': ' + t(dot.classList.contains('online') ? 'online' : 'offline'); dot.setAttribute('aria-label', lbl); dot.title = lbl; }
+        const call = row.querySelector('.btn-send');
+        if (call) { const txt = [...call.childNodes].find((n) => n.nodeType === 3); if (txt) txt.textContent = ' ' + t('callBtn'); call.setAttribute('aria-label', t('callBtn') + ' ' + name); }
+        const edit = row.querySelector('.friend-edit');
+        if (edit) { edit.title = t('renameFriend').replace('{code}', row.dataset.code || ''); edit.setAttribute('aria-label', edit.title); }
+        const del = row.querySelector('.friend-remove');
+        if (del) { del.textContent = t('remove'); del.setAttribute('aria-label', t('remove') + ' ' + name); }
+        const input = row.querySelector('.friend-rename input');
+        if (input) input.setAttribute('aria-label', t('renameFriend').replace('{code}', row.dataset.code || ''));
+        const save = row.querySelector('.friend-rename-save');
+        if (save) { save.setAttribute('aria-label', t('saveName') + ' ' + name); save.title = save.getAttribute('aria-label'); }
+        const cancel = row.querySelector('.friend-rename-cancel');
+        if (cancel) { cancel.setAttribute('aria-label', t('cancel') + ' ' + name); cancel.title = cancel.getAttribute('aria-label'); }
+      });
+    }
+  } catch (_) { /* friends UI not built yet */ }
   try { updateInterestsEntry(); } catch (_) { /* entry not built yet */ }
   try { renderStats(); } catch (_) { /* stats not built yet */ }
   updateOnlineLabel();
@@ -4708,6 +4761,15 @@ function applyI18n() {
   }
   if (homeErrorKey) $('homeError').textContent = t(homeErrorKey);
   if (findingFriendCall) { const l=$('findingScopeLine'); if (l) l.textContent = t('callingFriend'); }
+  else if (typeof state !== 'undefined' && state === 'finding') {
+    // Baris cakupan + tips Finding dirender interval 1 detik dengan bahasa
+    // saat itu; ganti bahasa (drawer Pengaturan selagi Finding, atau dari
+    // tab YAP lain lewat storage yap-prefs) harus langsung menerjemahkan
+    // keduanya, bukan tertinggal bahasa lama sampai tick berikutnya
+    // sementara seluruh halaman sudah berganti (pola label ping/status).
+    try { updateFindingScope(); } catch (_) { /* belum siap saat boot awal */ }
+    try { updateFindingTip(); } catch (_) { /* belum siap saat boot awal */ }
+  }
   // Kotak undangan teman dirender sekali saat undangan masuk; ganti bahasa
   // selagi undangan menunggu harus ikut menerjemahkan teks + nama
   // aksesibel Accept/Decline, bukan tertinggal bahasa lama.
@@ -4726,6 +4788,13 @@ function applyI18n() {
   const leftToastEl = document.getElementById('leftToast');
   if (leftToastEl && !leftToastEl.hidden) {
     document.getElementById('leftToastText').textContent = t('strangerLeftToast');
+  }
+  // Status feedback dirender sekali saat kirim (Mengirim/Terkirim/gagal);
+  // ganti bahasa (termasuk dari tab lain) selagi modal terbuka harus ikut
+  // menerjemahkannya dari kuncinya, bukan tertinggal bahasa lama.
+  const fbStatusEl = document.getElementById('feedbackStatus');
+  if (fbStatusEl && fbStatusEl.dataset.statusKey) {
+    fbStatusEl.textContent = t(fbStatusEl.dataset.statusKey);
   }
   // Label ping kualitas koneksi dirender interval 3 detik dengan bahasa
   // saat itu; ganti bahasa selagi panggilan berjalan harus langsung
@@ -4991,6 +5060,10 @@ function renderChatEmpty() {
 }
 function addChatBubble(text, mine, original) {
   const box = $('chatMessages');
+  // Pesan lawan jangan menarik scroll ke bawah bila pengguna sedang
+  // membaca pesan lama di atas; hanya ikuti bila sudah dekat dasar
+  // (atau pesan sendiri, yang memang baru dikirim dari dasar).
+  const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
   const empty = box.querySelector('.chat-empty');
   if (empty) empty.remove();
   const div = document.createElement('div');
@@ -5005,7 +5078,7 @@ function addChatBubble(text, mine, original) {
     div.appendChild(small);
   }
   box.appendChild(div);
-  box.scrollTop = box.scrollHeight;
+  if (mine || nearBottom) box.scrollTop = box.scrollHeight;
 }
 function clearChat() {
   $('chatMessages').innerHTML = '';
@@ -5016,6 +5089,11 @@ function sendChat() {
   const input = $('chatInput');
   const text = input.value.trim().slice(0, 500);
   if (!text || (state !== 'in-call' && state !== 'connecting')) return;
+  // Socket putus: jangan tampilkan bubble seolah terkirim dan jangan
+  // hapus ketikan pengguna — tidak ada yang menerima pesan itu
+  // (pola sama dengan reaksi). Teks tetap di input agar bisa dikirim
+  // ulang, dan keadaan koneksi diumumkan (kunci hiccup 25 bahasa).
+  if (!socket || !socket.connected) { announceStatus(t('hiccup')); return; }
   socket.emit('chat', { text });
   addChatBubble(text, true);
   input.value = '';
@@ -5101,8 +5179,9 @@ function connectSocket() {
     clearTimeout(inviteBox._t);
     inviteBox._t = setTimeout(() => {
       inviteBox._goneAt = 0;
-      if (!inviteBox.hidden) { inviteSeq++; pendingInviteFrom = ''; inviteBox.hidden = true; }
+      if (!inviteBox.hidden) { inviteSeq++; const goneFrom = pendingInviteFrom; pendingInviteFrom = ''; hideInviteBox(inviteBox); announceInviteCancelled(goneFrom); }
     }, 45000);
+    if (!inviteBox.contains(document.activeElement)) invitePrevFocus = document.activeElement;
     inviteBox.focus();
   });
   // Panggilan teman gagal: banner error beranda yang menetap (role=alert,
@@ -5120,7 +5199,7 @@ function connectSocket() {
   };
   // Penelepon membatalkan/timeout/putus: kotak undangan harus hilang,
   // bukan tetap "memanggil" selamanya lalu Accept-nya diam saja.
-  socket.on('friend_invite_cancelled', () => { inviteSeq++; const b = document.getElementById('inviteBox'); clearTimeout(b._t); b._goneAt = 0; b.hidden = true; });
+  socket.on('friend_invite_cancelled', () => { inviteSeq++; const goneFrom = pendingInviteFrom; pendingInviteFrom = ''; const b = document.getElementById('inviteBox'); const wasVisible = !b.hidden; clearTimeout(b._t); b._goneAt = 0; hideInviteBox(b); if (wasVisible) announceInviteCancelled(goneFrom); });
   socket.on('friend_offline', () => friendCallFailed('friendOffline'));
   socket.on('friend_busy', () => friendCallFailed('friendBusy'));
   socket.on('friend_declined', () => friendCallFailed('friendDeclined'));
@@ -5148,7 +5227,14 @@ function connectSocket() {
     // indikator mengetik di layar selesai atau panggilan orang berikutnya.
     if (state !== 'in-call' && state !== 'connecting') return;
     const note = document.getElementById('typingNote');
-    if (!note) return; note.hidden = false;
+    if (!note) return;
+    // Indikator mengetik hanya titik visual (isi aria-hidden, nama di
+    // aria-label): live region tidak mengumumkan aria-label, dan
+    // melepas hidden saja tidak terpercaya dibacakan. Umumkan lewat
+    // #statusLive hanya saat indikator baru muncul, bukan tiap sinyal
+    // ulang 1,8 detik selagi lawan terus mengetik.
+    if (note.hidden) announceStatus(t('partnerTyping'));
+    note.hidden = false;
     // Tenggat disimpan agar balik ke tab sesudah 2,6 detik lewat bisa
     // menyembunyikan seketika (timeout tab latar diperlambat browser).
     note._goneAt = Date.now() + 2600;
@@ -5315,7 +5401,12 @@ function connectSocket() {
     // inviteSeq++ juga membatalkan Accept yang sedang menunggu izin mic
     // (jalur seq-mismatch-nya mematikan mic + memberi tahu pengguna).
     inviteSeq++; pendingInviteFrom = '';
-    const ib = document.getElementById('inviteBox'); clearTimeout(ib._t); ib._goneAt = 0; ib.hidden = true;
+    const ib = document.getElementById('inviteBox'); const inviteWasVisible = !ib.hidden;
+    clearTimeout(ib._t); ib._goneAt = 0; hideInviteBox(ib);
+    // Undangan ikut hilang karena socket kita putus selagi idle: tanpa
+    // ini kotak hilang + fokus pindah tanpa penjelasan (goHome di bawah
+    // hanya jalan untuk state bukan idle).
+    if (inviteWasVisible && state === 'idle') announceStatus(t('disconnected'));
     if (state !== 'idle') goHome('disconnected');
   });
 }
@@ -5461,6 +5552,12 @@ function closePeerConnection() {
   analyser = null;
   $('voiceOrb').classList.remove('speaking');
   $('voiceOrb').setAttribute('aria-valuenow', '0'); $('voiceOrb').setAttribute('aria-valuetext', '0%');
+  // Bar waveform jangan tertinggal setinggi suara lawan terakhir:
+  // orb sudah 0% tetapi bar membeku tinggi, lalu panggilan berikutnya
+  // dibuka dengan waveform lawan lama sebelum tick meter pertama
+  // (atau selamanya bila analyser panggilan itu gagal dibuat).
+  // Kosongkan tinggi inline agar kembali ke tinggi dasar CSS.
+  document.querySelectorAll('.bars span').forEach((bar) => { bar.style.height = ''; });
 }
 
 function stopMic() {
@@ -5528,6 +5625,10 @@ async function startTalkingInner() {
   setError('');
   savePrefs();
   statsEvent('start');
+  // Socket yang tadinya terhubung lalu putus selagi izin mic ditunggu
+  // harus dibedakan dari socket baru yang memang belum terhubung (emit
+  // pertamanya sah terbuffer sampai connect, pola Call teman).
+  const wasConnected = !!(socket && socket.connected);
   try {
     await acquireMic();
   } catch (_) {
@@ -5542,6 +5643,14 @@ async function startTalkingInner() {
   // padahal panggilan teman masih berjalan (kebalikan guard telepon
   // teman run sebelumnya).
   if (state !== 'idle') return;
+  // Socket putus selagi izin mic ditunggu: handler disconnect sudah
+  // jalan saat state masih idle, jadi tidak ada yang memulangkan kita
+  // sesudah ini — join_queue terbuffer dan layar Finding mengklaim
+  // sedang mencari (cakupannya ikut melebar) padahal kita offline,
+  // mic menyala tanpa batas waktu bila reconnect tidak pernah datang.
+  // Jangan masuk antrean; matikan mic + beri tahu jujur (pola Call
+  // teman/Accept undangan).
+  if (wasConnected && (!socket || !socket.connected)) { goHome('disconnected'); return; }
   startFinding();
   joinQueue();
 }
@@ -5806,6 +5915,11 @@ $('btnMute').addEventListener('click', () => {
   muted = !muted;
   localStream.getAudioTracks().forEach((track) => { track.enabled = !muted; });
   updateMuteUI();
+  // Keadaan mute hanya mengganti label/ikon tombol (dan lewat shortcut M
+  // fokus bahkan tidak di tombol itu): umumkan keadaan barunya lewat
+  // live region agar pengguna pembaca layar tahu mic-nya benar-benar
+  // bisu/hidup lagi — ini soal privasi, bukan sekadar label.
+  announceStatus(`${muted ? t('mute') : t('unmute')}: ${t('callControls')}`);
   // Mute harus benar-benar berhenti mendengarkan: SpeechRecognition caption
   // memakai tangkapan mic sendiri, jadi tanpa ini ia tetap memproses suara
   // (ke layanan speech browser) selagi pengguna merasa mic-nya mati —
@@ -5882,6 +5996,11 @@ document.querySelectorAll('.report-reasons button').forEach((btn) => {
     // setelah partner_left melaporkan (atau menarik pulang dari layar
     // selesai) padahal orangnya sudah tidak ada.
     if (state !== 'in-call' && state !== 'connecting') return;
+    // Socket putus: emit terbuffer socket.io bisa terkirim sesudah
+    // reconnect saat pasangan sudah berganti, dan "Thanks for
+    // reporting" jadi bohong. Panggilan tetap diakhiri demi keamanan,
+    // tetapi pesannya jujur koneksi hilang (pola chat/reaksi).
+    if (!socket || !socket.connected) { goHome('disconnected'); announceStatus(t('disconnected')); return; }
     socket.emit('report', { reason: btn.dataset.reason });
     goHome('reported');
   });
@@ -5989,7 +6108,31 @@ document.querySelectorAll('.modal-backdrop').forEach((backdrop) => {
 // Pulih dari bfcache (pageshow persisted): socket yang tadi diputus harus
 // disambung lagi, kalau tidak halaman hidup tapi online count/teman mati.
 window.addEventListener('pagehide', () => { if (socket) socket.disconnect(); });
-window.addEventListener('pageshow', (e) => { if (e.persisted && socket && !socket.connected) socket.connect(); });
+window.addEventListener('pageshow', (e) => {
+  if (!e.persisted) return;
+  if (socket && !socket.connected) socket.connect();
+  // Timer dibekukan selama halaman di bfcache, bukan diperlambat:
+  // caption/toast/undangan teman yang tenggatnya lewat selagi halaman
+  // tersimpan tampil lagi sampai sisa timernya jalan (undangan yang
+  // sudah mati di server bisa diterima sia-sia). visibilitychange
+  // tidak terpicu pada pulih bfcache, jadi jalankan handler balik-ke-tab
+  // yang sama: ia menyegarkan timer/presence dan menghapus yang
+  // kedaluwarsa seketika dari tenggat Date.now() yang tersimpan.
+  document.dispatchEvent(new Event('visibilitychange'));
+  // Event storage dari tab YAP lain juga bisa terlewat selagi halaman
+  // dibekukan di bfcache: tema/bahasa/minat/CC/suara/volume/teman/kode/
+  // statistik yang diganti di tab sebelah jangan tampil basi sesudah
+  // tombol Back (halaman About sudah menutup kelas ini untuk tema/
+  // bahasa). Putar ulang handler storage yang sama dengan nilai
+  // tersimpan terbaru — penjaga visitTheme/visitLanguage/rename di
+  // handler itu tetap berlaku, jadi override kunjungan tidak tertimpa.
+  ['yap-theme','yap-prefs','yap-cc','yap-sound','yap-volume','yap-friends','yap-code','yap-stats']
+    .forEach((key) => {
+      let value = null;
+      try { value = localStorage.getItem(key); } catch (_) { return; }
+      window.dispatchEvent(new StorageEvent('storage', { key, newValue: value }));
+    });
+});
 
 loadConfig().then(connectSocket);
 
@@ -6027,11 +6170,16 @@ function announceStatus(msg) {
   const live = document.getElementById('statusLive');
   if (!live) return;
   const seq = ++announceSeq;
+  const queuedAt = Date.now();
   live.textContent = '';
   // Dua pengumuman dalam 50ms (mis. reaksi lalu lawan pergi): timer
   // pengumuman pertama tidak boleh menimpa yang kedua sesudahnya,
   // kalau tidak pembaca layar mendengar status lama yang sudah lewat.
-  setTimeout(() => { if (seq === announceSeq) live.textContent = msg; }, 50);
+  // Timer 50ms ini juga diperlambat browser di tab latar (bisa semenit):
+  // pengumuman yang baru jalan jauh sesudah kejadiannya (mis. reaksi
+  // lawan lama, selagi panggilan berikutnya sudah jalan) jangan lagi
+  // dibacakan seolah baru terjadi — lewati yang sudah basi.
+  setTimeout(() => { if (seq === announceSeq && Date.now() - queuedAt < 2000) live.textContent = msg; }, 50);
 }
 function showLeftToast() {
   const toast = document.getElementById('leftToast');
@@ -6081,6 +6229,11 @@ document.querySelectorAll('.rate-btn').forEach((b) => b.addEventListener('click'
   document.querySelectorAll('.rate-btn').forEach((x) => { x.classList.remove('picked'); x.setAttribute('aria-pressed', 'false'); });
   b.classList.add('picked'); b.setAttribute('aria-pressed', 'true');
   document.getElementById('rateThanks').hidden = false;
+  // Teks terima kasih role=status yang cuma dilepas hidden-nya tidak
+  // terpercaya dibacakan, dan mengganti pilihan (👍 ke 👎) tidak
+  // mengubah teksnya sama sekali jadi pasti diam: umumkan pilihan +
+  // terima kasih lewat live region permanen tiap ketukan.
+  announceStatus(`${b.id === 'rateUp' ? t('goodCall') : t('badCall')}: ${t('rateThanks')}`);
 }));
 
 
@@ -6150,8 +6303,15 @@ document.querySelectorAll('#reactions button[data-emoji]').forEach((b) =>
     // dan melayang di panggilan yang salah. Reaksi hanya sah selagi
     // panggilan berjalan (pola sama dengan sendPhrase/report).
     if (state !== 'in-call' && state !== 'connecting') return;
-    if (socket) socket.emit('reaction', { emoji: b.dataset.emoji });
+    // Socket putus: jangan melayangkan emoji seolah terkirim padahal
+    // tidak ada yang menerimanya — umpan balik visualnya bohong.
+    if (!socket || !socket.connected) return;
+    socket.emit('reaction', { emoji: b.dataset.emoji });
     floatReaction(b.dataset.emoji);
+    // Reaksi sendiri hanya melayang visual (reaksi lawan sudah
+    // diumumkan): umumkan agar pengguna pembaca layar tahu reaksinya
+    // benar-benar terkirim, bukan cuma tombol yang tertekan.
+    announceStatus(t('sendReaction') + ' ' + b.dataset.emoji);
   }));
 function floatReaction(emoji) {
   const el = document.createElement('div');
@@ -6303,11 +6463,15 @@ function playConnectSound() {
       g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.14 + 0.32);
       o.connect(g).connect(ctx.destination);
       o.start(ctx.currentTime + i * 0.14); o.stop(ctx.currentTime + i * 0.14 + 0.36);
+      // Nada terakhir selesai = tutup context seketika lewat onended:
+      // timer penutup saja diperlambat browser di tab latar (bisa
+      // semenit), jadi context sekali-pakai ini menumpuk memakan jatah
+      // AudioContext hidup (Chrome ~6) selagi panggilan jalan di latar,
+      // lalu suara koneksi + meter tes mic mati diam-diam.
+      if (i === 1) o.onended = () => { if (ctx.state !== 'closed') ctx.close().catch(() => {}); };
     });
-    // Close this one-shot context once the tones end: browsers cap live
-    // AudioContexts (Chrome ~6), and a fresh one per connect — never
-    // closed — exhausted that budget after a handful of calls, after
-    // which the connect sound and the mic-test meter silently died.
+    // Cadangan bila onended tidak terpicu (context suspended): tutup
+    // tetap dijadwalkan seperti sebelumnya.
     setTimeout(() => { if (ctx.state !== 'closed') ctx.close().catch(() => {}); }, 700);
   } catch (_) {}
 }
@@ -6385,6 +6549,23 @@ function renderFriends() {
   // Pertahankan kode yang sedang hijau, labelnya ikut bahasa saat ini;
   // cek berikutnya tetap mengoreksi bila statusnya memang berubah.
   const onlineCodes = new Set([...document.querySelectorAll('.presence-dot.online')].map((d) => d.dataset.code));
+  // Render ulang dari luar (ganti bahasa tab lain, sinkron teman antar-tab,
+  // tambah teman) menghancurkan tombol Call/edit/Remove yang sedang fokus:
+  // fokus jatuh ke body di belakang modal. Ingat tombolnya (daftar + kode +
+  // jenis) dan pulihkan ke tombol setara sesudah render; bila barisnya
+  // sudah hilang, ke field kode modal yang sama. Jalur Simpan/Batal/Remove
+  // lokal sudah memindahkan fokusnya sendiri sesudah render, jadi tidak
+  // tertimpa (fokusnya sudah bukan di tombol lama saat render berjalan...
+  // kecuali Remove: tombolnya masih fokus, pemulihan ke field kode di
+  // handler-nya berjalan sesudah ini dan tetap menang).
+  const ae = document.activeElement;
+  const aeRow = ae?.closest?.('.friend-row');
+  const aeBox = ae?.closest?.('#friendsList, #friendsList2');
+  const aeKind = ae?.classList?.contains('btn-send') ? '.btn-send'
+    : ae?.classList?.contains('friend-edit') ? '.friend-edit'
+    : ae?.classList?.contains('friend-remove') ? '.friend-remove' : '';
+  const focusBack = (aeRow && aeBox && aeKind && !aeBox.closest('.modal-backdrop')?.hidden)
+    ? { boxId: aeBox.id, code: aeRow.dataset.code, kind: aeKind } : null;
   const list = friendList();
   const count = document.getElementById('friendsCount');
   if (count) count.textContent = list.length ? '(' + list.length + ')' : '';
@@ -6396,7 +6577,7 @@ function renderFriends() {
       p.textContent = t('noFriends'); box.appendChild(p); return;
     }
     list.forEach((f) => {
-      const row = document.createElement('li'); row.className = 'friend-row'; // li asli: screen reader mengumumkan posisi+jumlah teman
+      const row = document.createElement('li'); row.className = 'friend-row'; row.dataset.code = f.code; row.dataset.name = f.name || f.code; // dataset: applyI18n memperbarui label baris di tempat selagi rename terbuka // li asli: screen reader mengumumkan posisi+jumlah teman
       const info = document.createElement('span'); info.className = 'friend-info';
       const dot = document.createElement('i'); dot.className = 'presence-dot'; dot.dataset.code = f.code;
       // Titik hijau/abu cuma visual: beri nama aksesibel agar status
@@ -6445,6 +6626,10 @@ function renderFriends() {
         if (friendCallStarting || state !== 'idle') return;
         friendCallStarting = true;
         closeAllOverlays();
+        // Socket yang tadinya terhubung lalu putus selagi izin mic
+        // ditunggu harus dibedakan dari socket baru yang memang belum
+        // terhubung (emit pertamanya sah terbuffer sampai connect).
+        const wasConnected = !!(socket && socket.connected);
         try { await ensureMicAndSocket(); } catch (_) {
           friendCallStarting = false;
           // Mic ditolak selagi pengguna sudah START/match acak: jangan
@@ -6458,6 +6643,15 @@ function renderFriends() {
         // state/layar ditimpa jadi Finding padahal lawan masih terhubung.
         if (state !== 'idle') { friendCallStarting = false; return; }
         friendCallStarting = false;
+        // Socket putus selagi izin mic ditunggu (pola Accept undangan):
+        // call_friend terbuffer baru terkirim sesudah reconnect — bisa
+        // menelepon teman puluhan detik terlambat, atau tidak pernah
+        // sampai dan layar Finding menetap 50 detik dengan mic menyala
+        // lalu menyalahkan teman (friendOffline) padahal koneksi kita
+        // yang putus. Jangan emit; matikan mic + beri tahu jujur.
+        if (wasConnected && (!socket || !socket.connected)) {
+          stopMic(); show('home'); setError('disconnected'); return;
+        }
         setError('');
         socket.emit('call_friend', { code: f.code, prefs: prefs() });
         state = 'finding'; findingSince = Date.now();
@@ -6481,7 +6675,7 @@ function renderFriends() {
           if (state === 'finding' && findingFriendCall) { socket?.emit('cancel_invite'); goHome('friendOffline'); }
         }, 50000);
       });
-      const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'link'; edit.textContent = '✏️';
+      const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'link friend-edit'; edit.textContent = '✏️';
       edit.title = t('renameFriend').replace('{code}', f.code); edit.setAttribute('aria-label', edit.title);
       edit.addEventListener('click', () => {
         if (!row.isConnected || row.closest('.modal-backdrop')?.hidden) return;
@@ -6505,11 +6699,27 @@ function renderFriends() {
         cancel.textContent = '✕'; cancel.setAttribute('aria-label', t('cancel') + ' ' + (f.name || f.code)); cancel.title = cancel.getAttribute('aria-label');
         const done = (commit) => {
           if (!row.isConnected || row.closest('.modal-backdrop')?.hidden) return;
+          let savedName = null;
           if (commit) {
             const l = friendList(); const x = l.find((y) => y.code === f.code);
-            if (x) { x.name = input.value.trim().slice(0, 24); storeFriends(l); }
+            if (x) { x.name = input.value.trim().slice(0, 24); storeFriends(l); savedName = x.name || f.code; }
           }
           renderFriends();
+          // Simpan nama hanya terlihat dari baris yang berubah + fokus
+          // kembali ke tombol edit (labelnya "Rename {code}", bukan nama
+          // baru): umumkan hasil simpan agar pengguna pembaca layar tahu
+          // nama barunya tercatat (pola hapus teman, kunci saveName yang
+          // sudah ada di 25 bahasa). Batal tidak diumumkan; teman yang
+          // sudah hilang di tab lain tidak diklaim tersimpan.
+          if (savedName) announceStatus(t('saveName') + ': ' + savedName);
+          // Render ulang menghancurkan input/tombol yang sedang fokus:
+          // tanpa ini fokus keyboard jatuh ke body di belakang modal dan
+          // pengguna pembaca layar kehilangan tempatnya di daftar.
+          // Kembalikan ke tombol edit teman yang sama di daftar yang sama;
+          // bila barisnya sudah hilang (dihapus tab lain), ke field kode.
+          const again = box.querySelector('.friend-row[data-code="' + f.code + '"] .friend-edit')
+            || document.getElementById(box.id === 'friendsList2' ? 'friendCodeInput2' : 'friendCodeInput');
+          again?.focus();
         };
         save.addEventListener('click', () => done(true));
         cancel.addEventListener('click', () => done(false));
@@ -6522,7 +6732,7 @@ function renderFriends() {
         info.replaceWith(form);
         input.focus(); input.select();
       });
-      const del = document.createElement('button'); del.type = 'button'; del.className = 'link'; del.textContent = t('remove');
+      const del = document.createElement('button'); del.type = 'button'; del.className = 'link friend-remove'; del.textContent = t('remove');
       del.setAttribute('aria-label', t('remove') + ' ' + (f.name || f.code));
       del.addEventListener('click', () => {
         if (!row.isConnected || row.closest('.modal-backdrop')?.hidden) return;
@@ -6537,10 +6747,26 @@ function renderFriends() {
         if (now - lastFriendRemovedAt < 700) return;
         lastFriendRemovedAt = now;
         storeFriends(friendList().filter((c) => c.code !== f.code)); renderFriends();
+        // Penghapusan hanya terlihat dari baris yang hilang + fokus pindah
+        // ke field kode: umumkan siapa yang dihapus agar pengguna pembaca
+        // layar tahu tindakannya berhasil (pola mute/rating, kunci remove
+        // yang sudah ada di 25 bahasa).
+        announceStatus(t('remove') + ': ' + (f.name || f.code));
+        // Tombol Remove yang ditekan ikut terhapus render ulang: fokus
+        // jangan jatuh ke body di belakang modal. Pindah ke field kode
+        // modal yang sama (bukan Remove teman berikutnya, agar Enter
+        // berikutnya tidak ikut menghapus teman lain).
+        document.getElementById(box.id === 'friendsList2' ? 'friendCodeInput2' : 'friendCodeInput')?.focus();
       });
       row.append(info, call, edit, del); box.appendChild(row);
     });
   });
+  if (focusBack) {
+    const box = document.getElementById(focusBack.boxId);
+    const again = box?.querySelector('.friend-row[data-code="' + focusBack.code + '"] ' + focusBack.kind)
+      || document.getElementById(focusBack.boxId === 'friendsList2' ? 'friendCodeInput2' : 'friendCodeInput');
+    again?.focus();
+  }
 }
 async function ensureMicAndSocket() {
   await acquireMic();
@@ -6646,8 +6872,12 @@ function addFriendByInput(input){
 // Begitu pengguna mulai memperbaiki kode yang salah, status invalid
 // lama harus hilang (sama seperti textarea feedback) — kalau tidak,
 // screen reader tetap mengumumkan field invalid padahal isinya sudah
-// diganti, dan ring merah bertahan sampai timeout.
-['friendCodeInput','friendCodeInput2'].forEach((id)=>document.getElementById(id)?.addEventListener('input',(e)=>{clearTimeout(e.currentTarget._codeTimer);e.currentTarget._goneAt=0;e.currentTarget.classList.remove('code-bad');e.currentTarget.removeAttribute('aria-invalid');}));
+// diganti, dan ring merah bertahan sampai timeout. Ring sukses
+// (code-ok) juga harus ikut hilang: handler ini membatalkan timer
+// penghapusnya, jadi tanpa remove di sini ring "berhasil" nempel
+// selamanya di kode baru yang belum tentu valid, sampai submit
+// berikutnya.
+['friendCodeInput','friendCodeInput2'].forEach((id)=>document.getElementById(id)?.addEventListener('input',(e)=>{clearTimeout(e.currentTarget._codeTimer);e.currentTarget._goneAt=0;e.currentTarget.classList.remove('code-bad','code-ok');e.currentTarget.removeAttribute('aria-invalid');}));
 document.getElementById('btnAddFriend')?.addEventListener('click', () => addFriendByInput(document.getElementById('friendCodeInput')));
 document.getElementById('friendCodeInput')?.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) addFriendByInput(e.currentTarget); });
 renderFriends();
@@ -6692,6 +6922,19 @@ function setAddFriendBtn(btn, symbol, labelKey) {
   btn.dataset.actionContext = labelKey + ':friendCodePlaceholder';
   btn.setAttribute('aria-label', t(labelKey) + ': ' + t('friendCodePlaceholder').replace(/[:：]\s*$/, ''));
 }
+// Tombol Add as friend menonaktifkan dirinya sesudah berhasil: bila
+// sedang fokus (keyboard/pembaca layar), disabled menjatuhkan fokus
+// ke body dan label barunya ("Friend added") tidak pernah terdengar.
+// Umumkan hasilnya lewat live region dan kembalikan fokus ke judul
+// layar yang sama (pola show()), bukan ke tombol aksi berikutnya
+// agar Enter berikutnya tidak ikut memulai panggilan baru.
+function finishAddFriendBtn(btn, focusEl) {
+  const hadFocus = document.activeElement === btn;
+  setAddFriendBtn(btn, '✓', 'friendAddedLabel');
+  btn.disabled = true;
+  announceStatus(t('friendAddedLabel'));
+  if (hadFocus) focusEl?.focus({ preventScroll: true });
+}
 document.getElementById('btnAddPartner')?.addEventListener('click', () => {
   const btn = document.getElementById('btnAddPartner');
   // Ketukan terantre yang mendarat sesudah Find Another/Home: layar
@@ -6704,7 +6947,7 @@ document.getElementById('btnAddPartner')?.addEventListener('click', () => {
   // tombolnya mati. Tanpa ini double-tap di layar selesai memanggil
   // saveFriend(fromCall) berulang dan penghitung "×" panggilan teman itu
   // naik tiap ketukan padahal panggilannya cuma satu.
-  if (partnerCode && !btn.disabled) { saveFriend(partnerCode, window._partnerMeta, true); addedPartnerCode = partnerCode; setAddFriendBtn(btn, '✓', 'friendAddedLabel'); btn.disabled = true; }
+  if (partnerCode && !btn.disabled) { saveFriend(partnerCode, window._partnerMeta, true); addedPartnerCode = partnerCode; finishAddFriendBtn(btn, document.getElementById('endedTitle')); }
 });
 
 
@@ -6720,10 +6963,18 @@ document.getElementById('inviteAccept')?.addEventListener('click', async () => {
   // Tenggat 45 detik sudah lewat tapi timernya tertunda di tab latar:
   // undangan sudah mati di server, Accept jangan menyalakan mic percuma.
   if (_ib._goneAt && Date.now() >= _ib._goneAt) {
-    clearTimeout(_ib._t); _ib._goneAt = 0; inviteSeq++; pendingInviteFrom = ''; _ib.hidden = true; return;
+    clearTimeout(_ib._t); _ib._goneAt = 0; inviteSeq++; const goneFrom = pendingInviteFrom; pendingInviteFrom = ''; hideInviteBox(_ib); announceInviteCancelled(goneFrom); return;
   }
   clearTimeout(_ib._t); _ib._goneAt = 0;
-  _ib.hidden = true;
+  // Accept yang sah pun menyembunyikan kotak selagi fokus masih di
+  // kotak/tombol Accept: jalur langsung hidden=true menjatuhkan fokus
+  // ke body, dan bila izin mic ditolak/dibatalkan show('home') tidak
+  // memindahkannya lagi karena layar memang sudah beranda. Lewat
+  // helper yang sama dengan Decline/timeout agar fokus kembali ke
+  // elemen sebelum undangan datang (cadangan START) selagi mic
+  // ditunggu; match yang berhasil tetap memindahkan fokus ke layar
+  // panggilan lewat show('call').
+  hideInviteBox(_ib);
   const seq = inviteSeq;
   try { await ensureMicAndSocket(); } catch (_) {
     if (socket && seq === inviteSeq) socket.emit('friend_decline');
@@ -6740,6 +6991,17 @@ document.getElementById('inviteAccept')?.addEventListener('click', async () => {
     }
     return;
   }
+  // Socket putus selagi izin mic ditunggu (disconnect belum sempat
+  // diproses handler-nya): undangan di server menunjuk socket lama,
+  // jadi friend_accept terbuffer yang terkirim sesudah reconnect
+  // mendarat di socket baru yang tidak dikenal server — tidak terjadi
+  // apa-apa dan mic tertinggal menyala di beranda tanpa batas waktu
+  // (jalur Call teman punya timer 50 detik, jalur Accept ini tidak).
+  // Jangan emit; matikan mic + beri tahu pengguna jujur.
+  if (!socket || !socket.connected) {
+    if (state === 'idle') { stopMic(); show('home'); setError('disconnected'); }
+    return;
+  }
   socket.emit('friend_accept', { prefs: prefs() });
 });
 document.getElementById('inviteDecline')?.addEventListener('click', () => {
@@ -6752,8 +7014,20 @@ document.getElementById('inviteDecline')?.addEventListener('click', () => {
   if (_ib2.hidden) return;
   clearTimeout(_ib2._t); _ib2._goneAt = 0;
   inviteSeq++;
-  _ib2.hidden = true;
-  if (socket) socket.emit('friend_decline');
+  const declinedFrom = pendingInviteFrom; pendingInviteFrom = '';
+  hideInviteBox(_ib2);
+  // Hasil Decline jangan hanya kotak yang hilang + fokus pindah:
+  // umumkan siapa yang ditolak agar pengguna pembaca layar tahu
+  // tindakannya tercatat (pola hapus/simpan teman). Socket putus =
+  // jangan emit: emit terbuffer socket.io bisa terkirim sesudah
+  // reconnect untuk undangan yang sudah mati, dan pengumuman
+  // "ditolak" jadi bohong — umumkan koneksi putus apa adanya.
+  if (socket && socket.connected) {
+    socket.emit('friend_decline');
+    announceStatus(t('decline') + ': ' + t('inviteCalling').replace('{code}', declinedFrom));
+  } else {
+    announceStatus(t('disconnected'));
+  }
   // Mic sisa Accept yang batal jangan tertinggal menyala di beranda;
   // saat finding acak mic masih dibutuhkan antrean, jadi hanya idle.
   if (state === 'idle') stopMic();
@@ -6794,7 +7068,13 @@ document.querySelectorAll('#settingsModal details.acc > summary').forEach(sm=>sm
   if(document.getElementById('settingsModal').hidden)e.preventDefault();
 }));
 if (location.hash === '#settings-how') { openOverlay(document.getElementById('settingsModal'));
-  const h=document.querySelector('#settingsModal details.acc:has(#howTitle)'); if(h){h.open=true;setTimeout(()=>h.scrollIntoView(),50);} }
+  const h=document.querySelector('#settingsModal details.acc:has(#howTitle)');
+  // Scroll 50ms ini diperlambat browser di tab latar (bisa semenit):
+  // kalau drawer sudah ditutup / seksi How ditutup saat timer akhirnya
+  // jalan, scrollIntoView tetap melompatkan halaman/drawer ke seksi
+  // yang tidak lagi dipilih. Hanya scroll bila masih segar, drawer
+  // masih terbuka, dan seksinya masih terbuka (pola fokus feedback).
+  if(h){h.open=true;const queuedAt=Date.now();setTimeout(()=>{if(Date.now()-queuedAt<2000&&h.open&&!document.getElementById('settingsModal')?.hidden)h.scrollIntoView();},50);} }
 if (location.hash === '#interests') openOverlay(document.getElementById('interestsModal'));
 
 
@@ -6840,8 +7120,7 @@ document.getElementById('btnAddPartnerCall')?.addEventListener('click', () => {
   if (partnerCode && !btn.disabled) {
     saveFriend(partnerCode, window._partnerMeta, true);
     addedPartnerCode = partnerCode; // layar selesai tahu sudah ditambah
-    const b = document.getElementById('btnAddPartnerCall');
-    setAddFriendBtn(b, '✓', 'friendAddedLabel'); b.disabled = true;
+    finishAddFriendBtn(btn, document.querySelector('.partner-header'));
   }
 });
 
@@ -6972,7 +7251,15 @@ document.getElementById('btnCC').addEventListener('click', () => {
   ccOn = !ccOn;
   store.set('yap-cc', ccOn ? 'on' : 'off');
   paintCC();
-  if (ccOn) startCaptions(); else stopCaptions();
+  if (ccOn) startCaptions();
+  else {
+    stopCaptions();
+    // Menyalakan CC mengumumkan hint lewat live region caption, tetapi
+    // mematikannya hanya menyembunyikan kotak + mengubah aria-pressed:
+    // pengguna pembaca layar tidak tahu pengenal suara benar-benar
+    // berhenti (soal privasi, sama seperti mute). Umumkan keadaan mati.
+    announceStatus(`${t('liveCaptions')}: ${t('soundOffLabel')}`);
+  }
 });
 paintCC();
 // CC diganti di tab YAP lain (storage event hanya terpicu di tab lain):
@@ -6984,9 +7271,16 @@ paintCC();
 // tombolnya yang ikut, mic tidak boleh didengarkan tanpa lawan).
 window.addEventListener('storage', (e) => {
   if (e.key !== 'yap-cc') return;
+  const wasOn = ccOn;
   ccOn = e.newValue !== 'off';
   paintCC();
-  if (!ccOn) stopCaptions();
+  if (!ccOn) {
+    stopCaptions();
+    // CC dimatikan dari tab lain selagi tab ini teleponan: pengenal
+    // berhenti tanpa ketukan di sini, jadi umumkan seperti jalur lokal
+    // agar pengguna pembaca layar tahu caption benar-benar mati.
+    if (wasOn && (state === 'in-call' || state === 'connecting')) announceStatus(`${t('liveCaptions')}: ${t('soundOffLabel')}`);
+  }
   else if (state === 'in-call' || state === 'connecting') startCaptions(true);
 });
 
@@ -7119,7 +7413,7 @@ document.addEventListener('visibilitychange',()=>{
   // undangan yang sudah mati jangan tetap tampil saat balik ke tab.
   const inv=document.getElementById('inviteBox');
   if(inv&&!inv.hidden&&inv._goneAt&&Date.now()>=inv._goneAt){
-    clearTimeout(inv._t);inv._goneAt=0;inviteSeq++;pendingInviteFrom='';inv.hidden=true;
+    clearTimeout(inv._t);inv._goneAt=0;inviteSeq++;const goneFrom=pendingInviteFrom;pendingInviteFrom='';hideInviteBox(inv);announceInviteCancelled(goneFrom);
   }
   // Batas connecting 25 detik + telepon teman 50 detik ikut diperlambat
   // di tab latar: balik ke tab sesudah tenggatnya lewat, jangan tetap
@@ -7159,6 +7453,10 @@ async function sendPhrase(text){
   // Terjemahan bisa telat: bila skip/lawan pergi selagi ditunggu, frasa
   // ini jangan terkirim ke orang berikutnya atau nongol di chat-nya.
   if(epoch!==callEpoch||(state!=='in-call'&&state!=='connecting'))return;
+  // Socket putus selagi frasa diterjemahkan: jangan tampilkan bubble
+  // seolah terkirim padahal tidak ada yang menerimanya (pola chat/
+  // reaksi di atas); umumkan keadaan koneksinya.
+  if(!socket||!socket.connected){announceStatus(t('hiccup'));return;}
   socket.emit('chat',{text:forPartner});
   addChatBubble(forMe,true);
   }finally{phraseInFlight=false;}
@@ -7328,7 +7626,12 @@ document.getElementById('btnMicTest').addEventListener('click',async(e)=>{
   const btn=e.currentTarget;
   // Klik kedua saat izin mic masih ditunggu = batal, bukan getUserMedia kedua
   // yang stream pertamanya bocor tanpa pernah dihentikan.
-  if(micTestStream||micTestWanted){stopMicTest();return;}
+  // Berhenti/berhasil hanya mengganti label+aria-pressed tombol yang
+  // sedang fokus: perubahan teks tombol fokus tidak diumumkan pembaca
+  // layar, jadi pengguna tidak tahu tesnya jalan/berhenti (jalur mic
+  // diblokir sudah mengumumkan). Umumkan dari handler klik saja —
+  // stopMicTest() saat drawer ditutup tidak ikut mengumumkan.
+  if(micTestStream||micTestWanted){stopMicTest();announceStatus(`${t('testMic')}: ${t('micTestText')}`);return;}
   micTestWanted=true;
   try{
     const stream=await navigator.mediaDevices.getUserMedia({audio:true});
@@ -7336,7 +7639,7 @@ document.getElementById('btnMicTest').addEventListener('click',async(e)=>{
     // telat datang langsung dimatikan, mic tidak menyala di belakang layar.
     if(!micTestWanted){stream.getTracks().forEach(tr=>tr.stop());return;}
     micTestStream=stream;
-    setMicTestBtn(btn,'stopTest','true');
+    setMicTestBtn(btn,'stopTest','true');announceStatus(`${t('stopTest')}: ${t('micTestText')}`);
     const ctx=new (window.AudioContext||window.webkitAudioContext)();micTestCtx=ctx;
     const an=ctx.createAnalyser();an.fftSize=256;
     ctx.createMediaStreamSource(micTestStream).connect(an);
@@ -7365,6 +7668,16 @@ document.getElementById('btnGame').addEventListener('click',()=>{
   sendPhrase('🃏 '+WYR[Math.floor(Math.random()*WYR.length)]);
 });
 let deferredInstall=null;
+// Tombol install menghapus dirinya saat diklik (prompt sekali pakai)
+// dan saat appinstalled: bila sedang fokus (keyboard/pembaca layar),
+// remove() menjatuhkan fokus ke body dan pengguna kehilangan
+// tempatnya di beranda. Kembalikan fokus ke judul beranda (pola
+// show()), bukan START agar Enter berikutnya tidak memulai panggilan.
+function removeInstallBtn(b){
+  const hadFocus=document.activeElement===b;
+  b.remove();
+  if(hadFocus)document.getElementById('homeTitle')?.focus({preventScroll:true});
+}
 addEventListener('beforeinstallprompt',(e)=>{
   e.preventDefault();deferredInstall=e;
   // Sudah jalan sebagai app terpasang: jangan tawarkan install lagi.
@@ -7385,15 +7698,15 @@ addEventListener('beforeinstallprompt',(e)=>{
     // panggilan. Tahan prompt-nya sampai kembali ke beranda; event
     // sekali pakai ini jangan dikonsumsi ketukan yang salah layar.
     if(document.body.dataset.screen!=='home')return;
-    if(!deferredInstall){b.remove();return;}
-    const ev=deferredInstall;deferredInstall=null;b.remove();
+    if(!deferredInstall){removeInstallBtn(b);return;}
+    const ev=deferredInstall;deferredInstall=null;removeInstallBtn(b);
     ev.prompt();await ev.userChoice; // event sekali pakai, apa pun hasilnya
   });
   document.querySelector('.consent').after(b);
 });
 addEventListener('appinstalled',()=>{
   deferredInstall=null;
-  document.querySelector('.install-btn')?.remove();
+  const b=document.querySelector('.install-btn');if(b)removeInstallBtn(b);
 });
 
 
@@ -7498,7 +7811,11 @@ document.getElementById('chatInput').addEventListener('input',(e)=>{
     const parts=h.innerHTML.split('<br>');
     const last=parts[parts.length-1].trim();
     const words=last.split(/\s+/);
-    if(words.length>1){words[words.length-1]='<span class="accent">'+words[words.length-1]+'</span>';parts[parts.length-1]=words.join(' ');h.innerHTML=parts.join('<br>');}
+    // Baris terakhir satu kata (JA/KO/RU/ZH/TH/TL/PL/SW/UK) tetap kata
+    // terakhirnya: syarat >1 kata membuat bahasa itu kehilangan aksen
+    // oranye sama sekali, padahal aturan judulnya kata terakhir oranye
+    // di semua bahasa.
+    if(words.length>=1&&words[0]){words[words.length-1]='<span class="accent">'+words[words.length-1]+'</span>';parts[parts.length-1]=words.join(' ');h.innerHTML=parts.join('<br>');}
   };
   paint(); new MutationObserver(paint).observe(h,{childList:true});
 })();
@@ -7509,6 +7826,9 @@ document.getElementById('chatInput').addEventListener('input',(e)=>{
   const paint=()=>{ if(h.querySelector('.accent'))return;
     const words=h.textContent.trim().split(/\s+/);
     if(words.length>1)h.innerHTML=words[0]+'<br /><span class="accent">'+words.slice(1).join(' ')+'</span>';
+    // Judul Finding satu kata (JA/ZH/TH/TL) tetap beraksen oranye utuh,
+    // bukan polos tanpa aksen seperti bahasa dua kata (pola hero di atas).
+    else if(words.length===1&&words[0])h.innerHTML='<span class="accent">'+words[0]+'</span>';
   };
   paint(); new MutationObserver(paint).observe(h,{childList:true});
 })();
@@ -7592,8 +7912,17 @@ function openFeedbackModal(){
   // berjalan tidak lagi mengendalikan tombol ini (lihat akhir handler kirim).
   const sendBtn=document.getElementById('btnSendFeedback'); if(sendBtn)sendBtn.disabled=false;
   openOverlay(document.getElementById('feedbackModal'));
-  document.getElementById('feedbackStatus').textContent='';
-  setTimeout(()=>document.getElementById('feedbackText')?.focus(),50);
+  const fbSt=document.getElementById('feedbackStatus'); fbSt.textContent=''; delete fbSt.dataset.statusKey;
+  // Kelas hasil sesi lama (is-ok/is-bad/is-busy) juga harus lepas:
+  // teksnya saja yang dikosongkan menyisakan kotak berwarna kosong
+  // berpadding di form sesi baru, seolah ada status tanpa kata.
+  fbSt.className='prefs-note';
+  // Fokus terjadwal 50ms bisa tertunda semenit di tab latar: kalau modal
+  // sudah ditutup / sesi form berganti saat timer akhirnya jalan, fokus
+  // jangan dicuri ke textarea tersembunyi (keyboard HP nongol / fokus
+  // hilang di tengah layar lain). Pola penjaga basi announceStatus.
+  const seq=feedbackSeq, queuedAt=Date.now();
+  setTimeout(()=>{ if(seq===feedbackSeq && Date.now()-queuedAt<2000 && !document.getElementById('feedbackModal')?.hidden) document.getElementById('feedbackText')?.focus(); },50);
 }
 document.getElementById('btnFeedback')?.addEventListener('click',()=>{
   // Tombol Feedback ini hanya ada di footer beranda (footer disembunyikan
@@ -7630,11 +7959,18 @@ document.getElementById('btnSendFeedback')?.addEventListener('click',async()=>{
   const box=document.getElementById('feedbackText');
   const text=box.value.trim();
   const status=document.getElementById('feedbackStatus');
-  const setStatus=(msg,kind)=>{status.textContent=msg;status.className='prefs-note'+(kind?' is-'+kind:'');};
-  if(!text){setStatus(t('feedbackWriteFirst'),'bad');box.setAttribute('aria-invalid','true');
+  const setStatus=(key,kind)=>{status.dataset.statusKey=key;status.textContent=t(key);status.className='prefs-note'+(kind?' is-'+kind:'');};
+  if(!text){setStatus('feedbackWriteFirst','bad');box.setAttribute('aria-invalid','true');
     box.classList.remove('fb-bad');void box.offsetWidth;box.classList.add('fb-bad');box.focus();return;}
   box.removeAttribute('aria-invalid');box.classList.remove('fb-bad');
-  btn.disabled=true; setStatus(t('feedbackSending'),'busy');
+  // Tombol Kirim menonaktifkan dirinya selagi mengirim: bila sedang
+  // fokus (keyboard/pembaca layar), disabled menjatuhkan fokus ke body
+  // di belakang modal dan mengaktifkannya lagi tidak mengembalikannya
+  // (pola Add as friend). Ingat fokusnya untuk dipulihkan di akhir,
+  // hanya bila fokus memang masih hilang — pengguna yang pindah ke
+  // textarea/tombol tutup selagi kiriman berjalan jangan dicuri.
+  const hadFocus=document.activeElement===btn;
+  btn.disabled=true; setStatus('feedbackSending','busy');
   const seq=feedbackSeq;
   try{
     // fetch polos tidak punya timeout: server yang macet di tengah jalan
@@ -7650,16 +7986,21 @@ document.getElementById('btnSendFeedback')?.addEventListener('click',async()=>{
     // diketik: hasil lama jangan menghapus draf itu atau menimpa statusnya.
     // Draf yang diedit selagi kiriman berjalan juga jangan ikut terhapus.
     if(seq===feedbackSeq){
-      if(j.ok){setStatus(t('feedbackSent'),'ok');if(box.value.trim()===text)box.value='';}
-      else setStatus(j.reason==='rate'?t('rateLimited'):t('feedbackFailed'),'bad');
+      if(j.ok){setStatus('feedbackSent','ok');if(box.value.trim()===text)box.value='';}
+      else setStatus(j.reason==='rate'?'rateLimited':'feedbackFailed','bad');
     }
-  }catch{if(seq===feedbackSeq)setStatus(t('feedbackFailed'),'bad');}
+  }catch{if(seq===feedbackSeq)setStatus('feedbackFailed','bad');}
   // Hanya kiriman sesi ini yang boleh mengaktifkan lagi tombolnya:
   // kiriman lama yang selesai belakangan jangan membuka tombol selagi
   // kiriman sesi baru masih berjalan (dobel kirim).
-  if(seq===feedbackSeq)btn.disabled=false;
+  if(seq===feedbackSeq){btn.disabled=false;
+    if(hadFocus&&document.activeElement===document.body&&!document.getElementById('feedbackModal')?.hidden)btn.focus({preventScroll:true});}
 });
-document.getElementById('feedbackText')?.addEventListener('input',(e)=>{e.target.classList.remove('fb-bad');e.target.removeAttribute('aria-invalid');});
+// Mulai mengetik = draf baru: status hasil sebelumnya ("terkirim"/
+// "gagal"/"tulis dulu") jangan tetap nempel seolah menggambarkan draf
+// ini. Status "mengirim…" yang masih berjalan dipertahankan — kiriman
+// itu memang masih jalan selagi draf berikutnya diketik.
+document.getElementById('feedbackText')?.addEventListener('input',(e)=>{e.target.classList.remove('fb-bad');e.target.removeAttribute('aria-invalid');const st=document.getElementById('feedbackStatus');if(st&&!st.classList.contains('is-busy')){st.textContent='';delete st.dataset.statusKey;st.className='prefs-note';}});
 if (location.hash === '#feedback') openFeedbackModal();
 if (location.hash === '#feedback') openOverlay(document.getElementById('feedbackModal'));
 
@@ -7686,7 +8027,13 @@ document.querySelectorAll('[data-menu]').forEach((btn) => {
     if (k === 'start') document.getElementById('btnStart')?.focus();
     else if (k === 'friends') openFriendsModal();
     else if (k === 'interests') openOverlay(document.getElementById('interestsModal'));
-    else if (k === 'faq') document.getElementById('faq')?.scrollIntoView({ behavior: 'smooth' });
+    // Scroll FAQ dari menu jangan memaksa smooth: behavior eksplisit di
+    // JS menimpa scroll-behavior:auto dari media reduced-motion/update
+    // lambat di CSS, jadi pengguna yang meminta gerak dikurangi tetap
+    // digulirkan animasi — dua jalur scroll lain (logo pulang, banner
+    // error teman) sudah mengecek reduced-motion, jalur ini belum.
+    else if (k === 'faq') document.getElementById('faq')?.scrollIntoView({
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     else if (k === 'feedback') openFeedbackModal();
     else if (k === 'share') shareYAP(document.getElementById('btnShare'));
     else if (k === 'privacy') openOverlay(document.getElementById('privacyModal'));

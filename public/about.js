@@ -51,6 +51,13 @@ window.addEventListener('storage',function(e){if(e.key!=='yap-prefs'||langVisitO
    tersimpan di tengah kunjungan yang sama. syncLangUrl mempertahankan
    parameter ini saat toggle EN/ID. */
 try{var qt2=new URLSearchParams(location.search).get('theme');if(qt2==='dark'||qt2==='light')document.querySelectorAll('a[href^="/"]').forEach(function(a){var h=new URL(a.getAttribute('href'),location.origin);if(['/','/about','/anonymous-voice-chat'].indexOf(h.pathname)<0)return;h.searchParams.set('theme',qt2);a.setAttribute('href',h.pathname+h.search+h.hash);});}catch(e){}
+/* Pulih dari bfcache (tombol Back): halaman dibekukan selama tersimpan,
+   jadi event storage tema/bahasa dari tab YAP lain bisa terlewat dan
+   halaman About/SEO/404 tampil lagi dengan tema/bahasa lama padahal
+   pilihan tersimpan sudah berubah. Baca ulang storage saat pageshow
+   persisted; override kunjungan ?theme=/?lang= dan toggle EN/ID di
+   halaman ini tetap menang (pola handler storage di atas). */
+window.addEventListener('pageshow',function(e){if(!e.persisted)return;try{if(qt!=='dark'&&qt!=='light'){var nt=localStorage.getItem('yap-theme')==='dark'?'dark':'light';if(nt!==document.documentElement.dataset.theme){document.documentElement.dataset.theme=nt;document.documentElement.style.colorScheme=nt;var sc=document.querySelector('meta[name="color-scheme"]');if(sc)sc.content=nt;document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=nt==='dark'?'#0a0a0b':'#faf6f0'});var b2=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');if(b2)b2.content=nt==='dark'?'black-translucent':'default';}}if(!langVisitOverride){var nl='en';try{nl=JSON.parse(localStorage.getItem('yap-prefs')||'{}').language==='id'?'id':'en'}catch(_){}if(nl!==lang)setLang(nl);}}catch(_){}});
 /* Service worker juga didaftarkan dari halaman About/SEO/404, bukan hanya
    beranda (app.js): pengunjung yang masuk dari Google ke /about atau
    /anonymous-voice-chat tidak pernah memicu registrasi, jadi cache offline

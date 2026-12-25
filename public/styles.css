@@ -3600,3 +3600,206 @@ html:not(.js) .skip-link [data-lang][hidden]{display:inline!important}
 html:not(.js) main [data-lang="id"]{margin-top:48px;padding-top:8px;
   border-top:1px solid var(--hairline-strong)}
 html:not(.js) .lang-toggle{display:none!important}
+
+/* 2026-12-25 run 22:22 — undangan teman di atas modal: .invite z-index
+   70 sedangkan .modal-backdrop 90, jadi teman menelepon selagi
+   Pengaturan/Friends/feedback terbuka membuat kotak undangan tampil
+   di belakang backdrop (tak terlihat, tak bisa diketuk) sementara
+   inviteBox.focus() tetap mencuri fokus ke elemen tak terlihat itu
+   sampai undangan kedaluwarsa 45 detik. Diatur jadi z-index 95:
+   di atas modal, tetap di bawah skip-link (100). Warna/layout/tema
+   dark/light tidak berubah. */
+.invite{z-index:95}
+
+/* 2026-12-25 run 22:29 — titik status di forced-colors: blok lama
+   hanya menutup .online .dot + .friend-dot (nama lama yang sudah
+   tidak dipakai), dan blok 12:19 malah membuat dot online jadi
+   Canvas. Titik presence teman (.presence-dot hijau/abu), ping
+   (.quality-dot hijau/kuning/merah), dan titik mengetik
+   (.typing span aksen) tidak ditutup sama sekali: di Windows
+   Contrast Themes latarnya dipaksa Canvas, jadi online vs offline
+   dan kualitas koneksi tidak bisa dibedakan mata, titik mengetik
+   hilang. Diatur forced-color-adjust:none + border CanvasText
+   agar warna status yang memang bermakna itu tetap tampil dan
+   tetap berbatas di palet sistem mana pun. Hanya aktif di
+   forced-colors; dark/light biasa tidak berubah. */
+@media(forced-colors:active){
+  .online .dot,.presence-dot,.quality-dot,.typing span{
+    forced-color-adjust:none;border:1px solid CanvasText}
+}
+
+/* 2026-12-25 run 22:39 — sisa indikator status di forced-colors:
+   titik ping layar panggilan kini ::before di dalam pill
+   .quality-dot (hijau/kuning/merah), bukan elemen .quality-dot
+   itu sendiri, jadi aturan run lalu tidak menjangkaunya — latarnya
+   dipaksa Canvas dan kualitas koneksi tidak bisa dibedakan.
+   Bar progres Finding (.finding-bar span) juga belum ditutup:
+   isian oranye dipaksa Canvas sama dengan treknya, proses
+   pencarian terlihat kosong/mati. Diatur forced-color-adjust:none
+   + border CanvasText untuk titik ping, dan isian bar memakai
+   Highlight dengan trek berborder CanvasText. Hanya aktif di
+   forced-colors; dark/light biasa tidak berubah. */
+@media(forced-colors:active){
+  #screen-call .quality-dot::before{
+    forced-color-adjust:none;border:1px solid CanvasText}
+  .finding-bar{border:1px solid CanvasText;background:Canvas}
+  .finding-bar span{background:Highlight;forced-color-adjust:none}
+}
+
+/* 2026-12-25 run 22:49 — sisa penanda warna-saja di forced-colors:
+   bar waveform panggilan (.bars span), isian meter mic
+   (.mic-meter i), rating terpilih (.rate-btn.picked), dan CC menyala
+   (#btnCC tanpa .cc-off) semuanya hanya dibedakan gradasi/tint
+   aksen. Di Windows Contrast Themes latar itu dipaksa Canvas/
+   ButtonFace: waveform + meter mic hilang, rating pilihan dan
+   status CC tidak bisa dibedakan mata (aria-pressed hanya untuk
+   pembaca layar). Diatur warna sistem Highlight/HighlightText +
+   border CanvasText, pola yang sama dengan chip terpilih dan bar
+   Finding. Hanya aktif di forced-colors; dark/light biasa tidak
+   berubah. */
+@media(forced-colors:active){
+  .bars span,.bars i{background:Highlight;forced-color-adjust:none}
+  .mic-meter{border:1px solid CanvasText;background:Canvas}
+  .mic-meter i{background:Highlight;forced-color-adjust:none}
+  .rate-btn.picked,#btnCC:not(.cc-off){
+    background:Highlight!important;color:HighlightText!important;
+    border:2px solid Highlight!important}
+}
+
+/* 2026-12-25 run 22:59 — umpan balik status di forced-colors:
+   kode teman salah/berhasil (.code-bad/.code-ok), textarea
+   feedback kosong (.fb-bad), dan status feedback
+   (.is-ok/.is-bad/.is-busy) semuanya hanya dibedakan warna
+   border/latar + box-shadow; garis miring ikon mute juga
+   latar merah polos. Di Windows Contrast Themes warna itu
+   dipaksa Canvas/ButtonText dan shadow dibuang, jadi salah
+   vs berhasil vs sibuk tidak bisa dibedakan mata (teks status
+   tetap ada, tapi penanda visualnya hilang; goyangan pun mati
+   bila reduced-motion). Diatur pola garis sistem: salah =
+   outline ganda, berhasil = outline putus-putus, sibuk =
+   outline titik-titik, garis mute = CanvasText. Hanya aktif
+   di forced-colors; dark/light biasa tidak berubah. */
+@media(forced-colors:active){
+  .friend-add input.code-bad,#feedbackText.fb-bad{
+    outline:3px double CanvasText;outline-offset:2px}
+  .friend-add input.code-ok{
+    outline:2px dashed CanvasText;outline-offset:2px}
+  #feedbackStatus.is-bad{outline:2px solid CanvasText;outline-offset:2px}
+  #feedbackStatus.is-ok{outline:2px dashed CanvasText;outline-offset:2px}
+  #feedbackStatus.is-busy{outline:2px dotted CanvasText;outline-offset:2px}
+  #muteIcon.muted::after{background:CanvasText;forced-color-adjust:none}
+  .toast-dot{background:Highlight;forced-color-adjust:none;
+    border:1px solid CanvasText}
+}
+
+/* 2026-12-25 run 23:09 — sisa penanda Pengaturan di forced-colors:
+   item utama drawer (.menu-item-active, START TALKING) hanya
+   dibedakan tint amber + box-shadow inset, dan slider volume
+   custom (appearance:none) track-nya hanya tint + shadow inset.
+   Di Windows Contrast Themes latar dipaksa Canvas/ButtonFace dan
+   shadow dibuang: START tidak lagi terlihat sebagai aksi utama
+   (tinggal beda tebal huruf), trek slider hilang sehingga posisi
+   thumb melayang tanpa jalur, isian progres Firefox ikut hilang.
+   Diatur warna sistem: item aktif Highlight/HighlightText, trek
+   berborder CanvasText, progres + thumb Highlight berborder
+   CanvasText. Hanya aktif di forced-colors; dark/light biasa
+   tidak berubah. */
+@media(forced-colors:active){
+  #settingsModal .menu-item-active{
+    background:Highlight!important;color:HighlightText!important;
+    border:2px solid Highlight!important}
+  #settingsModal .volume-slider::-webkit-slider-runnable-track{
+    background:Canvas;border:1px solid CanvasText;box-shadow:none}
+  #settingsModal .volume-slider::-webkit-slider-thumb{
+    background:Highlight;border:2px solid CanvasText;box-shadow:none;
+    forced-color-adjust:none}
+  #settingsModal .volume-slider::-moz-range-track{
+    background:Canvas;border:1px solid CanvasText;box-shadow:none}
+  #settingsModal .volume-slider::-moz-range-progress{
+    background:Highlight;forced-color-adjust:none}
+  #settingsModal .volume-slider::-moz-range-thumb{
+    background:Highlight;border:2px solid CanvasText;box-shadow:none;
+    forced-color-adjust:none}
+}
+
+/* 2026-12-25 run 23:19 — placeholder kode teman di Pengaturan +
+   placeholder ganti nama teman belum bertema: input yang sama di
+   modal Friends, chat, dan feedback sudah punya warna placeholder
+   dua tema, tetapi #settingsModal .friend-add input dan
+   .friend-rename input (placeholder-nya kode teman) masih abu
+   bawaan browser — di tema gelap nyaris menyatu dengan latar
+   drawer, contoh format "YAP-8K2P" jadi sulit dibaca. Diatur
+   warna yang sama persis dengan placeholder modal Friends di
+   kedua tema. Layout/brand/fitur tidak berubah. */
+#settingsModal .friend-add input::placeholder,
+.friend-rename input::placeholder{color:var(--ink-subtle);opacity:1}
+html[data-theme="light"] #settingsModal .friend-add input::placeholder,
+html[data-theme="light"] .friend-rename input::placeholder{color:#6b5d4c;opacity:1}
+
+/* 2026-12-25 run 23:29 — hover input kode teman Pengaturan +
+   ganti nama teman belum ada: input chat, kode teman modal
+   Friends, dan select Pengaturan semuanya menguatkan border
+   amber saat hover (dengan reset hover:none agar tidak lengket
+   di layar sentuh), tetapi #settingsModal .friend-add input
+   (garis bawah saja) dan .friend-rename input diam saja —
+   di desktop tidak ada tanda kolom itu bisa diketik sebelum
+   diklik. Diatur hover yang sama persis dengan input chat di
+   kedua tema, status code-bad/code-ok tidak ditimpa, dan
+   hover:none mengembalikan warna dasar masing-masing.
+   Layout/brand/fitur tidak berubah. */
+#settingsModal .friend-add input:not(.code-bad):not(.code-ok),
+.friend-rename input{transition:border-color .18s}
+#settingsModal .friend-add input:not(.code-bad):not(.code-ok):hover{
+  border-bottom-color:rgba(255,170,0,.72)!important}
+.friend-rename input:hover{border-color:rgba(255,170,0,.85)}
+html[data-theme="light"] #settingsModal .friend-add input:not(.code-bad):not(.code-ok):hover,
+html[data-theme="light"] .friend-rename input:hover{border-color:#b97a1e}
+html[data-theme="light"] #settingsModal .friend-add input:not(.code-bad):not(.code-ok):hover{
+  border-bottom-color:#b97a1e!important}
+@media(hover:none){
+  #settingsModal .friend-add input:not(.code-bad):not(.code-ok):hover{
+    border-bottom-color:#3f3f46!important}
+  .friend-rename input:hover{border-color:rgba(255,170,0,.55)}
+  html[data-theme="light"] #settingsModal .friend-add input:not(.code-bad):not(.code-ok):hover{
+    border-bottom-color:#d4d4d8!important}
+  html[data-theme="light"] .friend-rename input:hover{border-color:#c98a2e}}
+@media(prefers-reduced-motion:reduce){
+  #settingsModal .friend-add input,.friend-rename input{transition:none}}
+
+/* 2026-12-25 run 23:39 — hover textarea feedback belum ada:
+   semua kolom ketik lain (chat, kode teman Friends + Pengaturan,
+   ganti nama teman, select Pengaturan) menguatkan border amber
+   saat hover, tetapi #feedbackText diam saja — di desktop tidak
+   ada tanda kolom feedback bisa diketik sebelum diklik. Diatur
+   hover yang sama persis dengan input chat di kedua tema;
+   status fb-bad (kosong) dan fokus tidak ditimpa hover, dan
+   hover:none mengembalikan warna dasar agar tidak lengket di
+   layar sentuh. Layout/brand/fitur tidak berubah. */
+#feedbackText:not(.fb-bad):not(:focus):hover{
+  border-color:rgba(255,170,0,.72)!important}
+html[data-theme="light"] #feedbackText:not(.fb-bad):not(:focus):hover{
+  border-color:#b97a1e!important}
+@media(hover:none){
+  #feedbackText:not(.fb-bad):not(:focus):hover{
+    border-color:rgba(255,170,0,.42)!important}
+  html[data-theme="light"] #feedbackText:not(.fb-bad):not(:focus):hover{
+    border-color:#c98a2e!important}}
+
+/* 2026-12-25 run 23:49 — status kode teman modal Friends hanya
+   mewarnai border bawah: aturan .friend-add input.code-bad/code-ok
+   dibuat untuk input garis-bawah Pengaturan, tetapi input yang sama
+   di modal Friends berbentuk kotak berborder penuh. Kode salah di
+   sana jadi tiga sisi amber (hover/fokus) + satu sisi bawah merah,
+   kode berhasil campur amber hover — status salah/berhasil encer
+   dan terlihat tidak rapi, beda dengan Pengaturan yang tegas.
+   Diatur border penuh mengikuti warna status yang sudah ada di
+   kedua tema, hover/fokus tidak menimpanya selama status tampil
+   (1,6–2 detik). Layout/brand/fitur tidak berubah. */
+#friendsModal .friend-add input.code-bad{
+  border-color:#ff5a4e!important}
+#friendsModal .friend-add input.code-ok{
+  border-color:#ffa200!important}
+html[data-theme="light"] #friendsModal .friend-add input.code-bad{
+  border-color:#c62828!important}
+html[data-theme="light"] #friendsModal .friend-add input.code-ok{
+  border-color:#b97a1e!important}

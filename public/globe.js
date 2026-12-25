@@ -609,9 +609,24 @@
         if (motionMq.addEventListener) motionMq.addEventListener('change', applyMotionPref);
         else if (motionMq.addListener) motionMq.addListener(applyMotionPref);
       }
+      // Satu antrean rAF saja: jalur tab-latar di bawah menjadwalkan
+      // bangun lewat setTimeout, yang diperlambat browser (bisa
+      // semenit) — balik ke tab, globe membeku sampai timer itu jalan.
+      // Listener visibilitychange mengantre frame seketika saat tab
+      // terlihat lagi; penjaga loopQueued membuat timer lama yang
+      // akhirnya jalan tidak menggandakan loop animasi.
+      let loopQueued = false;
+      function queueAnimate() {
+        if (loopQueued) return;
+        loopQueued = true;
+        requestAnimationFrame((now) => { loopQueued = false; animate(now); });
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) { lastTime = performance.now(); queueAnimate(); }
+      });
       function animate(now) {
         // Don't burn battery rendering a background nobody can see.
-        if (document.hidden) { lastTime = now; setTimeout(() => requestAnimationFrame(animate), 500); return; }
+        if (document.hidden) { lastTime = now; setTimeout(queueAnimate, 500); return; }
         const frameMs = now - lastTime;
         const dt = Math.min(frameMs / 1000, 0.05);
         lastTime = now;
@@ -824,7 +839,7 @@
         // 7. Dual-Segment 360° Precision Radial Corona + Aggressive Side Flares (ZERO glow/blur!)
         drawRadialCorona(cx, cy, R, t);
 
-        requestAnimationFrame(animate);
+        queueAnimate();
       }
 
       // Pointer & Touch Parallax
@@ -894,5 +909,5 @@
         state.dragging = false;
         updatePointer(e.clientX, e.clientY);
       }));
-      requestAnimationFrame(animate);
+      queueAnimate();
     })();
