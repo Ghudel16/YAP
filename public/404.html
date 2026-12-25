@@ -2,49 +2,77 @@
 <html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Page Not Found — YAP</title>
-<meta name="description" content="That page does not exist on YAP. Head back to talk to a stranger by voice, free and anonymous, with no sign-up." />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+<meta name="format-detection" content="telephone=no" />
+<title>Page Not Found — YAP | Free Anonymous Voice Chat</title>
+<meta name="description" content="That page does not exist on YAP. Talk to a stranger by voice — free, anonymous, 18+, no sign-up, camera, recording, or download. 25 languages." />
 <meta name="robots" content="noindex,follow" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="YAP" />
+<meta property="og:title" content="Page Not Found — YAP | Free Anonymous Voice Chat" />
+<meta property="og:description" content="That page does not exist on YAP. Talk to a stranger by voice — free, anonymous, 18+, no sign-up, camera, recording, or download. 25 languages." />
+<meta property="og:url" content="https://globalyap.live/" />
+<meta property="og:image" content="https://globalyap.live/og-image.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:secure_url" content="https://globalyap.live/og-image.jpg" />
+<meta property="og:image:alt" content="YAP — Talk to a Stranger | Free Anonymous Random Voice Chat. Two strangers. One voice. No identity. Just talk." />
+<meta property="og:locale" content="en_US" />
+<meta property="og:locale:alternate" content="id_ID" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Page Not Found — YAP | Free Anonymous Voice Chat" />
+<meta name="twitter:description" content="That page does not exist on YAP. Talk to a stranger by voice — free, anonymous, 18+, no sign-up, camera, recording, or download. 25 languages." />
+<meta name="twitter:image" content="https://globalyap.live/og-image.jpg" />
+<meta name="twitter:image:alt" content="YAP — Talk to a Stranger | Free Anonymous Random Voice Chat. Two strangers. One voice. No identity. Just talk." />
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#faf6f0" />
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0a0b" />
   <meta name="color-scheme" content="light dark" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <script>document.documentElement.classList.add('js');(function(){try{var q=new URLSearchParams(location.search);var t=q.get('theme');if(t!=='dark'&&t!=='light')t=localStorage.getItem('yap-theme');t=t==='dark'?'dark':'light';var d=document.documentElement;d.dataset.theme=t;d.style.colorScheme=t;var s=document.querySelector('meta[name="color-scheme"]');if(s)s.content=t;var c=t==='dark'?'#0a0a0b':'#faf6f0';document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=c});var b=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');if(b)b.content=t==='dark'?'black-translucent':'default';var l=q.get('lang');if(l!=='id'&&l!=='en'){try{l=JSON.parse(localStorage.getItem('yap-prefs')||'{}').language==='id'?'id':'en'}catch(e){l='en'}}d.lang=l;d.dataset.uiLang=l;}catch(e){}})();</script>
 <link rel="manifest" href="/manifest.json" />
+  <link rel="preload" as="image" href="/logo.svg?v=2" fetchpriority="high" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="/styles.css?v=45" />
-<link rel="icon" href="/favicon.ico" sizes="48x48" />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500..700&family=Inter:wght@400..800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/styles.css?v=160" />
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 96x96" />
   <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
   <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="/logo.svg?v=2" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-title" content="YAP" />
+  <meta name="application-name" content="YAP" />
+  <meta name="msapplication-TileColor" content="#faf6f0" />
+  <meta name="msapplication-TileImage" content="/icon-192.png" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
 </head>
 <body data-screen="home">
-<main class="about-wrap">
-  <div class="about-top">
-    <a class="about-logo" href="/"><img src="/logo.svg?v=2" alt="YAP logo" width="36" height="36" />YAP</a>
-    <button class="lang-toggle" id="langToggle" type="button">EN / ID</button>
-  </div>
+<!-- Label aksesibel menyebut konten tujuannya, konsisten skip-link beranda; diperbarui EN/ID di about.js. --><a class="skip-link" href="#main" aria-label="Skip to content: Anonymous voice chat with strangers"><span data-lang="en">Skip to content</span><span data-lang="id" hidden>Lewati ke konten</span></a>
+<!-- Landmark header/main menyebut konteks situsnya, konsisten beranda; diperbarui EN/ID di about.js. --><header class="about-top" aria-label="Two strangers. One voice. No identity.: Anonymous voice chat with strangers">
+  <a class="about-logo" href="/" aria-label="YAP — home: Anonymous voice chat with strangers"><img src="/logo.svg?v=2" alt="" width="42" height="42" fetchpriority="high" decoding="async" />YAP</a>
+  <button class="lang-toggle" id="langToggle" type="button" aria-label="EN / ID — switch to Bahasa Indonesia">EN / ID</button>
+</header>
+<main class="about-wrap" id="main" tabindex="-1" aria-label="THIS PAGE LEFT THE CALL.: Anonymous voice chat with strangers">
 
   <div data-lang="en">
     <p class="eyebrow">404 · Two strangers. One voice. No identity.</p>
     <h1>THIS PAGE LEFT <span class="accent">THE CALL.</span></h1>
     <p>The link you opened does not exist, or it moved. The conversation is still here: free anonymous voice chat with a random stranger, no account, no profile, no recording.</p>
     <p>New here? Read <a href="/anonymous-voice-chat">how anonymous voice chat with strangers works</a>, or see <a href="/about">how YAP privacy and safety work</a>.</p>
-    <a class="about-cta" href="/">START TALKING — IT'S FREE</a>
+    <!-- Nama aksesibel menyebut konteksnya: CTA saja tidak menjelaskan ini chat suara anonim di daftar tautan SR, nama diawali teks visualnya. --><a class="about-cta" href="/" aria-label="START TALKING — IT'S FREE: Anonymous voice chat with strangers">START TALKING — IT'S FREE</a>
   </div>
 
   <div data-lang="id" hidden>
     <p class="eyebrow">404 · Dua orang asing. Satu suara. Tanpa identitas.</p>
-    <h1 class="about-h1-id">HALAMAN INI SUDAH <span class="accent">PERGI.</span></h1>
+    <p class="about-title" role="heading" aria-level="1">HALAMAN INI SUDAH <span class="accent">PERGI.</span></p>
     <p>Tautan yang kamu buka tidak ada, atau sudah pindah. Ngobrolnya masih di sini: panggilan suara anonim gratis dengan orang asing acak, tanpa akun, profil, atau rekaman.</p>
     <p>Baru di sini? Baca <a href="/anonymous-voice-chat">cara kerja voice chat anonim dengan orang asing</a>, atau lihat <a href="/about">cara privasi dan keamanan YAP bekerja</a>.</p>
-    <a class="about-cta" href="/">MULAI NGOBROL — GRATIS</a>
+    <a class="about-cta" href="/" aria-label="MULAI NGOBROL — GRATIS: Chat suara anonim dengan orang asing">MULAI NGOBROL — GRATIS</a>
   </div>
 </main>
-<script src="/about.js" defer></script>
+<script defer src="/about.js?v=43"></script>
 </body>
 </html>

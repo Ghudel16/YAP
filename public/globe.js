@@ -2,6 +2,17 @@
     (function () {
       'use strict';
 
+      // Hemat data (run 19:59): pengguna yang menyalakan Data Saver
+      // (Save-Data / prefers-reduced-data) meminta situs lebih ringan.
+      // Bola dunia ini murni dekorasi latar, jadi jangan buat canvas
+      // dan jangan jalankan animasinya sama sekali — isi, tombol, dan
+      // panggilan tetap sama persis, hanya beban CPU/baterai hilang.
+      try {
+        if ((navigator.connection && navigator.connection.saveData) ||
+            window.matchMedia('(prefers-reduced-data: reduce)').matches ||
+            window.matchMedia('(update: slow)').matches) return;
+      } catch (e) { /* browser lama: lanjut seperti biasa */ }
+
       const canvas=document.createElement('canvas');canvas.id='bg3d';canvas.setAttribute('aria-hidden','true');document.body.prepend(canvas);
       const ctx = canvas.getContext('2d', { alpha: false });
       const isLight=()=>document.documentElement.dataset.theme==='light';
@@ -586,8 +597,18 @@
       // Main animation loop
       let lastTime = performance.now();
 
-      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (reducedMotion) state.paused = true;
+      // prefers-reduced-motion dibaca hidup, bukan sekali saat muat:
+      // pengguna yang menyalakannya di OS selagi halaman terbuka harus
+      // langsung berhenti dapat animasi, tanpa reload. Parallax pointer
+      // + sway idle di bawah juga gerak non-esensial, jadi ikut mati
+      // saat paused (drag yang disengaja pengguna tetap jalan).
+      const motionMq = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+      const applyMotionPref = () => { state.paused = !!(motionMq && motionMq.matches); };
+      applyMotionPref();
+      if (motionMq) {
+        if (motionMq.addEventListener) motionMq.addEventListener('change', applyMotionPref);
+        else if (motionMq.addListener) motionMq.addListener(applyMotionPref);
+      }
       function animate(now) {
         // Don't burn battery rendering a background nobody can see.
         if (document.hidden) { lastTime = now; setTimeout(() => requestAnimationFrame(animate), 500); return; }
@@ -645,13 +666,18 @@
 
         // Gentle idle breathing sway when pointer is idle
         const idleSec = (now - state.lastPointerTime) / 1000;
-        let goalX = state.targetParallaxX;
-        let goalY = state.targetParallaxY;
-        if (idleSec > 2.2) {
+        let goalX = state.paused ? 0 : state.targetParallaxX;
+        let goalY = state.paused ? 0 : state.targetParallaxY;
+        if (!state.paused && idleSec > 2.2) {
           goalX += Math.sin(state.time * 0.45) * 0.035;
           goalY += Math.cos(state.time * 0.38) * 0.028;
         }
-        if (!state.dragging) {
+        if (state.paused) {
+          // Berhenti seketika, bukan meluncur pelan ke nol: luncuran itu
+          // sendiri gerak yang baru saja diminta pengguna untuk dihentikan.
+          state.parallaxX = 0;
+          state.parallaxY = 0;
+        } else if (!state.dragging) {
           // Frame-rate independent smoothing (was a fixed 0.06/frame,
           // twice as fast on 120Hz screens).
           const ease = 1 - Math.exp(-dt * 5);

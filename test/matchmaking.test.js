@@ -47,7 +47,18 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
   const res = await fetch(url + '/');
   assert.strictEqual(res.status, 200);
-  assert.ok((await res.text()).includes('prefLanguage'), 'homepage should have language picker');
+  const homeHtml = await res.text();
+  assert.ok(homeHtml.includes('prefLanguage'), 'homepage should have language picker');
+
+  // The service worker precache must name the exact versioned assets the
+  // homepage loads; a stale entry precaches a build nobody requests and
+  // leaves the current one out of the offline shell.
+  const swText = await (await fetch(url + '/sw.js')).text();
+  for (const asset of ['styles.css', 'app.js', 'globe.js']) {
+    const ref = homeHtml.match(new RegExp('/' + asset.replace('.', '\\.') + '\\?v=\\d+'));
+    assert.ok(ref, `homepage should reference a versioned ${asset}`);
+    assert.ok(swText.includes(`'${ref[0]}'`), `sw.js precache should include ${ref[0]}`);
+  }
 
   // /config.json serves Cloudflare TURN credentials generated server-side,
   // and caches them instead of minting a new set per request.

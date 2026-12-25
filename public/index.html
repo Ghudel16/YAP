@@ -1,291 +1,308 @@
 <!doctype html>
 <html lang="en" data-theme="light">
 <head>
-<meta name="google-site-verification" content="DC0xWp43HDZz5nmv4s_8c_05v_uzT-YN87bZqAPwC24">
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>YAP — Talk to a Stranger | Anonymous Random Voice Chat</title>
-  <meta name="description" content="Talk to a random stranger by voice, free and anonymous. No account, no profile, no recording — open YAP, press start, and just talk. 25 languages with live translated captions." />
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="format-detection" content="telephone=no" />
+<meta name="google-site-verification" content="DC0xWp43HDZz5nmv4s_8c_05v_uzT-YN87bZqAPwC24" />
+  <title>YAP — Talk to a Stranger | Free Anonymous Random Voice Chat</title>
+  <meta name="description" content="Talk to a random stranger by voice — free, anonymous, 18+. No account, profile, camera, recording, or download. 25 languages, live translated captions." />
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#faf6f0" />
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0a0b" />
   <meta name="color-scheme" content="light dark" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <script>document.documentElement.classList.add('js');(function(){try{var q=new URLSearchParams(location.search);var t=q.get('theme');if(t!=='dark'&&t!=='light')t=localStorage.getItem('yap-theme');t=t==='dark'?'dark':'light';var d=document.documentElement;d.dataset.theme=t;d.style.colorScheme=t;var s=document.querySelector('meta[name="color-scheme"]');if(s)s.content=t;var c=t==='dark'?'#0a0a0b':'#faf6f0';document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=c});var b=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');if(b)b.content=t==='dark'?'black-translucent':'default';var L='en id ar bn zh nl tl fr de hi it ja ko ms fa pl pt ru es sw th tr uk ur vi'.split(' ');var l=q.get('lang');if(L.indexOf(l)<0){try{l=JSON.parse(localStorage.getItem('yap-prefs')||'{}').language}catch(e){l=null}if(L.indexOf(l)<0)l='en'}d.lang=l;d.dataset.uiLang=l;d.dir=(l==='ar'||l==='fa'||l==='ur')?'rtl':'ltr';}catch(e){}})();</script>
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="YAP" />
-  <meta property="og:title" content="YAP — Talk to a Stranger" />
-  <meta property="og:description" content="Talk to a random stranger by voice, free and anonymous. No account, no profile, no recording — open YAP, press start, and just talk. 25 languages with live translated captions." />
+  <meta property="og:title" content="YAP — Talk to a Stranger | Free Anonymous Random Voice Chat" />
+  <meta property="og:description" content="Talk to a random stranger by voice — free, anonymous, 18+. No account, profile, camera, recording, or download. 25 languages, live translated captions." />
   <meta property="og:url" content="https://globalyap.live/" />
   <meta property="og:image" content="https://globalyap.live/og-image.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:secure_url" content="https://globalyap.live/og-image.jpg" />
+  <meta property="og:image:alt" content="YAP — Talk to a Stranger | Free Anonymous Random Voice Chat. Two strangers. One voice. No identity. Just talk." />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="YAP — Talk to a Stranger" />
-  <meta name="twitter:description" content="Talk to a random stranger by voice, free and anonymous. No account, no profile, no recording — open YAP, press start, and just talk. 25 languages with live translated captions." />
+  <meta name="twitter:title" content="YAP — Talk to a Stranger | Free Anonymous Random Voice Chat" />
+  <meta name="twitter:description" content="Talk to a random stranger by voice — free, anonymous, 18+. No account, profile, camera, recording, or download. 25 languages, live translated captions." />
   <meta name="twitter:image" content="https://globalyap.live/og-image.jpg" />
-  <meta name="twitter:image:alt" content="YAP — two strangers, one voice, no identity" />
+  <meta name="twitter:image:alt" content="YAP — Talk to a Stranger | Free Anonymous Random Voice Chat. Two strangers. One voice. No identity. Just talk." />
+  <link rel="preload" as="image" href="/logo.svg?v=2" fetchpriority="high" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=DM+Mono:wght@500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=45" />
-  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500..700&family=Inter:wght@400..800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css?v=160" />
+  <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 96x96" />
   <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
   <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="/logo.svg?v=2" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <meta name="apple-mobile-web-app-title" content="YAP" />
+  <meta name="application-name" content="YAP" />
+  <meta name="msapplication-TileColor" content="#faf6f0" />
+  <meta name="msapplication-TileImage" content="/icon-192.png" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="canonical" href="https://globalyap.live/" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"YAP","alternateName":"YAP — Talk to a Stranger","url":"https://globalyap.live/","applicationCategory":"CommunicationApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript and microphone permission for calls","inLanguage":["en","id","ar","bn","zh","nl","tl","fr","de","hi","it","ja","ko","ms","fa","pl","pt","ru","es","sw","th","tr","uk","ur","vi"],"description":"Anonymous random 1-to-1 voice chat with strangers. No account, no profile, no recording. 25 languages with live translated captions.","featureList":["Anonymous 1-to-1 voice calls","No account or profile","Live translated captions","In-call chat that is not stored","Skip, end and report controls","Optional friends without login"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","@id":"https://globalyap.live/#website","name":"YAP","alternateName":["YAP — Talk to a Stranger","globalyap.live"],"url":"https://globalyap.live/","description":"Anonymous random 1-to-1 voice chat with strangers. No account, no profile, no recording.","inLanguage":["en","id","ar","bn","zh","nl","tl","fr","de","hi","it","ja","ko","ms","fa","pl","pt","ru","es","sw","th","tr","uk","ur","vi"],"publisher":{"@type":"Organization","@id":"https://globalyap.live/#organization","name":"YAP","url":"https://globalyap.live/","logo":{"@type":"ImageObject","url":"https://globalyap.live/icon-192.png"}}}</script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is YAP free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Basic calls are free and will never require holding any token."}},{"@type":"Question","name":"Do I need an account?","acceptedAnswer":{"@type":"Answer","text":"No. No sign-up, no email, no phone number, no profile. Open the site and start talking."}},{"@type":"Question","name":"Are calls recorded?","acceptedAnswer":{"@type":"Answer","text":"No. Calls are not recorded, chat is not stored, and there is no call history. Session data lives only in server memory while you are connected."}},{"@type":"Question","name":"What does the other person see?","acceptedAnswer":{"@type":"Answer","text":"Only the country flag, language, and interests you picked in Settings — never your name or exact location. If you talk for over a minute, your optional friend code is shared so you can add each other. Like any website, hosting and network providers can process IP addresses and connection metadata; our Privacy Policy explains this honestly."}},{"@type":"Question","name":"Who will I be matched with?","acceptedAnswer":{"@type":"Answer","text":"A random stranger who is online right now. We first look for your language and region, then widen the search so you are not waiting forever."}},{"@type":"Question","name":"What if someone is rude or inappropriate?","acceptedAnswer":{"@type":"Answer","text":"Tap Skip or End Call to leave instantly, or Report them — repeat offenders get limited. YAP is for adults (18+) only, and you should never share personal information."}}]}</script>
-  <meta name="robots" content="index,follow,max-image-preview:large" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","@id":"https://globalyap.live/#app","isPartOf":{"@type":"WebSite","@id":"https://globalyap.live/#website","name":"YAP","url":"https://globalyap.live/"},"name":"YAP","alternateName":"YAP — Talk to a Stranger","url":"https://globalyap.live/","applicationCategory":"CommunicationApplication","operatingSystem":"Web","image":{"@type":"ImageObject","url":"https://globalyap.live/og-image.jpg","width":1200,"height":630},"browserRequirements":"Requires JavaScript and microphone permission for calls","inLanguage":["en","id","ar","bn","zh","nl","tl","fr","de","hi","it","ja","ko","ms","fa","pl","pt","ru","es","sw","th","tr","uk","ur","vi"],"description":"Anonymous random 1-to-1 voice chat with strangers — free, 18+. No account, profile, camera, recording, or download. 25 languages, live translated captions.","featureList":["Anonymous 1-to-1 voice calls","Matching by language, region and interests","Voice only, no camera","No account, email, phone number or profile","No app to install, runs in your browser","Calls are not recorded","Live translated captions in 25 languages","Auto-translated in-call chat that is not stored","Mute, skip, end and report controls","Optional friend codes to call back, without login"],"isAccessibleForFree":true,"typicalAgeRange":"18-","offers":{"@type":"Offer","price":"0","priceCurrency":"USD","availability":"https://schema.org/InStock"}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","@id":"https://globalyap.live/#website","name":"YAP","alternateName":["YAP — Talk to a Stranger","globalyap.live"],"url":"https://globalyap.live/","description":"Anonymous random 1-to-1 voice chat with strangers — free, 18+. No account, profile, camera, recording, or download. 25 languages, live translated captions.","inLanguage":["en","id","ar","bn","zh","nl","tl","fr","de","hi","it","ja","ko","ms","fa","pl","pt","ru","es","sw","th","tr","uk","ur","vi"],"publisher":{"@type":"Organization","@id":"https://globalyap.live/#organization","name":"YAP","url":"https://globalyap.live/","logo":{"@type":"ImageObject","url":"https://globalyap.live/icon-192.png","width":192,"height":192}}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","@id":"https://globalyap.live/#faq","url":"https://globalyap.live/","inLanguage":"en","isPartOf":{"@type":"WebSite","@id":"https://globalyap.live/#website","name":"YAP","url":"https://globalyap.live/"},"mainEntity":[{"@type":"Question","name":"Is YAP free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Basic calls are free — no card, no payment — and will never require holding any token."}},{"@type":"Question","name":"Do I need an account?","acceptedAnswer":{"@type":"Answer","text":"No. No sign-up, no email, no phone number, no profile, no download. Open the site and start talking."}},{"@type":"Question","name":"Are calls recorded?","acceptedAnswer":{"@type":"Answer","text":"No. Calls are not recorded, chat is not stored, and there is no call history. Session data lives only in server memory while you are connected."}},{"@type":"Question","name":"What does the other person see?","acceptedAnswer":{"@type":"Answer","text":"Only the country flag, language, and interests you picked in Settings — never your name or exact location. If you talk for over a minute, your optional friend code is shared so you can add each other. Like any website, hosting and network providers can process IP addresses and connection metadata; our Privacy Policy explains this honestly."}},{"@type":"Question","name":"Who will I be matched with?","acceptedAnswer":{"@type":"Answer","text":"A random stranger who is online right now. We first look for your language, region, and shared interests, then widen the search so you are not waiting forever."}},{"@type":"Question","name":"What if someone is rude or inappropriate?","acceptedAnswer":{"@type":"Answer","text":"Tap Skip or End Call to leave instantly, or Report them — repeat offenders get limited. YAP is for adults (18+) only, and you should never share personal information. Never send money."}}]}</script>
+  <meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large,max-video-preview:-1" />
   <meta property="og:locale" content="en_US" />
-  <meta property="og:image:alt" content="YAP — two strangers, one voice, no identity" />
+  <meta property="og:locale:alternate" content="id_ID" />
+  <link rel="alternate" hreflang="en" href="https://globalyap.live/" />
+  <link rel="alternate" hreflang="id" href="https://globalyap.live/?lang=id" />
   <link rel="alternate" hreflang="x-default" href="https://globalyap.live/" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 </head>
 <body data-screen="home">
-<a class="skip-link" href="#main">Skip to content</a>
+<!-- Label aksesibel menyebut konten tujuannya: "Skip to content" saja tidak menjelaskan kontennya chat suara anonim di daftar tautan SR, nama tetap diawali teks visualnya. --><a class="skip-link" href="#main" data-i18n="skipToContent" data-action-context="skipToContent:footerAnonLink" aria-label="Skip to content: Anonymous voice chat with strangers">Skip to content</a>
 <div id="skeleton" aria-hidden="true"><div class="skel-wrap">
 <div class="skel skel-nav"></div><div class="skel skel-title"></div><div class="skel skel-title2"></div>
 <div class="skel skel-line"></div><div class="skel skel-line skel-line-short"></div>
 <div class="skel skel-btn"></div></div></div>
-  <header class="topbar"><div class="topbar-inner">
-    <div class="logo"><img src="/logo.svg?v=2" alt="YAP logo" width="36" height="36" /><span>YAP</span></div>
-    <nav class="top-nav" aria-label="Primary">
-      <a href="/about" data-i18n="aboutLink">About</a>
-        <a href="#faq">FAQ</a>
-      <button type="button" class="link" data-open="privacy" data-i18n="privacyShort">Privacy</button>
-      <button type="button" class="link" data-open="terms" data-i18n="termsShort">Terms</button>
+  <!-- Landmark banner menyebut konteks situsnya: header tanpa nama generik di daftar landmark SR. --><header class="topbar" aria-label="Two strangers. One voice. No identity.: Anonymous voice chat with strangers" data-action-context="eyebrow:footerAnonLink"><div class="topbar-inner">
+    <!-- Logo topbar sama seperti halaman lain: tautan pulang. Kliknya dijaga di app.js agar tidak membunuh Finding/panggilan. --><a class="logo" href="/" data-logo-home aria-label="YAP — Back to home: Anonymous voice chat with strangers"><img src="/logo.svg?v=2" alt="" width="36" height="36" fetchpriority="high" decoding="async" /><span>YAP</span></a>
+    <!-- Landmark menyebut konteks situsnya: "Primary" saja generik di daftar landmark SR. --><nav class="top-nav" aria-label="Primary: Anonymous voice chat with strangers" data-i18n-aria-label="primaryNav" data-action-context="primaryNav:footerAnonLink">
+      <!-- Label aksesibel menyebut isi halaman tujuannya: "About YAP" saja tidak menjelaskan halaman itu membahas apa di daftar tautan SR. --><a href="/about" data-i18n="aboutLink" data-action-context="aboutLink:footerHowLink" aria-label="About YAP: How YAP, privacy &amp; safety work">About</a>
+        <!-- Label aksesibel menyebut judul seksi tujuannya: "FAQ" saja generik di daftar tautan SR. --><a href="#faq" data-faq-link aria-label="FAQ: Questions, answered">FAQ</a>
+      <!-- Label aksesibel menyebut judul modal tujuannya: "Privacy"/"Terms" pendek saja generik di daftar tombol SR. --><button type="button" class="link" data-open="privacy" data-i18n="privacyShort" data-action-context="privacyShort:privacyTitle" aria-label="Privacy: Privacy, honestly">Privacy</button>
+      <button type="button" class="link" data-open="terms" data-i18n="termsShort" data-action-context="termsShort:termsOfUse" aria-label="Terms: Terms of Use">Terms</button>
     </nav>
     <div class="top-actions">
-      <div class="online" aria-live="polite"><span class="dot"></span><span id="onlineCount">—</span>&nbsp;<span data-i18n="online">online</span></div>
-      <button id="btnSettings" class="icon-btn" aria-label="Settings" title="Settings">
-        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <!-- Pill online bernama berkonteks: "5 online" saja tidak menjelaskan online di mana di SR, titik hijau warna saja; role=img (bukan live region) agar perubahan jumlah tidak diumumkan terus, label+title diperbarui di app.js tiap jumlah/bahasa berubah. --><div class="online" id="onlinePill" role="img" aria-label="— online: Anonymous voice chat with strangers" title="— online: Anonymous voice chat with strangers"><span class="dot" aria-hidden="true"></span><span id="onlineCount" aria-hidden="true">—</span>&nbsp;<span data-i18n="online" aria-hidden="true">online</span></div>
+      <!-- Label aksesibel menyebut yang dibuka: "Settings" saja tidak menjelaskan tombol gear ini membuka menu drawer di daftar tombol SR. --><button type="button" id="btnSettings" class="icon-btn" data-i18n-aria-label="settingsTitle" data-action-context="settingsTitle:menuNav" data-i18n-title="settingsTitle" aria-label="Settings: Menu" title="Settings">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
       </button>
     </div>
   </div></header>
 
-  <main id="main">
+  <!-- Landmark main menyebut konteks situsnya: main tanpa nama generik di daftar landmark SR. --><main id="main" tabindex="-1" aria-label="TALK TO A STRANGER.: Anonymous voice chat with strangers" data-action-context="title:footerAnonLink">
     <!-- HOME -->
-    <section id="screen-home" class="screen active">
-      <div class="hero-grid"><div class="hero-copy"><div class="hero-orb" aria-hidden="true"><span class="hero-ring"></span><img src="/logo.svg?v=2" alt="" width="78" height="78" /></div>
+    <section id="screen-home" class="screen active" aria-labelledby="homeTitle">
+      <div class="hero-grid"><div class="hero-copy"><div class="hero-orb" aria-hidden="true"><span class="hero-ring"></span><img src="/logo.svg?v=2" alt="" width="78" height="78" fetchpriority="high" decoding="async" /></div>
       <p class="eyebrow" data-i18n="eyebrow">Two strangers. One voice. No identity.</p>
-      <h1 data-i18n-html="title">TALK TO<br />A <span class="accent">STRANGER.</span></h1>
+      <h1 id="homeTitle" tabindex="-1" data-i18n-html="title">TALK TO<br />A <span class="accent">STRANGER.</span></h1>
       <p class="sub" data-i18n-html="sub">Open the site. Find a stranger. Start talking.<br />No account. No profile. No recording.</p>
-      <p class="hero-trust" data-i18n="heroTrust">No camera. No download. Just your voice.</p>
+      <p class="hero-trust" data-i18n="heroTrust">Free. Anonymous. No camera. No download. 18+ only. Just your voice.</p>
 
-      <button id="prefSummary" class="pref-summary" type="button">✨ Pick your interests</button>
+      <!-- Emoji dekoratif aria-hidden: SR cukup mendengar labelnya, bukan nama emoji. --><button id="prefSummary" class="pref-summary" type="button" aria-label="Pick your interests: Interests — meet people who like the same things"><span aria-hidden="true">✨</span> Pick your interests</button>
 
-      <button id="btnStart" class="btn-primary" data-i18n="start">START TALKING</button>
-      <button id="btnFriendsHome" class="btn-ghost friends-home" type="button">👥 <span data-i18n="friendsLabel">Friends</span></button>
+      <!-- Label aksesibel menyebut konteksnya: "START TALKING" saja tidak menjelaskan ini chat suara anonim dengan orang asing di daftar tombol SR. --><button type="button" id="btnStart" class="btn-primary" data-i18n="start" data-action-context="start:footerAnonLink" aria-label="START TALKING: Anonymous voice chat with strangers">START TALKING</button>
+      <!-- Label aksesibel menyebut konteks kode teman: "Friends" saja tidak menjelaskan teman di YAP berkode tanpa login di daftar tombol SR. --><button id="btnFriendsHome" class="btn-ghost friends-home" type="button" data-action-context="friendsLabel:friendCodePlaceholder" aria-label="Friends: Friend code, e.g. YAP-8K2P"><span aria-hidden="true">👥</span> <span data-i18n="friendsLabel">Friends</span></button>
+      <noscript><p class="noscript-note">YAP voice calls need JavaScript. Turn it on in your browser, then reload this page to start talking. / Panggilan suara YAP butuh JavaScript. Aktifkan di browser kamu, lalu muat ulang halaman ini untuk mulai ngobrol.</p></noscript>
 
       <p class="my-stats" id="myStats" hidden></p>
       <p class="consent"><span data-i18n="consent">By tapping Start, you confirm you're 18+ and agree to our</span>
-        <button type="button" class="link" data-open="terms" data-i18n="terms">Terms</button>
+        <!-- Label aksesibel menyebut judul modal tujuannya: "Terms" saja tidak menjelaskan dokumennya di daftar tombol SR. --><button type="button" class="link" data-open="terms" data-i18n="terms" data-action-context="terms:termsOfUse" aria-label="Terms: Terms of Use">Terms</button>
         <span data-i18n="and">and</span>
-        <button type="button" class="link" data-open="privacy" data-i18n="privacy">Privacy Policy</button>.</p>
+        <!-- Label aksesibel menyebut judul modal tujuannya: "Privacy Policy" saja tidak menjelaskan isi modalnya di daftar tombol SR. --><button type="button" class="link" data-open="privacy" data-i18n="privacy" data-action-context="privacy:privacyTitle" aria-label="Privacy Policy: Privacy, honestly">Privacy Policy</button>.</p>
       </div>
       
-      <p id="homeError" class="error" role="alert"></p>
-      <section class="block caption-feature">
-      <h2 class="section-title">Different country. Different language. <span class="accent">Same conversation.</span></h2>
-      <p class="sub">Live captions translate your partner as they speak — talk in your language, read in theirs.</p>
-      <div class="caption-demo" aria-hidden="true">
-        <div class="demo-line"><span class="demo-flag">🇰🇷</span><div><b>안녕하세요! 어디에서 왔어요?</b><small>Hello! Where are you from?</small></div></div>
-        <div class="demo-line"><span class="demo-flag">🇮🇩</span><div><b>Halo! Aku dari Indonesia.</b><small>안녕하세요! 저는 인도네시아에서 왔어요.</small></div></div>
-        <div class="demo-line"><span class="demo-flag">🇺🇸</span><div><b>That is amazing. Tell me more!</b><small>정말 멋져요. 더 얘기해 주세요!</small></div></div>
-      </div>
+      <!-- Alert error beranda bernama berkonteks: tanpa nama hanya terbaca generik di daftar live region SR, konsisten live region lain. --><p id="homeError" class="error" role="alert" aria-label="START TALKING: Anonymous voice chat with strangers" data-i18n-aria-label="start" data-action-context="start:footerAnonLink"></p>
+      <section class="block caption-feature" aria-labelledby="captionTitle">
+      <h2 class="section-title" id="captionTitle" data-i18n-html="captionTitle">Different country. Different language. <span class="accent">Same conversation.</span></h2>
+      <p class="sub" data-i18n="captionSub">Live captions translate your partner as they speak — talk in your language, read them in yours.</p>
+      <!-- Contoh caption adalah isi, bukan dekorasi: ul/li terbaca screen reader
+           (dulu aria-hidden total), lang per baris agar pengucapannya benar,
+           bendera saja yang dekoratif. role=list: marker dihapus CSS. -->
+      <!-- Daftar menyebut judul seksinya (aria-labelledby): list tanpa nama hanya terbaca jumlah itemnya di SR. --><ul class="caption-demo" role="list" aria-labelledby="captionTitle">
+        <li class="demo-line"><span class="demo-flag" aria-hidden="true">🇰🇷</span><div><b lang="ko">안녕하세요! 어디에서 왔어요?</b><small lang="en">Hello! Where are you from?</small></div></li>
+        <li class="demo-line"><span class="demo-flag" aria-hidden="true">🇮🇩</span><div><b lang="id">Halo! Aku dari Indonesia.</b><small lang="ko">안녕하세요! 저는 인도네시아에서 왔어요.</small></div></li>
+        <li class="demo-line"><span class="demo-flag" aria-hidden="true">🇺🇸</span><div><b lang="en">That is amazing. Tell me more!</b><small lang="ko">정말 멋져요. 더 얘기해 주세요!</small></div></li>
+      </ul>
     </section>
 
-      <section class="block"><h2 class="section-title reveal" id="faq" data-i18n="faqTitle">Questions, answered</h2>
-      <div class="faq">
-        <details><summary data-i18n="faq1q">Is YAP free?</summary><p data-i18n="faq1a">Yes. Basic calls are free and will never require holding any token.</p></details>
-        <details><summary data-i18n="faq2q">Do I need an account?</summary><p data-i18n="faq2a">No. No sign-up, no email, no phone number, no profile. Open the site and start talking.</p></details>
-        <details><summary data-i18n="faq3q">Are calls recorded?</summary><p data-i18n="faq3a">No. Calls are not recorded, chat is not stored, and there is no call history. Session data lives only in server memory while you are connected.</p></details>
-        <details><summary data-i18n="faq4q">What does the other person see?</summary><p data-i18n="faq4a">Only the country flag, language, and interests you picked in Settings — never your name or exact location. If you talk for over a minute, your optional friend code is shared so you can add each other. Like any website, hosting and network providers can process IP addresses and connection metadata; our Privacy Policy explains this honestly.</p></details>
-        <details><summary data-i18n="faq5q">Who will I be matched with?</summary><p data-i18n="faq5a">A random stranger who is online right now. We first look for your language and region, then widen the search so you are not waiting forever.</p></details>
-        <details><summary data-i18n="faq6q">What if someone is rude or inappropriate?</summary><p data-i18n="faq6a">Tap Skip or End Call to leave instantly, or Report them — repeat offenders get limited. YAP is for adults (18+) only, and you should never share personal information.</p></details>
-      </div>
+      <section class="block" aria-labelledby="faq"><h2 class="section-title reveal" id="faq" data-i18n="faqTitle">Questions, answered</h2>
+      <!-- Label aksesibel tiap pertanyaan menyebut konteks seksinya (pertanyaan: Questions, answered): pertanyaan saja lepas konteks FAQ di daftar kontrol SR, konsisten accordion Pengaturan. --><!-- ul/li asli + role=list: enam pertanyaan FAQ terbaca satu daftar berjumlah (Safari/VoiceOver membuang semantik list bila marker dihapus CSS tanpa role=list). --><ul class="faq" role="list" aria-labelledby="faq">
+        <li><details><summary data-i18n="faq1q" data-action-context="faq1q:faqTitle" aria-label="Is YAP free?: Questions, answered">Is YAP free?</summary><p data-i18n="faq1a">Yes. Basic calls are free — no card, no payment — and will never require holding any token.</p></details></li>
+        <li><details><summary data-i18n="faq2q" data-action-context="faq2q:faqTitle" aria-label="Do I need an account?: Questions, answered">Do I need an account?</summary><p data-i18n="faq2a">No. No sign-up, no email, no phone number, no profile, no download. Open the site and start talking.</p></details></li>
+        <li><details><summary data-i18n="faq3q" data-action-context="faq3q:faqTitle" aria-label="Are calls recorded?: Questions, answered">Are calls recorded?</summary><p data-i18n="faq3a">No. Calls are not recorded, chat is not stored, and there is no call history. Session data lives only in server memory while you are connected.</p></details></li>
+        <li><details><summary data-i18n="faq4q" data-action-context="faq4q:faqTitle" aria-label="What does the other person see?: Questions, answered">What does the other person see?</summary><p data-i18n="faq4a">Only the country flag, language, and interests you picked in Settings — never your name or exact location. If you talk for over a minute, your optional friend code is shared so you can add each other. Like any website, hosting and network providers can process IP addresses and connection metadata; our Privacy Policy explains this honestly.</p></details></li>
+        <li><details><summary data-i18n="faq5q" data-action-context="faq5q:faqTitle" aria-label="Who will I be matched with?: Questions, answered">Who will I be matched with?</summary><p data-i18n="faq5a">A random stranger who is online right now. We first look for your language, region, and shared interests, then widen the search so you are not waiting forever.</p></details></li>
+        <li><details><summary data-i18n="faq6q" data-action-context="faq6q:faqTitle" aria-label="What if someone is rude or inappropriate?: Questions, answered">What if someone is rude or inappropriate?</summary><p data-i18n="faq6a">Tap Skip or End Call to leave instantly, or Report them — repeat offenders get limited. YAP is for adults (18+) only, and you should never share personal information. Never send money.</p></details></li>
+      </ul>
     </section>
 
     <!-- FINDING -->
-    </section><section id="screen-finding" class="screen">
-      <div class="toast" id="leftToast" role="status" hidden><span class="toast-dot"></span><span id="leftToastText">Stranger left. Finding someone new…</span></div>
+    </section><section id="screen-finding" class="screen" aria-labelledby="findingTitle">
+      <!-- Toast visual saja: pengumuman SR lewat live-region permanen #statusLive (announceStatus), aria-hidden agar teks tidak terbaca dobel. -->
+      <div class="toast" id="leftToast" hidden aria-hidden="true"><span class="toast-dot"></span><span id="leftToastText">Stranger left. Finding someone new…</span></div>
       <div class="radar" aria-hidden="true">
         <span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span>
-        <span class="radar-core"><img src="/logo.svg?v=2" alt="" /></span>
+        <span class="radar-core"><img src="/logo.svg?v=2" alt="" width="96" height="96" decoding="async" /></span>
       </div>
-      <p class="finding-scope-line"><span class="scope-dot"></span><span id="findingScopeLine">Looking for someone…</span></p><h2 class="status-title" data-i18n="finding">FINDING<br /><span class="accent">SOMEONE…</span></h2><div class="finding-bar"><span></span></div>
+      <!-- Satu-satunya status cakupan pencarian: dulu teks yang sama juga ditulis ke paragraf di bawah tip sehingga tampil dobel di layar Finding. Titik oranye dekoratif, status terbaca dari teksnya. --><p class="finding-scope-line"><span class="scope-dot" aria-hidden="true"></span><span id="findingScopeLine">Looking for someone…</span></p><h2 class="status-title" id="findingTitle" tabindex="-1" data-i18n="finding">FINDING<br /><span class="accent">SOMEONE…</span></h2><!-- Progressbar indeterminate (tanpa aria-valuenow palsu): bar pencarian pasangan terbaca SR sebagai proses berjalan bernama judul Finding, bukan div visual saja. --><div class="finding-bar" role="progressbar" aria-labelledby="findingTitle"><span aria-hidden="true"></span></div>
       <p class="finding-tip" id="findingTip"></p>
-      <p class="sub" id="findingScope">Hang tight. The next voice you hear is a stranger.</p>
-      <button id="btnCancel" class="btn-ghost" data-i18n="cancel">CANCEL</button>
+      <button type="button" id="btnCancel" class="btn-ghost" data-i18n="cancel" data-action-context="cancel:finding" aria-label="CANCEL: FINDING SOMEONE…">CANCEL</button>
     </section>
 
     <!-- CALL -->
-    <section id="screen-call" class="screen">
-      <div class="partner-header">
-        <span class="partner-flag" id="partnerFlag">🌍</span>
+    <section id="screen-call" class="screen" aria-labelledby="partnerCountry">
+      <div class="partner-header" tabindex="-1">
+        <!-- Bendera dekoratif aria-hidden: negara+bahasanya sudah terbaca dari teks di sampingnya, SR tidak perlu nama emoji bendera dobel. --><span class="partner-flag" id="partnerFlag" aria-hidden="true">🌍</span>
         <div class="partner-meta">
-          <div class="partner-country" id="partnerCountry">Stranger</div>
+          <h2 class="partner-country" id="partnerCountry">Stranger</h2>
           <div class="partner-language" id="partnerLanguage"></div>
         </div>
-        <span class="connected-label"><span class="dot"></span><span data-i18n="connected">CONNECTED</span></span>
+        <!-- Label CONNECTED bernama berkonteks: titik hijau warna saja + kata lepas konteks; role=img (bukan live region, pengumuman koneksi lewat statusLive) dengan isi visual aria-hidden, konsisten pill online. --><span class="connected-label" role="img" aria-label="CONNECTED: Call controls" data-action-context="connected:callControls"><span class="dot" aria-hidden="true"></span><span data-i18n="connected" aria-hidden="true">CONNECTED</span></span>
       </div>
 
       <div class="call-avatars" aria-hidden="true">
-        <div class="avatar you"><img src="/logo.svg?v=2" alt="" /><span data-i18n="you">You</span></div>
-        <div class="avatar partner"><span class="avatar-flag" id="partnerFlagBig">🌍</span><span id="partnerCountryBig">Stranger</span></div>
+        <div class="avatar you"><img src="/logo.svg?v=2" alt="" width="104" height="104" decoding="async" /><span data-i18n="you">You</span></div>
+        <div class="avatar partner"><!-- Bendera avatar dekoratif aria-hidden: nama negara di sampingnya sudah terbaca, SR tidak perlu nama emoji bendera dobel. --><span class="avatar-flag" id="partnerFlagBig" aria-hidden="true">🌍</span><span id="partnerCountryBig">Stranger</span></div>
       </div>
-      <div class="voice-orb" id="voiceOrb" aria-hidden="true">
-        <div class="bars"><span></span><span></span><span></span><span></span><span></span></div>
+      <!-- Meter level suara lawan role=meter (bukan live region, konsisten meter tes mic): SR bisa menanyakan level suara lawan tanpa diumumkan tiap frame; sebelumnya aria-hidden murni visual. --><div class="voice-orb" id="voiceOrb" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0%" aria-label="Stranger: Call controls" data-action-context="stranger:callControls">
+        <div class="bars" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
       </div>
-      <p class="timer"><span id="qualityDot" class="quality-dot" hidden></span><span id="callTimer">00:00</span></p>
+      <!-- role=img: label ping terbaca saat ditelusuri (aria-label di span generik diabaikan SR) tanpa live region yang mengumumkan tiap 3 detik; role=timer: durasi terbaca tanpa diumumkan tiap detik. -->
+      <p class="timer"><!-- Ping bernama berkonteks sejak awal: role=img tanpa nama terbaca kosong di SR sebelum interval pertama; title disamakan label lokalnya di app.js. --><span id="qualityDot" class="quality-dot" role="img" aria-label="Connection quality unknown: Call controls" title="Connection quality unknown: Call controls" hidden></span><!-- Timer bernama berkonteks: role=timer tanpa nama hanya terbaca angkanya di SR, konsisten live region/grup layar panggilan. --><span id="callTimer" role="timer" aria-label="Duration: Call controls" data-i18n-aria-label="statDuration" data-action-context="statDuration:callControls">00:00</span></p>
       <p class="sub small" id="callHint" data-i18n="hint">Say hi. Be kind. Skip anytime.</p>
 
-      <div class="controls">
-        <button id="btnMute" class="control" aria-pressed="false">
-          <span class="control-icon" id="muteIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg></span><span id="muteLabel">MUTE</span>
+      <!-- role=group+label: Mute/Skip/End/Report terbaca satu grup kontrol panggilan, bukan tombol lepas (bukan toolbar: tidak ada navigasi panah/roving tabindex). --><!-- Grup menyebut konteks situsnya, konsisten dialog/landmark: "Call controls" saja lepas konteks di daftar grup SR. --><div class="controls" role="group" aria-label="Call controls: Anonymous voice chat with strangers" data-i18n-aria-label="callControls" data-action-context="callControls:footerAnonLink">
+        <!-- Label aksesibel menyebut konteks kontrol panggilan di kedua keadaan (MUTE/UNMUTE), sama seperti SKIP/END/REPORT. --><button type="button" id="btnMute" class="control" aria-pressed="false" aria-label="MUTE: Call controls">
+          <span class="control-icon" id="muteIcon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg></span><span id="muteLabel">MUTE</span>
         </button>
-        <button id="btnSkip" class="control control-skip">
-          <span class="control-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5l8 7-8 7z" fill="currentColor" stroke="none"/><path d="M17 5v14"/></svg></span><span data-i18n="skip">SKIP</span>
+        <!-- Label aksesibel menyebut konteks kontrol panggilan: "SKIP" saja generik di daftar tombol SR. --><button type="button" id="btnSkip" class="control control-skip" data-action-context="skip:callControls" aria-label="SKIP: Call controls">
+          <span class="control-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 5l8 7-8 7z" fill="currentColor" stroke="none"/><path d="M17 5v14"/></svg></span><span data-i18n="skip">SKIP</span>
         </button>
-        <button id="btnEnd" class="control control-end">
-          <span class="control-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span data-i18n="endCall">END CALL</span>
+        <button type="button" id="btnEnd" class="control control-end" data-action-context="endCall:callControls" aria-label="END CALL: Call controls">
+          <span class="control-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span data-i18n="endCall">END CALL</span>
         </button>
-        <button id="btnReport" class="control">
-          <span class="control-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4h11l-2 4 2 4H5"/></svg></span><span data-i18n="report">REPORT</span>
+        <button type="button" id="btnReport" class="control" data-action-context="report:callControls" aria-label="REPORT: Call controls">
+          <span class="control-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 21V4h11l-2 4 2 4H5"/></svg></span><span data-i18n="report">REPORT</span>
         </button>
       </div>
 
-      <button id="btnAddPartnerCall" class="btn-ghost add-friend-call" hidden data-i18n="addFriend">＋ Add as friend</button>
-      <div class="reactions" id="reactions">
-        <button type="button" id="btnCC" title="Live captions" aria-label="Live captions" aria-pressed="true">CC</button>
-        <button type="button" data-emoji="👍" aria-label="Send reaction 👍">👍</button><button type="button" data-emoji="😂" aria-label="Send reaction 😂">😂</button>
-        <button type="button" data-emoji="❤️" aria-label="Send reaction ❤️">❤️</button><button type="button" data-emoji="🔥" aria-label="Send reaction 🔥">🔥</button>
-        <button type="button" data-emoji="👏" aria-label="Send reaction 👏">👏</button>
+      <!-- Label aksesibel menyebut konteks kode temannya: "Add as friend" saja tidak menjelaskan teman YAP berkode tanpa login di daftar tombol SR. --><button type="button" id="btnAddPartnerCall" class="btn-ghost add-friend-call" data-action-context="addFriendLabel:friendCodePlaceholder" aria-label="Add as friend: Friend code, e.g. YAP-8K2P" hidden><span aria-hidden="true">＋</span> <span data-i18n="addFriendLabel">Add as friend</span></button>
+      <!-- role=group+label: CC + reaksi emoji terbaca satu grup berjudul, bukan tombol lepas tanpa konteks. Label reaksi menyebut konteks kontrol panggilan: "Send reaction 👍" saja lepas konteks di daftar tombol SR. --><div class="reactions" id="reactions" role="group" aria-label="Captions and reactions: Call controls" data-i18n-aria-label="reactionsLabel" data-action-context="reactionsLabel:callControls">
+        <!-- Nama aksesibel diawali teks visualnya "CC" (label-in-name): "Live captions" saja membuat voice control "click CC" gagal. --><button type="button" id="btnCC" data-cc-label data-i18n-title="liveCaptions" title="Live captions" aria-label="CC: Live captions" aria-pressed="true">CC</button>
+        <button type="button" data-emoji="👍" data-i18n-aria-label="sendReaction" aria-label="Send reaction 👍: Call controls">👍</button><button type="button" data-emoji="😂" data-i18n-aria-label="sendReaction" aria-label="Send reaction 😂: Call controls">😂</button>
+        <button type="button" data-emoji="❤️" data-i18n-aria-label="sendReaction" aria-label="Send reaction ❤️: Call controls">❤️</button><button type="button" data-emoji="🔥" data-i18n-aria-label="sendReaction" aria-label="Send reaction 🔥: Call controls">🔥</button>
+        <button type="button" data-emoji="👏" data-i18n-aria-label="sendReaction" aria-label="Send reaction 👏: Call controls">👏</button>
       </div>
-      <div class="caption-box" id="captionBox" hidden aria-live="polite"><div class="caption-text" id="captionText"></div><div class="caption-original" id="captionOriginal"></div></div>
-      <div class="icebreakers" id="icebreakers">
-        <button type="button" data-phrase="Hello! Nice to meet you 👋" data-i18n="helloBtn">👋 Hello</button>
-        <button type="button" data-phrase="Where are you from?" data-i18n="fromWhereBtn">🌍 From where?</button>
-        <button type="button" data-phrase="What do you like to do for fun?" data-i18n="hobbiesBtn">🎉 Hobbies?</button>
-        <button type="button" id="btnTopic" data-i18n="topicBtn">🎲 Topic</button>
-        <button type="button" id="btnGame" data-i18n="wyrBtn">🃏 Would you rather</button>
+      <!-- Live region hanya teks utama (terjemahan): teks asli bahasa lawan murni visual, aria-hidden agar tidak ikut diumumkan dobel/beda bahasa. -->
+      <div class="caption-box" id="captionBox" hidden><!-- Live region caption bernama berkonteks: tanpa nama hanya terbaca generik di daftar live region SR, konsisten log chat. --><div class="caption-text" id="captionText" dir="auto" aria-live="polite" aria-atomic="true" aria-label="🎙 Live captions on — translations appear here: Call controls" data-i18n-aria-label="ccHint" data-action-context="ccHint:callControls"></div><div class="caption-original" id="captionOriginal" dir="auto" aria-hidden="true"></div></div>
+      <!-- role=group+label: tombol pembuka obrolan terbaca satu grup berjudul, bukan tombol lepas tanpa konteks. --><div class="icebreakers" id="icebreakers" role="group" aria-label="Conversation starters: Call controls" data-i18n-aria-label="icebreakersLabel" data-action-context="icebreakersLabel:callControls">
+        <!-- Label aksesibel menyebut ini pesan chat: tombol icebreaker langsung mengirim ke lawan, bukan sekadar label. --><button type="button" data-phrase="Hello! Nice to meet you 👋" data-action-context="helloBtnLabel:chatLabel" aria-label="Hello: Chat message"><span aria-hidden="true">👋</span> <span data-i18n="helloBtnLabel">Hello</span></button>
+        <button type="button" data-phrase="Where are you from?" data-action-context="fromWhereBtnLabel:chatLabel" aria-label="From where?: Chat message"><span aria-hidden="true">🌍</span> <span data-i18n="fromWhereBtnLabel">From where?</span></button>
+        <button type="button" data-phrase="What do you like to do for fun?" data-action-context="hobbiesBtnLabel:chatLabel" aria-label="Hobbies?: Chat message"><span aria-hidden="true">🎉</span> <span data-i18n="hobbiesBtnLabel">Hobbies?</span></button>
+        <button type="button" id="btnTopic" data-action-context="topicBtnLabel:chatLabel" aria-label="Topic: Chat message"><span aria-hidden="true">🎲</span> <span data-i18n="topicBtnLabel">Topic</span></button>
+        <button type="button" id="btnGame" data-action-context="wyrBtnLabel:chatLabel" aria-label="Would you rather: Chat message"><span aria-hidden="true">🃏</span> <span data-i18n="wyrBtnLabel">Would you rather</span></button>
       </div>
       <div class="chat">
-        <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
+        <!-- role=log: riwayat chat yang bertambah di akhir; aria-relevant=additions agar pembersihan chat saat panggilan berakhir tidak ikut diumumkan. -->
+        <!-- Nama aksesibel menyebut konteksnya: log tanpa nama hanya terbaca generik di daftar live region SR, konsisten grup input chat di bawahnya. --><div class="chat-messages" id="chatMessages" role="log" aria-live="polite" aria-relevant="additions" aria-label="Chat message: Call controls" data-i18n-aria-label="chatLabel" data-action-context="chatLabel:callControls"></div>
+        <!-- Status mengetik menyebut konteks kontrol panggilan: "Partner is typing" saja lepas konteks, konsisten log chat. --><p class="typing" id="typingNote" role="status" aria-label="Partner is typing: Call controls" data-i18n-aria-label="partnerTyping" data-action-context="partnerTyping:callControls" hidden><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span></p>
         <p class="chat-note" data-i18n="chatNote">Chat disappears when the call ends. Nothing is stored.</p>
-        <div class="chat-input-row">
-          <input id="chatInput" type="text" maxlength="500" autocomplete="off"
-                 placeholder="Type a message…" data-i18n-placeholder="chatPlaceholder" />
-          <button id="btnSendChat" class="btn-send" data-i18n="send">SEND</button>
+        <!-- role=group+label: input chat + tombol SEND terbaca satu grup pesan, bukan kontrol lepas. --><div class="chat-input-row" role="group" aria-label="Chat message: Call controls" data-i18n-aria-label="chatLabel" data-action-context="chatLabel:callControls">
+          <input id="chatInput" type="text" maxlength="500" autocomplete="off" enterkeyhint="send" autocapitalize="sentences"
+                 placeholder="Type a message…" data-i18n-placeholder="chatPlaceholder" data-i18n-aria-label="chatPlaceholder" data-action-context="chatPlaceholder:chatLabel" aria-label="Type a message…: Chat message" />
+          <!-- Label aksesibel menyebut tujuannya: SEND chat vs SEND feedback tidak identik di daftar tombol SR. --><button type="button" id="btnSendChat" class="btn-send" data-i18n="send" data-send-context="chatLabel" aria-label="SEND: Chat message">SEND</button>
         </div>
       </div>
     </section>
     <!-- ENDED -->
-    <section id="screen-ended" class="screen">
+    <section id="screen-ended" class="screen" aria-labelledby="endedTitle">
       <div class="ended-check" aria-hidden="true">✓</div>
-      <h2 class="status-title" id="endedTitle" data-i18n="endedTitle">Call Ended</h2>
+      <h2 class="status-title" tabindex="-1" id="endedTitle" data-i18n="endedTitle">Call Ended</h2>
       <p class="sub" id="endedSub" data-i18n="endedSub">Thanks for chatting. Ready to meet someone new?</p>
       <div class="rate" id="rateBox">
-        <p data-i18n="rateQ">How was that call?</p>
-        <div class="rate-btns">
-          <button type="button" class="rate-btn" id="rateUp" aria-label="Good call">👍</button>
-          <button type="button" class="rate-btn" id="rateDown" aria-label="Bad call">👎</button>
+        <p id="rateQ" data-i18n="rateQ">How was that call?</p>
+        <!-- role=group+label: tombol rating terbaca sebagai jawaban atas pertanyaannya, bukan tombol lepas. --><div class="rate-btns" role="group" aria-labelledby="rateQ">
+          <button type="button" class="rate-btn" id="rateUp" data-i18n-aria-label="goodCall" data-action-context="goodCall:rateQ" aria-label="Good call: How was that call?" aria-pressed="false">👍</button>
+          <button type="button" class="rate-btn" id="rateDown" data-i18n-aria-label="badCall" data-action-context="badCall:rateQ" aria-label="Bad call: How was that call?" aria-pressed="false">👎</button>
         </div>
-        <p class="rate-thanks" id="rateThanks" hidden data-i18n="rateThanks">Thanks for the feedback.</p>
+        <!-- Status rating bernama berkonteks: tanpa nama hanya terbaca generik, konsisten dialog/grup layar akhir. --><p class="rate-thanks" id="rateThanks" role="status" aria-live="polite" hidden data-i18n="rateThanks" aria-label="How was that call?: Call Ended" data-i18n-aria-label="rateQ" data-action-context="rateQ:endedTitle">Thanks for the feedback.</p>
       </div>
-      <div class="ended-stats">
-        <div><b id="endedDuration">00:00</b><span data-i18n="statDuration">Duration</span></div>
-        <div><b id="endedCountry">—</b><span data-i18n="statCountry">Country</span></div>
-        <div><b id="endedLanguage">—</b><span data-i18n="statLanguage">Language</span></div>
-      </div>
-      <button id="btnAddPartner" class="btn-ghost" hidden data-i18n="addFriend">＋ Add as friend</button>
-      <button id="btnAgain" class="btn-primary" data-i18n="findAnother">FIND ANOTHER STRANGER</button>
-      <button id="btnHome" class="btn-ghost" data-i18n="backHome">Back to home</button>
+      <!-- ul/li asli: tiga statistik akhir panggilan terbaca satu daftar, bukan div lepas. --><ul class="ended-stats" role="list" aria-labelledby="endedTitle">
+        <li><b id="endedDuration">00:00</b><span data-i18n="statDuration">Duration</span></li>
+        <li><b id="endedCountry">—</b><span data-i18n="statCountry">Country</span></li>
+        <li><b id="endedLanguage">—</b><span data-i18n="statLanguage">Language</span></li>
+      </ul>
+      <!-- Label aksesibel menyebut konteks kode temannya: "Add as friend" saja tidak menjelaskan teman YAP berkode tanpa login di daftar tombol SR. --><button type="button" id="btnAddPartner" class="btn-ghost" data-action-context="addFriendLabel:friendCodePlaceholder" aria-label="Add as friend: Friend code, e.g. YAP-8K2P" hidden><span aria-hidden="true">＋</span> <span data-i18n="addFriendLabel">Add as friend</span></button>
+      <!-- Label aksesibel menyebut konteksnya: "FIND ANOTHER STRANGER" saja tidak menjelaskan ini chat suara anonim di daftar tombol SR. --><button type="button" id="btnAgain" class="btn-primary" data-i18n="findAnother" data-action-context="findAnother:footerAnonLink" aria-label="FIND ANOTHER STRANGER: Anonymous voice chat with strangers">FIND ANOTHER STRANGER</button>
+      <!-- Label aksesibel menyebut konteksnya: "Back to home" saja tidak menjelaskan pulang ke beranda chat suara anonim di daftar tombol SR. --><button type="button" id="btnHome" class="btn-ghost" data-i18n="backHome" data-action-context="backHome:footerAnonLink" aria-label="Back to home: Anonymous voice chat with strangers">Back to home</button>
     </section>
   </main>
-  <div class="invite" id="inviteBox" hidden>
+  <div class="invite" id="inviteBox" hidden role="alertdialog" aria-labelledby="inviteText" tabindex="-1">
     <p id="inviteText">A friend is calling you…</p>
-    <div><button class="btn-primary" id="inviteAccept" data-i18n="accept">Accept</button>
-    <button class="btn-ghost" id="inviteDecline" data-i18n="decline">Decline</button></div>
+    <!-- role=group+label: Accept/Decline terbaca satu grup jawaban atas panggilan teman, bukan tombol lepas. Label aksesibel menyebut peneleponnya: "Accept"/"Decline" saja tidak menjelaskan menerima/menolak apa di daftar tombol SR. --><div role="group" aria-labelledby="inviteText"><button type="button" class="btn-primary" id="inviteAccept" data-i18n="accept" aria-label="Accept: A friend is calling you…">Accept</button>
+    <button type="button" class="btn-ghost" id="inviteDecline" data-i18n="decline" aria-label="Decline: A friend is calling you…">Decline</button></div>
   </div>
 
-  <footer><div class="footer-center">
+  <!-- Landmark contentinfo menyebut konteks situsnya: footer tanpa nama generik di daftar landmark SR. --><footer aria-label="YAP · be kind to the person on the other side.: Anonymous voice chat with strangers" data-action-context="footerTag:footerAnonLink"><div class="footer-center">
       <p class="footer-tag" data-i18n="footerTag">YAP · be kind to the person on the other side.</p>
-      <p class="footer-about" data-i18n="footerAbout">YAP is a free anonymous voice chat with real strangers. No account, no profile, no recording. Just talk.</p>
-      <nav class="footer-row">
-        <a href="/about" data-i18n="aboutLink">About</a>
-        <a href="#faq">FAQ</a>
-        <button type="button" class="link" data-open="privacy" data-i18n="privacy">Privacy Policy</button>
-        <button type="button" class="link" data-open="terms" data-i18n="termsOfUse">Terms of Use</button>
-        <button type="button" class="link" id="btnShare" data-i18n="shareYAP">Share YAP</button>
-        <button type="button" class="link" id="btnFeedback" data-i18n="feedbackBtn">💬 Feedback</button>
+      <p class="footer-about" data-i18n="footerAbout">YAP is a free anonymous voice chat with real strangers. No account, no profile, no camera, no recording. Just talk.</p>
+      <!-- Landmark menyebut konteks situsnya: "Footer" saja generik di daftar landmark SR. --><nav class="footer-row" aria-label="Footer: Anonymous voice chat with strangers" data-i18n-aria-label="footerNav" data-action-context="footerNav:footerAnonLink">
+        <!-- Label aksesibel menyebut isi halaman tujuannya: "About YAP" saja tidak menjelaskan halaman itu membahas apa di daftar tautan SR. --><a href="/about" data-i18n="aboutLink" data-action-context="aboutLink:footerHowLink" aria-label="About YAP: How YAP, privacy &amp; safety work">About</a>
+        <!-- Label aksesibel menyebut judul seksi tujuannya: "FAQ" saja generik di daftar tautan SR. --><a href="#faq" data-faq-link aria-label="FAQ: Questions, answered">FAQ</a>
+        <button type="button" class="link" data-open="privacy" data-i18n="privacy" data-action-context="privacy:privacyTitle" aria-label="Privacy Policy: Privacy, honestly">Privacy Policy</button>
+        <!-- Label aksesibel menyebut judul modal tujuannya: "Terms of Use" saja tidak menjelaskan dokumennya di daftar tombol SR. --><button type="button" class="link" data-open="terms" data-i18n="termsOfUse" data-action-context="termsOfUse:terms" aria-label="Terms of Use: Terms">Terms of Use</button>
+        <!-- Label aksesibel menyebut yang dibagikan: "Share YAP" saja bisa ketukar Share invite (kode teman) di daftar tombol SR. --><button type="button" class="link" id="btnShare" data-i18n="shareYAP" data-action-context="shareYAP:footerAnonLink" aria-label="Share YAP: Anonymous voice chat with strangers">Share YAP</button>
+        <!-- Emoji tombol Feedback dekoratif aria-hidden: SR cukup mendengar labelnya. --><!-- Label aksesibel menyebut tujuannya menulis: "Feedback" saja tidak menjelaskan tombol itu membuka form tulisan di daftar tombol SR. --><button type="button" class="link" id="btnFeedback" data-action-context="feedbackLabel:feedbackPlaceholder" aria-label="Feedback: Write here…"><span aria-hidden="true">💬</span> <span data-i18n="feedbackLabel">Feedback</span></button>
       </nav>
-      <p class="footer-keys"><a href="/anonymous-voice-chat">Talk to strangers</a>&nbsp;&nbsp;&nbsp;<a href="/anonymous-voice-chat">Random voice chat</a>&nbsp;&nbsp;&nbsp;<a href="/about">Anonymous chat</a></p>
+      <!-- nav berlabel terpisah: dua tautan penjelasan ini ikut terbaca landmark navigasi, dibedakan dari nav Footer di atasnya. --><nav class="footer-keys" aria-label="More about YAP: How YAP, privacy &amp; safety work" data-i18n-aria-label="footerMoreNav" data-action-context="footerMoreNav:footerHowLink"><a href="/anonymous-voice-chat" data-i18n="footerAnonLink">Anonymous voice chat with strangers</a><a href="/about" data-i18n="footerHowLink">How YAP, privacy &amp; safety work</a></nav>
       <p class="footer-brand">YAP — JUST TALK.</p>
     </div></footer>
 
   <!-- INTERESTS MODAL -->
   <div class="modal-backdrop" id="interestsModal" hidden>
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="interestsTitle">
-      <button type="button" class="modal-x" data-close aria-label="Close">✕</button>
+    <!-- Dialog menyebut konteksnya: judul saja tidak menjelaskan minat mempertemukan orang yang suka hal sama di daftar dialog SR, konsisten Pengaturan. --><div class="modal" role="dialog" aria-modal="true" data-i18n-aria-label="pickTitle" data-action-context="pickTitle:interestsLabel" aria-label="Pick your interests: Interests — meet people who like the same things">
+      <!-- Label aksesibel menyebut modalnya: daftar tombol SR tidak berisi tiga "Close" identik. --><button type="button" class="modal-x" data-close data-close-context="pickTitle" aria-label="Close: Pick your interests"><span aria-hidden="true">✕</span></button>
       <h3 id="interestsTitle" data-i18n="pickTitle">Pick your interests</h3>
       <p class="prefs-note pick-note" data-i18n="pickNote">We will try to match you with strangers who like the same things. Pick up to five.</p>
-      <div class="chips" id="interestChipsHome"></div>
-      <button class="btn-primary btn-done btn-done-fx" data-close data-i18n="done">Done</button>
+      <!-- role=group+label: chip toggle terbaca sebagai satu grup berjudul, bukan tombol lepas tanpa konteks. --><div class="chips" id="interestChipsHome" role="group" aria-labelledby="interestsTitle"></div>
+      <!-- Label aksesibel menyebut objeknya: "Done" saja tidak menjelaskan selesai memilih apa di daftar tombol SR. --><button type="button" class="btn-primary btn-done btn-done-fx" data-close data-i18n="done" data-action-context="done:pickTitle" aria-label="Done: Pick your interests">Done</button>
     </div>
   </div>
 
 
 
   <div class="modal-backdrop" id="feedbackModal" hidden>
-    <div class="modal" role="dialog" aria-modal="true">
-      <button type="button" class="modal-x" data-close aria-label="Close">✕</button>
-      <h3 data-i18n="feedbackBtn">💬 Feedback</h3>
+    <!-- Dialog menyebut konteksnya: "Feedback" saja tidak menjelaskan ini form tulisan di daftar dialog SR. --><div class="modal" role="dialog" aria-modal="true" data-i18n-aria-label="feedbackLabel" data-action-context="feedbackLabel:feedbackPlaceholder" aria-label="Feedback: Write here…">
+      <!-- Label aksesibel menyebut modalnya: daftar tombol SR tidak berisi tiga "Close" identik. --><button type="button" class="modal-x" data-close data-close-context="feedbackLabel" aria-label="Close: Feedback"><span aria-hidden="true">✕</span></button>
+      <!-- Emoji judul modal dekoratif aria-hidden: nama dialog/grup kategori cukup labelnya, bukan nama emoji. --><h3 id="feedbackTitle"><span aria-hidden="true">💬</span> <span data-i18n="feedbackLabel">Feedback</span></h3>
       <p class="prefs-note" data-i18n="feedbackNote">Suggestions, complaints, or bug reports — anonymous, no login. Please don't include personal information.</p>
-      <div class="chips" id="feedbackCats">
-        <button type="button" class="chip on" data-cat="suggestion" data-i18n="fbSuggestion">💡 Suggestion</button>
-        <button type="button" class="chip" data-cat="complaint" data-i18n="fbComplaint">😤 Complaint</button>
-        <button type="button" class="chip" data-cat="bug" data-i18n="fbBug">🐞 Bug</button>
-        <button type="button" class="chip" data-cat="report" data-i18n="fbReport">🚨 Report</button>
+      <!-- role=group+label: kategori feedback terbaca satu grup berjudul, konsisten grup chip minat/suara. --><div class="chips" id="feedbackCats" role="group" aria-labelledby="feedbackTitle">
+        <!-- Label aksesibel menyebut konteksnya: kategori saja (apalagi "Report") tidak menjelaskan ini kategori feedback di daftar tombol SR. --><button type="button" class="chip on" data-cat="suggestion" data-action-context="fbSuggestionLabel:feedbackLabel" aria-label="Suggestion: Feedback" aria-pressed="true"><span aria-hidden="true">💡</span> <span data-i18n="fbSuggestionLabel">Suggestion</span></button>
+        <button type="button" class="chip" data-cat="complaint" data-action-context="fbComplaintLabel:feedbackLabel" aria-label="Complaint: Feedback" aria-pressed="false"><span aria-hidden="true">😤</span> <span data-i18n="fbComplaintLabel">Complaint</span></button>
+        <button type="button" class="chip" data-cat="bug" data-action-context="fbBugLabel:feedbackLabel" aria-label="Bug: Feedback" aria-pressed="false"><span aria-hidden="true">🐞</span> <span data-i18n="fbBugLabel">Bug</span></button>
+        <button type="button" class="chip" data-cat="report" data-action-context="fbReportLabel:feedbackLabel" aria-label="Report: Feedback" aria-pressed="false"><span aria-hidden="true">🚨</span> <span data-i18n="fbReportLabel">Report</span></button>
       </div>
-      <textarea id="feedbackText" rows="5" maxlength="1000" data-i18n-placeholder="feedbackPlaceholder" placeholder="Write here…"></textarea>
-      <button class="btn-primary btn-done" id="btnSendFeedback" type="button" data-i18n="send">SEND</button>
-      <p class="prefs-note" id="feedbackStatus"></p>
+      <textarea id="feedbackText" rows="5" maxlength="1000" autocomplete="off" autocapitalize="sentences" enterkeyhint="enter" data-i18n-placeholder="feedbackPlaceholder" data-i18n-aria-label="feedbackPlaceholder" data-action-context="feedbackPlaceholder:feedbackLabel" aria-label="Write here…: Feedback" placeholder="Write here…"></textarea>
+      <button class="btn-primary btn-done" id="btnSendFeedback" type="button" data-i18n="send" data-send-context="feedbackLabel" aria-label="SEND: Feedback">SEND</button>
+      <!-- Status feedback bernama berkonteks: tanpa nama hanya terbaca generik di daftar live region SR. --><p class="prefs-note" id="feedbackStatus" role="status" aria-live="polite" aria-label="Feedback: Anonymous voice chat with strangers" data-i18n-aria-label="feedbackLabel" data-action-context="feedbackLabel:footerAnonLink"></p>
     </div>
   </div>
 
   <!-- FRIENDS MODAL -->
   <div class="modal-backdrop" id="friendsModal" hidden>
-    <div class="modal" role="dialog" aria-modal="true">
-      <button type="button" class="modal-x" data-close aria-label="Close">✕</button>
-      <h3>👥 <span data-i18n="friendsLabel">Friends</span> <span id="friendsCount" class="friends-count"></span></h3>
-      <p class="friend-code"><span data-i18n="yourCode">Your code:</span> <b id="myCode2">—</b>
-        <button type="button" class="link" id="copyCode2" data-i18n="copy">Copy</button>
-        <button type="button" class="link" id="shareCode">Share invite</button></p>
-      <div class="friend-add"><input id="friendCodeInput2" placeholder="Friend code, e.g. YAP-8K2P" maxlength="12">
-        <button type="button" class="btn-send" id="btnAddFriend2" data-i18n="add">Add</button></div>
-      <div id="friendsList2" class="friends-list"></div>
+    <!-- Dialog menyebut konteksnya: "Friends" saja tidak menjelaskan teman berkode tanpa login di daftar dialog SR. --><div class="modal" role="dialog" aria-modal="true" data-i18n-aria-label="friendsLabel" data-action-context="friendsLabel:friendCodePlaceholder" aria-label="Friends: Friend code, e.g. YAP-8K2P">
+      <!-- Label aksesibel menyebut modalnya: daftar tombol SR tidak berisi tiga "Close" identik. --><button type="button" class="modal-x" data-close data-close-context="friendsLabel" aria-label="Close: Friends"><span aria-hidden="true">✕</span></button>
+      <h3 id="friendsTitle"><span aria-hidden="true">👥</span> <span data-i18n="friendsLabel">Friends</span> <span id="friendsCount" class="friends-count"></span></h3>
+      <!-- role=group+label: kode sendiri + Copy/Share invite terbaca satu grup berjudul, bukan tombol lepas. --><p class="friend-code" role="group" aria-labelledby="yourCodeLabel2"><span id="yourCodeLabel2" data-i18n="yourCode">Your code:</span> <b id="myCode2">—</b>
+        <!-- Label aksesibel menyebut objeknya: Copy/Add teman tidak berdiri sendiri tanpa konteks di daftar tombol SR. --><button type="button" class="link" id="copyCode2" data-i18n="copy" data-action-context="copy:yourCode" aria-label="Copy: Your code">Copy</button>
+        <!-- Label aksesibel menyebut objeknya: Share invite membagikan kode teman sendiri, beda dari Share YAP yang membagikan situsnya. --><button type="button" class="link" id="shareCode" data-i18n="shareInvite" data-action-context="shareInvite:yourCode" aria-label="Share invite: Your code">Share invite</button></p>
+      <!-- role=group+label: input kode + tombol Add terbaca satu grup tambah teman, bukan kontrol lepas. --><div class="friend-add" role="group" aria-label="Friends: Friend code, e.g. YAP-8K2P" data-i18n-aria-label="friendsLabel" data-action-context="friendsLabel:friendCodePlaceholder"><input id="friendCodeInput2" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Friend code, e.g. YAP-8K2P" data-i18n-placeholder="friendCodePlaceholder" data-i18n-aria-label="friendCodePlaceholder" data-action-context="friendCodePlaceholder:friendsLabel" aria-label="Friend code, e.g. YAP-8K2P: Friends" maxlength="12">
+        <button type="button" class="btn-send" id="btnAddFriend2" data-i18n="add" data-action-context="add:friendCodePlaceholder" aria-label="Add: Friend code, e.g. YAP-8K2P">Add</button></div>
+      <!-- ul/li asli: daftar teman terbaca satu daftar berjumlah, bukan div lepas. --><ul id="friendsList2" class="friends-list" role="list" aria-label="Friends: Friend code, e.g. YAP-8K2P" data-action-context="friendsLabel:friendCodePlaceholder"></ul>
       <p class="prefs-note" data-i18n="friendsNote">Talk with someone for over a minute and you can add each other as friends, then call back whenever they have YAP open. Your code and friend list stay in this browser only.</p>
     </div>
   </div>
 
   <!-- SETTINGS MODAL -->
   <div class="modal-backdrop" id="settingsModal" hidden>
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
-      <div class="set-head"><div class="menu-brand"><img class="set-logo" src="/logo.svg?v=2" alt="" width="44" height="44"><div class="menu-wordmark"><span id="settingsTitle">YAP</span><small>JUST TALK</small></div></div>
-      <div class="set-head-actions"><button type="button" class="theme-toggle" id="btnThemeToggle" aria-label="Toggle dark / light mode" title="Dark / light"><svg class="icon-moon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></div></div>
+    <!-- Dialog menyebut konteksnya: "Settings" saja tidak menjelaskan ini menu drawer di daftar dialog SR, konsisten tombol gear pembukanya. --><div class="modal" role="dialog" aria-modal="true" data-i18n-aria-label="settingsTitle" data-action-context="settingsTitle:menuNav" aria-label="Settings: Menu">
+      <div class="set-head"><div class="menu-brand"><img class="set-logo" src="/logo.svg?v=2" alt="" width="44" height="44" loading="lazy" decoding="async" fetchpriority="low"><div class="menu-wordmark"><span id="settingsTitle">YAP</span><small>JUST TALK</small></div></div>
+      <!-- Label aksesibel menyebut konteksnya (Dark theme: Settings): nama toggle tetap konstan, aria-pressed yang membawa keadaan gelap/terang. --><div class="set-head-actions"><button type="button" class="theme-toggle" id="btnThemeToggle" data-i18n-aria-label="darkTheme" data-action-context="darkTheme:settingsTitle" data-i18n-title="darkTheme" aria-label="Dark theme: Settings" title="Dark theme" aria-pressed="false"><svg class="icon-moon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="icon-sun" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></div></div>
       <div class="set-body">
       <div class="menu-pills"><div class="prefs">
         <label class="pref">
           <span data-i18n="prefLanguage">Language</span>
-          <select id="prefLanguage">
+          <!-- Label aksesibel menyebut konteks Pengaturannya: "Language" saja lepas konteks di daftar kontrol SR. --><select id="prefLanguage" data-action-context="prefLanguage:settingsTitle" aria-label="Language: Settings">
             <option value="ar">🇸🇦 Arabic · العربية</option>
             <option value="bn">🇧🇩 Bengali · বাংলা</option>
             <option value="zh">🇨🇳 Chinese · 中文</option>
@@ -315,27 +332,27 @@
         </label>
         <label class="pref">
           <span data-i18n="prefCountry">Your country</span>
-          <select id="prefCountry"></select>
+          <select id="prefCountry" data-action-context="prefCountry:settingsTitle" aria-label="Your country: Settings"></select>
         </label>
       </div></div>
-      <nav class="menu-nav" aria-label="Menu">
-        <button type="button" class="menu-item menu-item-active" data-menu="start"><span data-i18n="start">START TALKING</span></button>
-        <button type="button" class="menu-item" data-menu="friends"><span data-i18n="friendsLabel">Friends</span><span class="menu-chev" aria-hidden="true">›</span></button>
-        <button type="button" class="menu-item" data-menu="interests"><span data-i18n="pickTitle">Pick your interests</span><span class="menu-chev" aria-hidden="true">›</span></button>
-        <p class="menu-group-label">MENU</p>
-        <a class="menu-item" href="/about"><span data-i18n="aboutLink">About YAP</span><span class="menu-chev" aria-hidden="true">›</span></a>
-        <button type="button" class="menu-item" data-menu="faq"><span>FAQ</span><span class="menu-chev" aria-hidden="true">›</span></button>
-        <button type="button" class="menu-item" data-menu="feedback"><span data-i18n="feedbackBtn">💬 Feedback</span><span class="menu-chev" aria-hidden="true">›</span></button>
-        <button type="button" class="menu-item" data-menu="share"><span data-i18n="shareYAP">Share YAP</span><span class="menu-chev" aria-hidden="true">›</span></button>
-        <button type="button" class="menu-item" data-menu="privacy"><span data-i18n="privacy">Privacy Policy</span><span class="menu-chev" aria-hidden="true">›</span></button>
-        <button type="button" class="menu-item" data-menu="terms"><span data-i18n="termsOfUse">Terms of Use</span><span class="menu-chev" aria-hidden="true">›</span></button>
+      <!-- Landmark menyebut konteks Pengaturannya: "Menu" saja generik di daftar landmark SR. --><nav class="menu-nav" aria-label="Menu: Settings" data-i18n-aria-label="menuNav" data-action-context="menuNav:settingsTitle">
+        <button type="button" class="menu-item menu-item-active" data-menu="start" data-action-context="start:footerAnonLink" aria-label="START TALKING: Anonymous voice chat with strangers"><span data-i18n="start">START TALKING</span></button>
+        <button type="button" class="menu-item" data-menu="friends" data-action-context="friendsLabel:friendCodePlaceholder" aria-label="Friends: Friend code, e.g. YAP-8K2P"><span data-i18n="friendsLabel">Friends</span><span class="menu-chev" aria-hidden="true">›</span></button>
+        <!-- Label aksesibel menyebut gunanya: "Pick your interests" saja tidak menjelaskan minat mempertemukan orang yang suka hal sama di daftar tombol SR. --><button type="button" class="menu-item" data-menu="interests" data-action-context="pickTitle:interestsLabel" aria-label="Pick your interests: Interests — meet people who like the same things"><span data-i18n="pickTitle">Pick your interests</span><span class="menu-chev" aria-hidden="true">›</span></button>
+        <p class="menu-group-label" data-i18n="menuNav">Menu</p>
+        <a class="menu-item" href="/about" data-action-context="aboutLink:footerHowLink" aria-label="About YAP: How YAP, privacy &amp; safety work"><span data-i18n="aboutLink">About YAP</span><span class="menu-chev" aria-hidden="true">›</span></a>
+        <button type="button" class="menu-item" data-menu="faq" data-faq-link aria-label="FAQ: Questions, answered"><span>FAQ</span><span class="menu-chev" aria-hidden="true">›</span></button>
+        <button type="button" class="menu-item" data-menu="feedback" data-action-context="feedbackLabel:feedbackPlaceholder" aria-label="Feedback: Write here…"><span><span aria-hidden="true">💬</span> <span data-i18n="feedbackLabel">Feedback</span></span><span class="menu-chev" aria-hidden="true">›</span></button>
+        <button type="button" class="menu-item" data-menu="share" data-action-context="shareYAP:footerAnonLink" aria-label="Share YAP: Anonymous voice chat with strangers"><span data-i18n="shareYAP">Share YAP</span><span class="menu-chev" aria-hidden="true">›</span></button>
+        <button type="button" class="menu-item" data-menu="privacy" data-action-context="privacy:privacyTitle" aria-label="Privacy Policy: Privacy, honestly"><span data-i18n="privacy">Privacy Policy</span><span class="menu-chev" aria-hidden="true">›</span></button>
+        <!-- Label aksesibel menyebut judul modal tujuannya: "Terms of Use" saja tidak menjelaskan dokumennya di daftar tombol SR. --><button type="button" class="menu-item" data-menu="terms" data-action-context="termsOfUse:terms" aria-label="Terms of Use: Terms"><span data-i18n="termsOfUse">Terms of Use</span><span class="menu-chev" aria-hidden="true">›</span></button>
       </nav>
       <p class="menu-group-label" data-i18n="settingsTitle">Settings</p>
-      <details class="acc" name="menu-acc"><summary class="menu-item acc-head"><span><span data-i18n="setMatch">Matching</span></span><span class="menu-chev acc-chev" aria-hidden="true">›</span></summary><div class="acc-body"><section class="set-group">
+      <!-- Label aksesibel menyebut konteks Pengaturannya: "Matching"/"Audio"/"Friends" saja lepas konteks di daftar kontrol SR, dan Friends ketukar tombol Friends menu. --><details class="acc" name="menu-acc"><summary class="menu-item acc-head" data-action-context="setMatch:settingsTitle" aria-label="Matching: Settings"><span><span data-i18n="setMatch">Matching</span></span><span class="menu-chev acc-chev" aria-hidden="true">›</span></summary><div class="acc-body"><section class="set-group">
       <div class="prefs">
         <label class="pref">
           <span data-i18n="prefRegion">Region</span>
-          <select id="prefRegion">
+          <!-- Label aksesibel menyebut konteks Matching-nya: "Region" saja lepas konteks di daftar kontrol SR. --><select id="prefRegion" data-action-context="prefRegion:setMatch" aria-label="Region: Matching">
             <option value="global">🌍 Global</option>
             <option value="asia">Asia</option>
             <option value="europe">Europe</option>
@@ -347,51 +364,51 @@
           </select>
         </label>
       </div></section>
-      <section class="set-group"><div class="pref"><span data-i18n="interestsLabel">Interests — meet people who like the same things</span>
-        <div class="chips" id="interestChips"></div></div></section></div></details>
+      <section class="set-group"><div class="pref"><span id="interestsLabel" data-i18n="interestsLabel">Interests — meet people who like the same things</span>
+        <div class="chips" id="interestChips" role="group" aria-labelledby="interestsLabel"></div></div></section></div></details>
 
-      <details class="acc" name="menu-acc"><summary class="menu-item acc-head"><span><span data-i18n="setAudio">Audio</span></span><span class="menu-chev acc-chev" aria-hidden="true">›</span></summary><div class="acc-body"><section class="set-group">      <div class="pref"><span data-i18n="soundLabel">Sound when connected</span>
-        <div class="chips segmented" id="soundChips">
-          <button type="button" class="chip" data-sound="on" data-i18n="soundOn">🔔 On</button>
-          <button type="button" class="chip" data-sound="off" data-i18n="soundOff">🔕 Off</button>
+      <details class="acc" name="menu-acc"><summary class="menu-item acc-head" data-action-context="setAudio:settingsTitle" aria-label="Audio: Settings"><span><span data-i18n="setAudio">Audio</span></span><span class="menu-chev acc-chev" aria-hidden="true">›</span></summary><div class="acc-body"><section class="set-group">      <div class="pref"><span id="soundLabel" data-i18n="soundLabel">Sound when connected</span>
+        <div class="chips segmented" id="soundChips" role="group" aria-labelledby="soundLabel">
+          <!-- Emoji Audio dekoratif aria-hidden: SR cukup mendengar labelnya. --><!-- Label aksesibel menyebut konteksnya: On/Off suara tidak berdiri sendiri di daftar tombol SR. --><button type="button" class="chip on" data-sound="on" data-sound-context="soundOnLabel" aria-label="On: Sound when connected" aria-pressed="true"><span aria-hidden="true">🔔</span> <span data-i18n="soundOnLabel">On</span></button>
+          <button type="button" class="chip" data-sound="off" data-sound-context="soundOffLabel" aria-label="Off: Sound when connected" aria-pressed="false"><span aria-hidden="true">🔕</span> <span data-i18n="soundOffLabel">Off</span></button>
         </div></div>
       </section>
       <section class="set-group">
-      <div class="pref"><span data-i18n="partnerVolume">🔊 Partner volume</span>
-        <input type="range" id="volumeSlider" min="0" max="100" value="100" class="volume-slider"></div>
-      <div class="pref"><span data-i18n="micTestLabel">🎙️ Microphone test</span>
-        <div class="mic-test"><button type="button" class="chip" id="btnMicTest" data-i18n="testMic">Test mic</button>
-        <div class="mic-meter"><i id="micLevel"></i></div></div></div></section></div></details>
+      <div class="pref"><span id="partnerVolumeLabel"><span aria-hidden="true">🔊</span> <span data-i18n="partnerVolumeLabel">Partner volume</span></span>
+        <!-- aria-valuetext persen: SR mengumumkan "80%", bukan angka mentah tanpa satuan. Label aksesibel menyebut konteks Audio-nya: "Partner volume" saja lepas konteks di daftar kontrol SR, nama tetap diawali label visualnya. --><input type="range" id="volumeSlider" data-action-context="partnerVolumeLabel:setAudio" aria-label="Partner volume: Audio" aria-valuetext="100%" min="0" max="100" value="100" class="volume-slider"></div>
+      <div class="pref"><span><span aria-hidden="true">🎙️</span> <span data-i18n="micTestText">Microphone test</span></span>
+        <!-- Label aksesibel menyebut konteksnya di ketiga keadaan (Test mic/Stop test/Mic blocked: Microphone test): teks tombol saja tidak menyebut ini tes mikrofon di daftar tombol SR, nama tetap diawali teks visualnya. --><div class="mic-test"><button type="button" class="chip" id="btnMicTest" data-i18n="testMic" data-action-context="testMic:micTestText" aria-label="Test mic: Microphone test" aria-pressed="false">Test mic</button>
+        <!-- Meter level role=meter (bukan live region): SR bisa menanyakan level mic saat tes berjalan tanpa diumumkan tiap frame; sebelumnya aria-hidden sehingga pengguna SR tidak tahu mic menangkap suara atau tidak. --><div class="mic-meter" id="micMeter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="0%" aria-label="Microphone test: Audio" data-action-context="micTestText:setAudio"><i id="micLevel" aria-hidden="true"></i></div></div></div></section></div></details>
 
-      <details class="acc" name="menu-acc"><summary class="menu-item acc-head"><span><span data-i18n="friendsLabel">Friends</span></span><span class="menu-chev acc-chev" aria-hidden="true">›</span></summary><div class="acc-body"><section class="set-group"><div class="pref" id="friendsSection">
-        <p class="friend-code"><span data-i18n="yourCode">Your code:</span> <b id="myCode">—</b>
-          <button type="button" class="link" id="copyCode" data-i18n="copy">Copy</button></p>
-        <div class="friend-add"><input id="friendCodeInput" placeholder="Friend code, e.g. YAP-8K2P" data-i18n-placeholder="friendCodePlaceholder" maxlength="12">
-          <button type="button" class="btn-send" id="btnAddFriend" data-i18n="add">Add</button></div>
-        <div id="friendsList" class="friends-list"></div>
+      <details class="acc" name="menu-acc"><summary class="menu-item acc-head" data-action-context="friendsLabel:settingsTitle" aria-label="Friends: Settings"><span><span data-i18n="friendsLabel">Friends</span></span><span class="menu-chev acc-chev" aria-hidden="true">›</span></summary><div class="acc-body"><section class="set-group"><div class="pref" id="friendsSection">
+        <!-- role=group+label: kode sendiri + Copy terbaca satu grup berjudul, konsisten modal Friends. --><p class="friend-code" role="group" aria-labelledby="yourCodeLabel"><span id="yourCodeLabel" data-i18n="yourCode">Your code:</span> <b id="myCode">—</b>
+          <button type="button" class="link" id="copyCode" data-i18n="copy" data-action-context="copy:yourCode" aria-label="Copy: Your code">Copy</button></p>
+        <!-- role=group+label: input kode + tombol Add terbaca satu grup tambah teman, bukan kontrol lepas. --><div class="friend-add" role="group" aria-label="Friends: Friend code, e.g. YAP-8K2P" data-i18n-aria-label="friendsLabel" data-action-context="friendsLabel:friendCodePlaceholder"><input id="friendCodeInput" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Friend code, e.g. YAP-8K2P" data-i18n-placeholder="friendCodePlaceholder" data-i18n-aria-label="friendCodePlaceholder" data-action-context="friendCodePlaceholder:friendsLabel" aria-label="Friend code, e.g. YAP-8K2P: Friends" maxlength="12">
+          <button type="button" class="btn-send" id="btnAddFriend" data-i18n="add" data-action-context="add:friendCodePlaceholder" aria-label="Add: Friend code, e.g. YAP-8K2P">Add</button></div>
+        <ul id="friendsList" class="friends-list" role="list" aria-label="Friends: Settings" data-action-context="friendsLabel:settingsTitle"></ul>
         <p class="prefs-note" data-i18n="friendsNote">Talk with someone for over a minute and you can add each other as friends, then call back whenever they have YAP open. Your code and friend list stay in this browser only.</p>
       </div>
       </section></div></details>
-<details class="acc" name="menu-acc"><summary class="menu-item acc-head"><span><span id="howTitle">How YAP <span class="accent">works</span></span></span><span class="menu-chev acc-chev" aria-hidden="true">›</span></summary><div class="acc-body"><section class="block set-info how-block" aria-labelledby="howTitle">
-      <ol class="how-steps">
-        <li><b>1. Open YAP</b><span>No sign-up, email, phone number, or profile.</span></li>
-        <li><b>2. Press Start Talking</b><span>Allow your microphone. We match you with a stranger who is online now — first by language and region, then wider so you are not waiting forever.</span></li>
-        <li><b>3. Just talk</b><span>Voice first, with optional chat, reactions, and live translated captions. Skip, end, or report anytime.</span></li>
+<!-- Label aksesibel menyebut konteks Pengaturannya, konsisten Matching/Audio/Friends: judul saja lepas konteks di daftar kontrol SR. --><details class="acc" name="menu-acc"><summary class="menu-item acc-head" data-action-context="menuHowTitle:settingsTitle" aria-label="How YAP works: Settings"><span><span id="howTitle" data-i18n-html="menuHowTitle">How YAP <span class="accent">works</span></span></span><span class="menu-chev acc-chev" aria-hidden="true">›</span></summary><div class="acc-body"><section class="block set-info how-block" aria-labelledby="howTitle">
+      <ol class="how-steps" role="list" aria-labelledby="howTitle">
+        <li><b data-i18n="howStep1Title">1. Open YAP</b><span data-i18n="howStep1Desc">No sign-up, email, phone number, or profile. Free, right in your browser — nothing to download.</span></li>
+        <li><b data-i18n="howStep2Title">2. Press Start Talking</b><span data-i18n="howStep2Desc">Allow your microphone. We match you with a stranger who is online now — first by language, region, and shared interests, then wider so you are not waiting forever.</span></li>
+        <li><b data-i18n="howStep3Title">3. Just talk</b><span data-i18n="howStep3Desc">Voice first, with optional chat, reactions, and live translated captions. Skip, end, or report anytime. Headphones help avoid echo. A quiet spot helps your voice come through clearly. Background voices and sounds can give away more than you mean to share. Mute gives you a moment to think before you decide.</span></li>
       </ol>
-      <p class="sub">Why YAP is different: no followers, no likes, no profile to perform for. Two strangers, one voice, no identity — and basic calls stay free, never token-gated. <a href="/about">Read how YAP, privacy, and safety work</a>.</p>
-      <p class="sub">Looking for an Omegle alternative built for voice instead of video? YAP is <a href="/anonymous-voice-chat">anonymous random voice chat</a>: talk to strangers worldwide without a profile, camera, or sign-up.</p>
-      <p class="sub small">Honestly: calls are not recorded and chat is not stored, but no website is traceless. Hosting, network, and TURN providers can process IP and connection metadata, and a direct peer-to-peer call can expose your IP to the other device.</p>
+      <p class="sub" data-i18n-html="howDiff">Why YAP is different: no followers, no likes, no profile to perform for. Two strangers, one voice, no identity — and basic calls stay free, never token-gated. <a href="/about">Read how YAP, privacy, and safety work</a>.</p>
+      <p class="sub" data-i18n-html="howOmegle">Looking for an Omegle alternative built for voice instead of video? YAP is <a href="/anonymous-voice-chat">anonymous random voice chat</a>: talk to strangers worldwide without a profile, camera, or sign-up.</p>
+      <p class="sub small" data-i18n="howHonest">Honestly: calls are not recorded and chat is not stored, but no website is traceless. Hosting, network, and TURN providers can process IP and connection metadata, and a direct peer-to-peer call can expose your IP to the other device.</p>
     </section></div></details>
 
-<details class="acc" name="menu-acc"><summary class="menu-item acc-head"><span><span id="safetyTitle">Anonymous, with <span class="accent">your hand on the exit.</span></span></span><span class="menu-chev acc-chev" aria-hidden="true">›</span></summary><div class="acc-body"><section class="block set-info" id="safety">
-      <ul class="how-steps">
-        <li><b>Leave in one tap</b><span>Skip or end any call instantly, no explanation needed. Report anyone rude or inappropriate; repeat offenders get limited.</span></li>
-        <li><b>Keep the anonymity yours</b><span>Never share your real name, address, school, workplace, social accounts, passwords, or money details with a stranger.</span></li>
-        <li><b>Voice only, 18+ only</b><span>No camera, no recording, and in-call chat is not stored. YAP is for adults only, so stay careful even when a conversation feels friendly. <a href="/about">Read the honest privacy and safety details</a>.</span></li>
+<details class="acc" name="menu-acc"><summary class="menu-item acc-head" data-action-context="menuSafetyTitle:settingsTitle" aria-label="Anonymous, with your hand on the exit.: Settings"><span><span id="safetyTitle" data-i18n-html="menuSafetyTitle">Anonymous, with <span class="accent">your hand on the exit.</span></span></span><span class="menu-chev acc-chev" aria-hidden="true">›</span></summary><div class="acc-body"><section class="block set-info" id="safety" aria-labelledby="safetyTitle">
+      <ul class="how-steps" role="list" aria-labelledby="safetyTitle">
+        <li><b data-i18n="safety1Title">Leave in one tap</b><span data-i18n="safety1Desc">To report someone, tap Report before Skip or End — reporting ends the call too. Skip or end any call instantly, no explanation needed. Report anyone rude or inappropriate; repeat offenders get limited. If someone seems under 18, leave and report them. If you ever feel genuinely threatened, contact your local authorities. If a call feels off, trust that feeling and leave — you don't need proof.</span></li>
+        <li><b data-i18n="safety2Title">Keep the anonymity yours</b><span data-i18n="safety2Desc">Never share your real name, address, city or neighbourhood, school, workplace, social accounts, passwords, or money details with a stranger. Never send money or share verification codes. If someone pushes you to move to another app, leave — that's a warning sign. Don't arrange to meet someone from here in person. Don't click links a stranger sends you. Keep your phone number and email to yourself too.</span></li>
+        <li><b data-i18n="safety3Title">Voice only, 18+ only</b><span data-i18n-html="safety3Desc">No camera, no recording, and in-call chat is not stored. YAP is for adults only, so stay careful even when a conversation feels friendly. We can't verify anyone's age. A stranger could still record with another device, so don't say anything you wouldn't want kept. Don't read out sentences or numbers just because a stranger asks — a short clip of your voice can be copied. <a href="/about">Read the honest privacy and safety details</a>.</span></li>
       </ul>
     </section></div></details>
 
-      <button type="button" class="menu-item menu-close" data-close><span data-i18n="close">Close</span><span class="menu-chev" aria-hidden="true">✕</span></button>
+      <button type="button" class="menu-item menu-close" data-close data-close-context="settingsTitle" aria-label="Close: Settings"><span data-i18n="close">Close</span><span class="menu-chev" aria-hidden="true">✕</span></button>
       <p class="prefs-note set-foot" data-i18n="prefsNote">Your partner only sees your country flag and language — never your exact location.</p>
       </div>
     </div>
@@ -399,44 +416,45 @@
 
   <!-- REPORT MODAL -->
   <div class="modal-backdrop" id="reportModal" hidden>
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+    <!-- Dialog menyebut konteksnya: judul saja tidak menjelaskan ini bagian kontrol panggilan di daftar dialog SR. --><div class="modal" role="dialog" aria-modal="true" data-i18n-aria-label="reportTitle" data-action-context="reportTitle:callControls" aria-label="Report this stranger?: Call controls">
       <h3 id="reportTitle" data-i18n="reportTitle">Report this stranger?</h3>
       <p data-i18n="reportBody">The call will end. We don't store recordings or transcripts — your report only helps us limit repeat abuse.</p>
-      <div class="report-reasons">
-        <button data-reason="harassment" data-i18n="reasonHarassment">Harassment / abuse</button>
-        <button data-reason="spam" data-i18n="reasonSpam">Spam / scam</button>
-        <button data-reason="sexual" data-i18n="reasonSexual">Unwanted sexual content</button>
-        <button data-reason="other" data-i18n="reasonOther">Something else</button>
+      <!-- role=group+label: alasan report terbaca satu grup berjudul, konsisten grup chip/rating. --><div class="report-reasons" role="group" aria-labelledby="reportTitle">
+        <!-- Label aksesibel menyebut konteks dialognya: alasan saja (apalagi "Something else") tidak menjelaskan memilihnya melaporkan lawan + mengakhiri panggilan di daftar tombol SR. --><button type="button" data-reason="harassment" data-i18n="reasonHarassment" data-action-context="reasonHarassment:reportTitle" aria-label="Harassment / abuse: Report this stranger?">Harassment / abuse</button>
+        <button type="button" data-reason="spam" data-i18n="reasonSpam" data-action-context="reasonSpam:reportTitle" aria-label="Spam / scam: Report this stranger?">Spam / scam</button>
+        <button type="button" data-reason="sexual" data-i18n="reasonSexual" data-action-context="reasonSexual:reportTitle" aria-label="Unwanted sexual content: Report this stranger?">Unwanted sexual content</button>
+        <button type="button" data-reason="other" data-i18n="reasonOther" data-action-context="reasonOther:reportTitle" aria-label="Something else: Report this stranger?">Something else</button>
       </div>
-      <button class="btn-ghost" id="reportCancel" data-i18n="keepTalking">Keep talking</button>
+      <button type="button" class="btn-ghost" id="reportCancel" data-i18n="keepTalking" data-action-context="keepTalking:reportTitle" aria-label="Keep talking: Report this stranger?">Keep talking</button>
     </div>
   </div>
 
   <!-- PRIVACY MODAL -->
   <div class="modal-backdrop" id="privacyModal" hidden>
-    <div class="modal" role="dialog" aria-modal="true">
-      <h3 data-i18n="privacyTitle">Privacy, honestly</h3>
+    <!-- Dialog menyebut konteksnya: judul saja tidak menjelaskan ini dokumen Privacy Policy di daftar dialog SR. --><div class="modal" role="dialog" aria-modal="true" data-i18n-aria-label="privacyTitle" data-action-context="privacyTitle:privacy" aria-label="Privacy, honestly: Privacy Policy">
+      <h3 id="privacyTitle" data-i18n="privacyTitle">Privacy, honestly</h3>
       <p data-i18n="privacyP1">YAP does not ask for your name, email, phone number, or profile. Calls are not recorded, in-call chat is not stored, and there is no call history. Session data exists only in server memory while you are connected and is deleted when the call ends.</p>
       <p data-i18n="privacyP2">Friends are optional: your friend code and friend list are stored only in your own browser. Your code is shared with the other person only after you have talked for over a minute, and the server keeps it in memory only while you have YAP open so a friend can call you back. Anyone who knows your code can try to call you while YAP is open — you can always decline.</p>
       <p data-i18n="privacyP3">The country flag and language your partner sees are the ones you picked yourself — we do not detect or share your precise location. That said, you do not leave no trace at all: our hosting provider, your network, and any TURN relay we use can process IP addresses and connection metadata, as with any website. If a call connects directly (peer-to-peer), the other person's device can see your IP address. We minimize what we collect and never sell data.</p>
       <p data-i18n="privacyP4">Auto-translate and live captions are optional helpers: chat and caption text may be sent to a translation service (MyMemory), and your browser may use built-in speech recognition for captions. Turn captions off with the CC button. We do not store transcripts.</p>
       <p data-i18n="privacyP5">Feedback is optional. If you send it, your message is delivered to the YAP team through Telegram, or held temporarily on the YAP server until we read it and then deleted (it also expires automatically). Please don't include personal information; we don't attach call or chat content to feedback.</p>
-      <button class="btn-ghost" data-close data-i18n="close">Close</button>
+      <button type="button" class="btn-ghost" data-close data-close-context="privacyTitle" data-i18n="close" aria-label="Close: Privacy, honestly">Close</button>
     </div>
   </div>
 
   <!-- TERMS MODAL -->
   <div class="modal-backdrop" id="termsModal" hidden>
-    <div class="modal" role="dialog" aria-modal="true">
-      <h3 data-i18n="terms">Terms</h3>
+    <!-- Dialog menyebut konteksnya: "Terms" saja tidak menjelaskan ini dokumen Terms of Use di daftar dialog SR. --><div class="modal" role="dialog" aria-modal="true" data-i18n-aria-label="terms" data-action-context="terms:termsOfUse" aria-label="Terms: Terms of Use">
+      <h3 id="termsTitle" data-i18n="terms">Terms</h3>
       <p data-i18n="termsBody">YAP is for adults (18+) only. You are matched with strangers at random; we cannot control what they say. Do not share personal information. Harassment, threats, spam, scams, and illegal content are prohibited and may lead to being blocked from the service. Use Skip, End Call, and Report whenever you need them. The service is provided as-is, without guarantees.</p>
-      <button class="btn-ghost" data-close data-i18n="close">Close</button>
+      <button type="button" class="btn-ghost" data-close data-close-context="terms" data-i18n="close" aria-label="Close: Terms">Close</button>
     </div>
   </div>
 
+  <!-- Pengumuman status global bernama konteks situs: tanpa nama hanya terbaca generik di daftar live region SR. --><p id="statusLive" class="sr-only" role="status" aria-live="polite" aria-label="Anonymous voice chat with strangers" data-i18n-aria-label="footerAnonLink"></p>
   <audio id="remoteAudio" autoplay playsinline></audio>
   <script defer src="/socket.io/socket.io.js"></script>
-  <script defer src="/globe.js?v=10"></script>
-  <script defer src="/app.js?v=20"></script>
+  <script defer src="/globe.js?v=13"></script>
+  <script defer src="/app.js?v=304"></script>
 </body>
 </html>

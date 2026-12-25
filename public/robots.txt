@@ -1,6 +1,33 @@
 User-agent: *
-Allow: /
 Disallow: /stats
+Disallow: /feedback$
 Disallow: /feedback/inbox
+Disallow: /translate
 Disallow: /config.json
+Disallow: /healthz
+Disallow: /socket.io/
+Allow: /
+
+# AI search/answer crawlers are named explicitly (not left to the * group
+# alone) so answer engines that check for their own group can see the
+# public pages are open to them. The Disallow list mirrors the * group:
+# naming a crawler here replaces * for it, so the private/API paths must
+# be repeated or they would become crawlable for these agents.
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: Meta-ExternalAgent
+User-agent: DuckAssistBot
+Disallow: /stats
+Disallow: /feedback$
+Disallow: /feedback/inbox
+Disallow: /translate
+Disallow: /config.json
+Disallow: /healthz
+Disallow: /socket.io/
+Allow: /
+
 Sitemap: https://globalyap.live/sitemap.xml
