@@ -3803,3 +3803,24 @@ html[data-theme="light"] #friendsModal .friend-add input.code-bad{
   border-color:#c62828!important}
 html[data-theme="light"] #friendsModal .friend-add input.code-ok{
   border-color:#b97a1e!important}
+
+/* 2026-12-27 run 05:09 WIB — pertanyaan FAQ kini heading h3 di
+   dalam summary (pola accordion APG: header juga heading agar
+   pengguna pembaca layar bisa melompat antarpertanyaan dengan
+   navigasi heading, bukan hanya Tab). Tampilan disamakan persis:
+   font/margin bawaan h3 dinetralkan, summary tetap flex yang sama
+   di dark/light. */
+.faq summary h3{font:inherit;margin:0}
+
+/* 2026-12-27 run 05:32 WIB — tautan isi About/SEO yang sudah
+   dikunjungi kini dibedakan (pola NN/g: visited lebih redup dari
+   unvisited, masih keluarga warna yang sama): sebelumnya semua
+   tautan .about-wrap amber terang yang sama, jadi pembaca yang
+   bolak-balik /about <-> /anonymous-voice-chat tidak punya tanda
+   halaman mana yang sudah dibaca. Diatur visited amber lebih
+   cokelat-redup di kedua tema (kontras tetap >4,5:1), CTA START
+   dan logo dikecualikan agar ajakan utama tidak ikut meredup;
+   garis bawah + cincin fokus tetap sama seperti sebelumnya. Layout/brand/
+   fitur tidak berubah. */
+.about-wrap a:not(.about-cta):not(.about-logo):visited{color:#d08a3e}
+html[data-theme="light"] .about-wrap a:not(.about-cta):not(.about-logo):visited{color:#8a5a1f}
